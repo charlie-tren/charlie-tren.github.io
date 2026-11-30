@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock Price Forecast</title>
+<!-- Written for search and AI answer engines, and deliberately NOT the visible lede. -->
+<meta name="description" content="Stock price forecast for one to five years for shares and index ETFs in the US, Japan, Australia, Canada and the UK, from what similar shares returned since 1962, with ranges and the chance of a 20% fall. In Australian dollars, updated weekly.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Stock Price Forecast">
+<meta property="og:description" content="Where a share could be in one to five years.">
+<meta property="og:url" content="https://charlietrenorden.com/stock-price-forecast/">
+<link rel="canonical" href="https://charlietrenorden.com/stock-price-forecast/">
+<meta property="og:image" content="https://charlietrenorden.com/stock-price-forecast/og-card.png">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="A bull's head mark above the page's name, over its forecast chart">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/stock-price-forecast/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/stock-price-forecast/favicon-192.png?v=2" type="image/png" sizes="192x192">
+<link rel="icon" href="/stock-price-forecast/favicon-48.png?v=2" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="/stock-price-forecast/apple-touch-icon.png?v=2">
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem("theme");
+      var dark = saved ? saved === "dark"
+        : !(window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches);
+      document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+    } catch (e) { document.documentElement.setAttribute("data-theme", "dark"); }
+  })();
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  :root, :root[data-theme="dark"] { --bg:#0f1319; --raised:#171c24; --ink:#e6e9ee; --soft:#8a94a3;
+    --rule:#262d38; --accent:#82a8ca; --fc:#4F92E6; --fc-text:#7AAEF0;
+    --band:rgba(79,146,230,.32); --band2:rgba(79,146,230,.14); --tvtext:#707275; }
+  :root[data-theme="light"] { --bg:#eef0f3; --raised:#fbfcfd; --ink:#14171c; --soft:#565d68;
+    --rule:#d7dbe2; --accent:#3a5f80; --fc:#2F6DC4; --fc-text:#245BA8;
+    --band:rgba(47,109,196,.28); --band2:rgba(47,109,196,.11); --tvtext:#787b86; }
+  :root { --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+          --t-l: 20px; --t-m: 17px; --t-s: 14px; --t-xs: 12px; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 var(--t-m)/1.6 var(--sans);
+         -webkit-font-smoothing: antialiased; transition: background .3s, color .3s; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 2.2rem 2rem 5rem; }
+  .caps { font: 600 var(--t-xs)/1.3 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--soft); }
+
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 2.6rem; }
+  .barright { display: flex; align-items: center; gap: 1rem; flex: none; }
+  .home, .sib { font: 500 13px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase;
+          color: var(--soft); text-decoration: none; display: inline-flex; align-items: center; transition: color .2s; position: relative; }
+  .home:hover, .sib:hover { color: var(--accent); }
+  .home .back { font-size: 15.5px; position: relative; top: -.5px; }
+  .home::after, .sib::after { content: ""; position: absolute; inset: -12px -10px; }
+  .sib svg { width: 15px; height: 15px; margin-right: .45em; flex: none; }
+  .sep { width: 1px; height: 14px; background: var(--rule); flex: none; }
+  .theme-toggle { appearance: none; cursor: pointer; background: transparent; color: var(--soft);
+                  border: 1px solid var(--rule); border-radius: 999px; padding: .42rem .82rem;
+                  font: 500 12.5px/1 var(--sans); letter-spacing: .02em;
+                  display: inline-flex; align-items: center; gap: .45rem; transition: border-color .2s, color .2s; }
+  .theme-toggle:hover { color: var(--ink); border-color: var(--accent); }
+  .theme-toggle .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .theme-toggle .lbl[data-t]::after { content: attr(data-t); }
+  .lbl-short { display: none; }
+
+  h1.wm { font-weight: 600; font-size: clamp(18px, 1.4vw + 12px, 30px); line-height: 1.15; letter-spacing: -.02em; margin: 0;
+          display: flex; align-items: center; gap: .4em; min-width: 0; }
+  h1.wm svg { width: 1.2em; height: 1.2em; flex: none; overflow: visible; }
+  .lede { max-width: 62ch; margin: 0 0 .5rem; }
+  .over { color: var(--soft); max-width: 80ch; margin: 0 0 2.4rem; }
+  h2 { font-weight: 600; font-size: var(--t-l); margin: 4rem 0 1.2rem; letter-spacing: -.015em; }
+
+  .pick { position: relative; width: 260px; flex: none; }
+  .pick input { width: 100%; appearance: none; background: var(--raised); color: var(--ink); border: 1px solid var(--rule);
+                border-radius: 999px; padding: .5rem .9rem; font: 400 var(--t-s)/1 var(--sans); }
+  .pick input:focus { outline: none; border-color: var(--fc); }
+  .sugg { position: absolute; z-index: 8; left: 0; right: 0; top: calc(100% + 6px); margin: 0; padding: .3rem 0; list-style: none;
+          background: var(--raised); border: 1px solid var(--rule); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.22); }
+  .sugg li { padding: .5rem 1rem; cursor: pointer; display: flex; justify-content: space-between; gap: 1rem; font-size: var(--t-s); }
+  .sugg li span { color: var(--soft); white-space: nowrap; }
+  .sugg li[aria-selected="true"], .sugg li:hover { background: var(--band2); }
+  .pair { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: stretch; }
+  .pair.solo { grid-template-columns: 1fr; }
+  .tvbox { height: 360px; min-width: 0; }
+
+  .now { display: flex; flex-wrap: wrap; gap: .6rem 2.6rem; margin: 0 0 2rem; }
+  .presets { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 0 0 .7rem; }
+  .preset { appearance: none; cursor: pointer; background: transparent; color: var(--soft); border: 1px solid var(--rule);
+            border-radius: 999px; padding: .5rem .9rem; font: 400 var(--t-s)/1 var(--sans);
+            transition: border-color .2s, color .2s, background .2s; position: relative; }
+  .preset::after { content: ""; position: absolute; inset: -5px -2px; }
+  .preset:hover { color: var(--ink); border-color: var(--accent); }
+  .preset:disabled { opacity: .4; cursor: default; }
+  .mine { position: relative; }
+  .mine-btn { display: inline-flex; align-items: center; gap: .5rem; }
+  .mine-btn svg { width: 10px; height: 10px; transition: transform .15s; }
+  .mine-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .mine-list { position: absolute; z-index: 9; top: calc(100% + 6px); left: 0; min-width: 300px; max-height: 340px; overflow-y: auto;
+               margin: 0; padding: .35rem; list-style: none; background: var(--raised); border: 1px solid var(--rule); border-radius: 12px;
+               box-shadow: 0 10px 28px rgba(0,0,0,.28); scrollbar-width: thin; }
+  .mine-list li { display: grid; grid-template-columns: 1fr auto; gap: .1rem 1rem; padding: .5rem .7rem; border-radius: 8px; cursor: pointer; font-size: var(--t-s); }
+  .mine-list li .co { color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mine-list li .wt { color: var(--soft); font-variant-numeric: tabular-nums; text-align: right; }
+  .mine-list li .tk { grid-column: 1 / -1; color: var(--soft); font-size: var(--t-xs); }
+  .mine-list li[aria-selected="true"], .mine-list li:hover { background: var(--band2); }
+  .mine-list li.on .co { font-weight: 600; }
+
+  .preset[aria-pressed="true"] { color: var(--ink); font-weight: 600; border-color: var(--fc); background: var(--band2); }
+  .cases { margin-top: 2.2rem; }
+  .pdesc { font-size: var(--t-s); line-height: 1.5; color: var(--soft); margin: 0 0 1.4rem; min-height: 3em; max-width: 80ch; }
+  .stat { position: relative; }
+  .stat .k { display: flex; align-items: center; margin-bottom: .25rem; }
+  .stat .v { font-size: var(--t-l); font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .stat .sub { display: block; font-size: var(--t-s); color: var(--soft); margin-top: .1rem; white-space: nowrap; }
+
+  .chartbox { position: relative; }
+  .chart { width: 100%; display: block; touch-action: pan-y; }
+  #chart { height: 360px; overflow: visible; }
+  .chart text { font: 400 var(--t-xs) var(--sans); fill: var(--soft); }
+  .tip { position: absolute; pointer-events: none; background: var(--raised); border: 1px solid var(--rule); border-radius: 6px;
+         padding: .45rem .65rem; font: 400 var(--t-s)/1.45 var(--sans); color: var(--ink);
+         white-space: nowrap; font-variant-numeric: tabular-nums; display: none; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+  .tip b { font-weight: 600; } .tip span { color: var(--soft); }
+  .key { display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; margin: .7rem 0 0; font: 400 var(--t-s)/1.4 var(--sans); color: var(--soft); }
+  .key span { display: inline-flex; align-items: center; gap: .45rem; }
+  .key i { display: inline-block; width: 18px; height: 0; border-top: 2px solid; }
+  .key i.sw { height: 10px; border: 0; }
+  .key i.sw2 { height: 10px; border: 1px solid var(--band); }
+  .key .rng { margin-left: auto; gap: .3rem; display: inline-flex; }
+  .rb { appearance: none; cursor: pointer; background: transparent; color: var(--soft); border: 1px solid var(--rule); border-radius: 999px;
+        padding: .3rem .7rem; font: 400 var(--t-xs)/1 var(--sans); position: relative; }
+  .rb::after { content: ""; position: absolute; inset: -6px -2px; }
+  .rb:hover { color: var(--ink); border-color: var(--accent); }
+  .rb[aria-pressed="true"] { color: var(--ink); border-color: var(--fc); }
+
+  .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem 2.8rem; margin: 2.4rem 0 0; }
+  .ctl { position: relative; }
+  .ctl label { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+               font: 600 var(--t-s)/1.3 var(--sans); color: var(--ink); margin-bottom: .55rem; }
+  .ctl label .name { display: inline-flex; align-items: center; }
+  .ctl output { font-variant-numeric: tabular-nums; color: var(--fc-text); white-space: nowrap; }
+  input[type=range] { width: 100%; margin: 0; accent-color: var(--fc); height: 28px; cursor: pointer; }
+  .info { appearance: none; cursor: pointer; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--soft);
+          background: transparent; color: var(--soft); padding: 0; margin-left: .45rem; display: inline-grid; place-items: center;
+          position: relative; flex: none; opacity: .8; }
+  .info svg { width: 10px; height: 10px; display: block; }
+  .info::after { content: ""; position: absolute; inset: -11px; }
+  .info:hover, .info[aria-expanded="true"] { color: var(--ink); border-color: var(--fc); opacity: 1; }
+  .help { position: absolute; z-index: 6; left: 0; top: 1.9rem; width: min(380px, 100%); margin: 0; display: none;
+          background: var(--raised); border: 1px solid var(--rule); border-radius: 8px; padding: .7rem .85rem;
+          box-shadow: 0 8px 24px rgba(0,0,0,.22); font: 400 var(--t-s)/1.5 var(--sans); color: var(--ink); }
+  .ctl.open .help, .stat.open .help { display: block; }
+  .stat .help { top: 1.5rem; width: 300px; text-transform: none; letter-spacing: 0; }
+
+  table { width: 100%; border-collapse: collapse; font: 400 var(--t-s)/1.4 var(--sans); font-variant-numeric: tabular-nums; }
+  th { font: 600 var(--t-xs)/1.3 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--soft);
+       text-align: right; padding: 0 0 .6rem .9rem; border-bottom: 1px solid var(--rule); vertical-align: bottom; }
+  td { text-align: right; padding: .6rem 0 .6rem .9rem; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+  th:first-child, td:first-child { padding-left: 0; text-align: left; }
+  td.m { color: var(--fc-text); font-weight: 600; }
+
+  .models { border-bottom: 1px solid var(--rule); }
+  .mrow { display: grid; grid-template-columns: 220px 1fr; gap: 1.6rem; padding: 1.5rem 0; border-top: 1px solid var(--rule); }
+  .mrow h3 { font-size: var(--t-m); font-weight: 600; margin: 0; line-height: 1.5; }
+  .mrow p { margin: 0 0 .8rem; color: var(--soft); max-width: 72ch; }
+
+  @media (max-width: 640px) {
+    .wrap { padding: 1.4rem 1rem 4rem; }
+    .bar { margin-bottom: 1.2rem; gap: .9rem; flex-wrap: wrap; }
+    .barright { gap: .9rem; width: 100%; }
+    .barright .home { margin-left: auto; }
+    h1.wm { font-size: 19px; }
+    .home, .sib { font-size: 11.5px; letter-spacing: .06em; }
+    .lbl-full { display: none; }
+    .lbl-short { display: inline; }
+    .sep { display: none; }
+    .theme-toggle { padding: .4rem .62rem; }
+    .lede { font-size: 16px; margin-bottom: 1rem; }
+    .over { display: none; }
+    .pick { width: 100%; }
+    .mine-list { min-width: 0; width: calc(100vw - 2rem); }
+    .mine-list li .co { white-space: normal; }
+    .pdesc { min-height: 3em; margin-bottom: .4rem; }
+    .tool { display: flex; flex-direction: column; }
+    .tool > .pair { order: -2; }
+    .pair { grid-template-columns: 1fr; }
+    .tvbox { height: 260px; padding-top: 0; }
+    #chart { height: 300px; }
+    .tool > .key { order: -1; margin: .5rem 0 1.6rem; }
+    .home .back { top: -1.5px; }
+    .controls { margin-top: .9rem; grid-template-columns: 1fr; gap: 1.3rem; }
+    .ctl label { margin-bottom: .2rem; }
+    .now { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem 1.2rem; }
+    .stat .sub, .stat .v { white-space: normal; }
+    h2 { margin-top: 3.2rem; }
+    .mrow { grid-template-columns: 1fr; gap: .6rem; }
+    .help { width: 100%; }
+    .stat .help { width: min(300px, 88vw); }
+    .stat:nth-child(even) .help { left: auto; right: 0; }
+    .hide-s { display: none; }
+    input[type=range] { height: 34px; }
+    th { letter-spacing: .05em; }
+  }
+</style>
+<script>/* Analytics, gated: opted out with ?nostats=1, or automation (navigator.webdriver). See site-stats/beacon. */(function(){try{var X="ct.nostats",C="ct_nostats",D=";path=/;domain=.charlietrenorden.com",q=location.search,out=false;if(q.indexOf("nostats=1")>-1){try{localStorage.setItem(X,"1")}catch(e){}document.cookie=C+"=1"+D+";max-age=63072000;samesite=lax";}if(q.indexOf("nostats=0")>-1){try{localStorage.removeItem(X)}catch(e){}document.cookie=C+"="+D+";max-age=0";}try{out=!!localStorage.getItem(X)}catch(e){}if(!out)out=document.cookie.indexOf(C+"=1")>-1;if(out||navigator.webdriver)return;var E=["pointermove","pointerdown","scroll","keydown","touchstart","wheel"],go=function(){if(go.d)return;go.d=1;E.forEach(function(e){removeEventListener(e,go,true)});var d=document,s;s=d.createElement("script");s.defer=true;s.src="https://static.cloudflareinsights.com/beacon.min.js";s.setAttribute("data-cf-beacon",'{"token": "32b821209b5441a08df42ccf61c9e6c2", "spa": false}');d.head.appendChild(s);s=d.createElement("script");s.defer=true;s.src="https://beacon.charlietrenorden.com/b.js";d.head.appendChild(s);};E.forEach(function(e){addEventListener(e,go,{capture:true,passive:true})});}catch(e){}})();</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <h1 class="wm"><svg viewBox="-1 -1 34 34" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#3B7DD8"/><path d="M6.5 11 C8 13 10 13.6 11.5 13.4 L13 12 H19 L20.5 13.4 C22 13.6 24 13 25.5 11 C25 14.5 23 16 21.5 16.3 L20.5 21 C20 23.5 18.5 25 16 25 C13.5 25 12 23.5 11.5 21 L10.5 16.3 C9 16 7 14.5 6.5 11 Z" fill="#fff"/></svg><span>Stock Price Forecast</span></h1>
+    <div class="barright">
+    <a class="sib" href="../bitcoin-power-law-forecast/"><svg viewBox="-1 -1 34 34" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#E8892F"/><g fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" transform="translate(-1.6 0)"><path d="M12 9.3 H18.1 a3.05 3.05 0 0 1 0 6.1 H12 M12 15.4 H18.9 a3.65 3.65 0 0 1 0 7.3 H12"/><path d="M13.5 9.3 V22.7"/><path d="M14.6 6.6 V9.3 M18 6.6 V9.3 M14.6 22.7 V25.4 M18 22.7 V25.4" stroke-width="2.1"/></g></svg>Bitcoin</a>
+    <a class="sib" href="../gold-price-forecast/"><svg viewBox="-1 -1 34 34" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#D4A63A"/><path d="M7.5 21.5 L11.3 10.5 H20.7 L24.5 21.5 Z" fill="#fff"/><path d="M11.3 10.5 H20.7 L19.7 13.4 H12.3 Z" fill="#F3DDA0"/></svg>Gold</a>
+    <span class="sep" aria-hidden="true"></span>
+    <button class="theme-toggle" id="themeBtn" type="button" aria-label="Switch to dark theme"><span class="dot" aria-hidden="true"></span><span class="lbl" id="themeLbl" data-t="Dark"></span></button>
+    <a class="home" href="https://charlietrenorden.com/" aria-label="Other projects"><span class="back">&larr;</span><span class="hl">&nbsp;<span class="lbl-full">Other projects</span><span class="lbl-short">Projects</span></span></a>
+    </div>
+  </div>
+
+  <p class="lede">Where a share or ETF could be in one to five years, in Australian dollars. Updated weekly.</p>
+  <p class="over">Four things drive the forecast: the long-run return of similar shares, how close the share is to its 52-week high, how long it has been listed, and for US companies, whether they issue or buy back shares.</p>
+
+
+  <div class="tool">
+  <div class="now">
+    <div class="stat"><span class="k caps"><span>Below 52-Week High</span><button class="info" type="button" aria-expanded="false" aria-controls="hD52" aria-label="About below 52-week high"></button></span><span class="v" id="sD52">-</span><span class="sub" id="sD52S"></span><span class="sub" id="sBhS"></span><p class="help" id="hD52" role="tooltip">How far the price is below its highest close of the past year. The line under it is how often shares this far below their highest price got back to it within three years.</p></div>
+    <div class="stat"><span class="k caps"><span>Median Forecast</span><button class="info" type="button" aria-expanded="false" aria-controls="hF" aria-label="About the median forecast"></button></span><span class="v" id="sFc">-</span><span class="sub" id="sFcS"></span><p class="help" id="hF" role="tooltip">What A$100 invested today becomes in the middle outcome, dividends included.</p></div>
+    <div class="stat"><span class="k caps"><span>Middle 50%</span><button class="info" type="button" aria-expanded="false" aria-controls="hB" aria-label="About the middle 50% range"></button></span><span class="v" id="sBand">-</span><span class="sub" id="sBandS"></span><p class="help" id="hB" role="tooltip">Half of similar shares ended in this range.</p></div>
+    <div class="stat"><span class="k caps"><span>Chance of a Gain</span><button class="info" type="button" aria-expanded="false" aria-controls="hG" aria-label="About the chance of a gain"></button></span><span class="v" id="sGain">-</span><span class="sub" id="sGainS"></span><p class="help" id="hG" role="tooltip">How often similar shares were worth more than they started at, at the horizon.</p></div>
+    <div class="stat"><span class="k caps"><span>Chance of a 20% Fall</span><button class="info" type="button" aria-expanded="false" aria-controls="hDr" aria-label="About the chance of a 20% fall"></button></span><span class="v" id="sDrop">-</span><span class="sub" id="sDropS"></span><p class="help" id="hDr" role="tooltip">Share of 2,000 simulated paths that fall 20% below today's value before the horizon.</p></div>
+  </div>
+
+  <div class="presets" id="picks" role="group" aria-label="Shares">
+  <div class="pick">
+    <input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="Ticker or company" aria-label="Search a share or ETF"
+           role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugg">
+    <ul class="sugg" id="sugg" role="listbox" hidden></ul>
+  </div>
+  <div class="mine" id="mine" hidden>
+    <button class="preset mine-btn" id="mineBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="mineList"><span id="mineLbl">My Holdings</span><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <ul class="mine-list" id="mineList" role="listbox" aria-label="My holdings" hidden></ul>
+  </div>
+    <button class="preset" type="button" data-id="CBA.AX">Commonwealth Bank</button>
+    <button class="preset" type="button" data-id="AAPL">Apple</button>
+    <button class="preset" type="button" data-id="NVDA">Nvidia</button>
+    <button class="preset" type="button" data-id="BHP.AX">BHP</button>
+    <button class="preset" type="button" data-id="SPY">S&amp;P 500 ETF</button>
+  </div>
+  <p class="pdesc" id="who"></p>
+
+  <div class="pair">
+  <div class="tvbox" id="tv"></div>
+  <div class="chartbox"><svg class="chart" id="chart" role="img" aria-label="What A$100 invested today could become over five years, log scale"></svg><div class="tip" id="tip1"></div></div>
+  </div>
+  <div class="key">
+    <span><i style="border-color:var(--ink)"></i>Price</span>
+    <span><i style="border-color:var(--fc)"></i>Median Forecast</span>
+    <span><i class="sw" style="background:var(--band)"></i>Middle 50%</span>
+    <span><i class="sw sw2" style="background:var(--band2)"></i>Middle 80%</span>
+    <span><i style="border-top:1.5px dotted var(--soft)"></i>Horizon</span>
+    <span class="rng" id="rng" role="group" aria-label="Chart range" hidden><button type="button" class="rb" data-r="20" aria-pressed="true">Last 20 Years</button><button type="button" class="rb" data-r="all" aria-pressed="false">Full History</button></span>
+  </div>
+
+  <div class="presets cases" id="cases" role="group" aria-label="Cases">
+    <button class="preset" type="button" data-c="c">Full Model</button>
+    <button class="preset" type="button" data-c="s">Similar Shares</button>
+    <button class="preset" type="button" data-c="o">Past Record</button>
+    <button class="preset" type="button" data-c="v" hidden>Market Valuation</button>
+  </div>
+  <p class="pdesc" id="cdesc"></p>
+
+  <div class="controls ui">
+    <div class="ctl"><label for="rH"><span class="name">Horizon<button class="info" type="button" aria-expanded="false" aria-controls="hH" aria-label="About horizon"></button></span><output id="oH"></output></label>
+      <p class="help" id="hH" role="tooltip">How far ahead to forecast, from one to five years.</p>
+      <input id="rH" type="range" min="12" max="60" step="1" value="36"></div>
+    <div class="ctl"><label for="rA"><span class="name">Company Adjustments<button class="info" type="button" aria-expanded="false" aria-controls="hA" aria-label="About company adjustments"></button></span><output id="oA"></output></label>
+      <p class="help" id="hA" role="tooltip">Weight on what moves this share away from similar shares: its distance from its 52-week high and years listed, and for US companies, share issuance. 100% is the tested weight.</p>
+      <input id="rA" type="range" min="0" max="100" step="10" value="100"></div>
+    <div class="ctl"><label for="rO"><span class="name">Past Record<button class="info" type="button" aria-expanded="false" aria-controls="hO" aria-label="About past record"></button></span><output id="oO"></output></label>
+      <p class="help" id="hO" role="tooltip">Weight on what this share did after its own past times this far below its high. The rest comes from similar shares and the company adjustments.</p>
+      <input id="rO" type="range" min="0" max="100" step="1" value="0"></div>
+  </div>
+  </div>
+
+  <h2>By Year</h2>
+  <table>
+    <thead><tr><th>Horizon</th><th class="hide-s">Date</th><th>Median Forecast</th><th>A Year</th><th>Middle 50%</th><th class="hide-s">Middle 80%</th><th class="hide-s">Gain Odds</th><th class="hide-s">20% Fall</th></tr></thead>
+    <tbody id="tbl"></tbody>
+  </table>
+
+  <h2>Method</h2>
+  <div class="models">
+    <div class="mrow"><h3>Starting Point</h3><div><p>What about 8,000 shares listed in the same market, with similar price swings, returned over the same horizon since 1962, after allowing for companies that later delisted. <a href="../portfolio-outlook/">Portfolio Outlook</a> uses the same estimates.</p></div></div>
+    <div class="mrow"><h3>Adjustments</h3><div><p>For the next year, shares close to their 52-week high and companies listed for many years have done better. This holds in the US, Australia, Canada and the UK; elsewhere the starting point stands alone.</p>
+      <p>US companies issuing many new shares have done worse over one, three and five years, and those buying back shares better.</p></div></div>
+    <div class="mrow"><h3>Back to Its High</h3><div><p>How often shares this far below their highest price, with similar price swings, got back to it within three years, tested on every year from 1995 to 2025. Shown for shares 5% or more below their high.</p></div></div>
+    <div class="mrow"><h3>Market Valuation</h3><div><p>A what-if for US shares, left out of the Full Model. It applies what the S&amp;P 500's price against its average earnings of the last ten years implied for one, three and five-year returns since 1881. Tested on shares since 1995, it fell short of the bar the other measures had to clear.</p></div></div>
+    <div class="mrow"><h3>Ranges</h3><div><p>What similar shares did over one, three and five years, in Australian dollars, including past currency swings. Two and four years are estimated from the years either side.</p></div></div>
+    <div class="mrow"><h3>Chance of a 20% Fall</h3><div><p>Each of 2,000 paths strings together six-month runs of the share's own monthly moves over the last 10 years, centred on the median forecast.</p></div></div>
+    <div class="mrow"><h3>Tested and Rejected</h3><div><p>About 380 other measures, including momentum, price to earnings, profitability, asset growth, analyst targets, insider buying and market valuation. Each was checked against later years. None improved the forecast.</p></div></div>
+    <div class="mrow"><h3>Limits</h3><div><p>For any single share the forecast is close to a coin flip. Taxes and trading costs are not included.</p></div></div>
+    <div class="mrow"><h3>Price History</h3><div><p>Weekly closing prices on the same scale as the forecast, where A$100 is today's price.</p></div></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var root = document.documentElement, btn = document.getElementById("themeBtn"), lbl = document.getElementById("themeLbl");
+  function sync() {
+    var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    lbl.dataset.t = next === "dark" ? "Dark" : "Light";
+    btn.setAttribute("aria-label", "Switch to " + next + " theme");
+  }
+  sync();
+  btn.addEventListener("click", function () {
+    var dark = root.getAttribute("data-theme") !== "dark";
+    root.setAttribute("data-theme", dark ? "dark" : "light");
+    try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (e) {}
+    sync(); draw(); tv();
+  });
+
+  var D, S, ID, F, FD, T0, NS = "http://www.w3.org/2000/svg", RH = document.getElementById("rH"), DEF = "CBA.AX";
+  var MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var KN = [0, 12, 36, 60];
+  var SCORED = { "US": 1, "Australia": 1, "Canada": 1, "UK": 1 };  // markets where the 1y score was tested and applies
+
+  function aud(v) { return "A$" + Math.round(v).toLocaleString("en-US"); }
+  function pct(r) { return (r >= 0 ? "+" : "") + Math.round(r * 100) + "%"; }
+  function ym(s) { var p = s.split("-"); return Date.UTC(+p[0], +p[1] - 1, +p[2] || 15); }
+  function addMonths(t, m) { var d = new Date(t); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + m, d.getUTCDate()); }
+  function fdate(t) { var d = new Date(t); return MON[d.getUTCMonth()] + " " + d.getUTCFullYear(); }
+  function css(n) { return getComputedStyle(root).getPropertyValue(n).trim(); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+  // monotone cubic (Fritsch-Carlson) through the tested horizons: no kink at a tested year
+  function pchip(xs, ys) {
+    var n = xs.length, d = [], m = [];
+    for (var i = 0; i < n - 1; i++) d.push((ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]));
+    m.push(d[0]);
+    for (i = 1; i < n - 1; i++) m.push(d[i - 1] * d[i] > 0 ? 2 / (1 / d[i - 1] + 1 / d[i]) : 0);
+    m.push(d[n - 2]);
+    return function (x) {
+      for (var j = 0; j < n - 1; j++) if (x <= xs[j + 1]) {
+        var L = xs[j + 1] - xs[j], s = (x - xs[j]) / L, s2 = s * s, s3 = s2 * s;
+        return (2 * s3 - 3 * s2 + 1) * ys[j] + (s3 - 2 * s2 + s) * L * m[j] + (-2 * s3 + 3 * s2) * ys[j + 1] + (s3 - s2) * L * m[j + 1];
+      }
+      return ys[n - 1];
+    };
+  }
+  function lin(xs, ys, x) { for (var j = 0; j < xs.length - 1; j++) if (x <= xs[j + 1]) return ys[j] + (ys[j + 1] - ys[j]) * (x - xs[j]) / (xs[j + 1] - xs[j]); return ys[ys.length - 1]; }
+
+  // value of A$100 at each month for the 10th, 25th, 50th, 75th and 90th percentile, from the 1/3/5y figures
+  // the centre's parts per horizon (log): start + company adjustments, pulled toward its own record by the own weight.
+  // The tested weights reproduce the published centre; other weights move every percentile by the same amount.
+  var WA = 1, WO = null, WV = 0, CAPE = null;
+  function usv() { return CAPE && S.m === "US"; }  // the Market Valuation case: US shares and funds only
+  function shift(i, a, o, v) {
+    var p = S.r[i][10]; if (!p) return 0;
+    var c = p[0] + a * p[1], w = o == null ? p[3] : o;
+    return c + w * (p[2] - c) - p[4] + (v && usv() ? CAPE.d[i] : 0);
+  }
+  function forecast(a, o, v) {
+    var r = S.r, cols = [8, 2, 0, 3, 9], out = [], sh = [0, 1, 2].map(function (i) { return shift(i, a == null ? WA : a, a == null ? WO : o, a == null ? WV : v); });
+    cols.forEach(function (c) {
+      var f = pchip(KN, [0].concat(r.map(function (h, i) { return Math.log1p(h[c]) + sh[i]; })));
+      var a = []; for (var m = 0; m <= 60; m++) a.push(100 * Math.exp(f(m))); out.push(a);
+    });
+    return out;
+  }
+  function ncdf(z) { var t = 1 / (1 + .2316419 * Math.abs(z)), d = .3989423 * Math.exp(-z * z / 2);
+    var p = d * t * (.3193815 + t * (-.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; }
+  var ZQ = [-1.2816, -.6745, 0, .6745, 1.2816];
+  function pUp(xs) {  // chance the log return is above zero, read off five percentiles
+    for (var j = 0; j < 4; j++) if (0 <= xs[j + 1] || j === 3) { var z = ZQ[j] + (ZQ[j + 1] - ZQ[j]) * (0 - xs[j]) / (xs[j + 1] - xs[j]); return 1 - ncdf(z); }
+  }
+  function gain(m) {
+    return lin([12, 36, 60], S.r.map(function (h, i) {
+      var s = shift(i, WA, WO, WV); if (!s) return h[4];
+      var xs = [8, 2, 0, 3, 9].map(function (c) { return Math.log1p(h[c]); });
+      return Math.min(.99, Math.max(.01, h[4] + pUp(xs.map(function (x) { return x + s; })) - pUp(xs)));
+    }), m);
+  }
+  function pTouch(mu, sg, T) { var a = Math.log(.8), q = sg * Math.sqrt(T); return ncdf((a - mu * T) / q) + Math.exp(2 * mu * a / (sg * sg)) * ncdf((a + mu * T) / q); }
+  function fall(m) {
+    if (!S.fl) return null;
+    var sg = S.v3 || S.v || .3, base = forecast(1, null)[2], now = F ? F[2] : base;
+    var ks = [0, 12, 24, 36, 48, 60], v = [0].concat(S.fl.map(function (p, i) {
+      var k = ks[i + 1], T = k / 12, d = pTouch(Math.log(now[k] / 100) / T, sg, T) - pTouch(Math.log(base[k] / 100) / T, sg, T);
+      return Math.min(.99, Math.max(0, p + d));
+    }));
+    return lin(ks, v, m);
+  }
+
+  function el(n, a, parent) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); parent.appendChild(e); return e; }
+  function frame(svg, x0, x1, lo, hi, ticks, mg) {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var W = svg.clientWidth, H = svg.clientHeight, small = W < 560, m = mg || { l: 6, r: 62, t: 10, b: 26 };
+    var X = function (t) { return m.l + (t - x0) / (x1 - x0) * (W - m.l - m.r); };
+    var Y = function (v) { return m.t + (Math.log10(hi) - Math.log10(Math.max(v, 1e-9))) / (Math.log10(hi) - Math.log10(lo)) * (H - m.t - m.b); };
+    var tvs = "fill:" + css("--tvtext") + ";font-size:12px";
+    ticks.forEach(function (v) {
+      // TradingView draws faint gridlines in its light theme and none in dark; the forecast half follows
+      if (!PAIRED || root.getAttribute("data-theme") === "light") el("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: css("--rule"), "stroke-width": 1, opacity: PAIRED ? .6 : 1 }, svg);
+      el("text", { x: W - m.r + 8, y: Y(v) + 4, "text-anchor": "start", style: PAIRED ? tvs : "" }, svg).textContent = aud(v);
+    });
+    if (PAIRED) {
+      // one date axis under both halves, in TradingView's style (its own is switched off): the price chart's plot runs
+      // from x 51 to its width less 8, first month to this month
+      var tvw = document.getElementById("tv").clientWidth, h0 = HIST0, h1 = Date.UTC(new Date(x0).getUTCFullYear(), new Date(x0).getUTCMonth(), 1);
+      var hx = function (t) { return 51 - tvw + (t - h0) / (h1 - h0) * (tvw - 59); };
+      var ppy = (tvw - 59) / ((h1 - h0) / 31557600000), step = [1, 2, 5, 10, 20].filter(function (s) { return s * ppy >= 64; })[0] || 20;
+      var ys = tvs + ";font-weight:600", firstF = null;
+      for (var yr = new Date(x0).getUTCFullYear() + 1; yr <= new Date(x1).getUTCFullYear(); yr++) {
+        var xf = X(Date.UTC(yr, 0, 1)); if (xf > W - m.r - 14) continue;
+        el("text", { x: xf, y: H - 20, "text-anchor": "middle", style: ys }, svg).textContent = yr; if (firstF == null) firstF = xf;
+      }
+      for (yr = new Date(h0).getUTCFullYear() + 1; yr <= new Date(h1).getUTCFullYear(); yr++) {
+        if (yr % step) continue;
+        var xh = hx(Date.UTC(yr, 0, 1)); if (xh < 51 - tvw + 14 || (firstF != null && firstF - xh < 56)) continue;
+        el("text", { x: xh, y: H - 20, "text-anchor": "middle", style: ys }, svg).textContent = yr;
+      }
+    }
+    if (HM) {  // years across history and forecast, spaced to the width
+      var ppy = (W - m.l - m.r) / ((x1 - x0) / 31557600000), stp = [1, 2, 5, 10].filter(function (s) { return s * ppy >= 56; })[0] || 10;
+      for (var yy = new Date(x0).getUTCFullYear() + 1; yy <= new Date(x1).getUTCFullYear(); yy++) {
+        var tx = X(Date.UTC(yy, 0, 1)); if (yy % stp || tx > W - m.r - 14) continue;
+        el("text", { x: tx, y: H - 6, "text-anchor": "middle" }, svg).textContent = yy;
+      }
+    }
+    for (var k = 0; k <= 5 && !PAIRED && !HM; k++) {
+      if (small && k % 2) continue;
+      var t = addMonths(x0, 12 * k);
+      el("text", { x: Math.min(X(t), W - m.r), y: H - 6, "text-anchor": k ? (k === 5 ? "end" : "middle") : "start" }, svg).textContent = k ? (small ? new Date(t).getUTCFullYear() : fdate(t)) : "Today";
+    }
+    var cp = el("clipPath", { id: svg.id + "c" }, el("defs", {}, svg));
+    el("rect", { x: m.l, y: m.t, width: Math.max(0, W - m.l - m.r), height: Math.max(0, H - m.t - m.b) }, cp);
+    return { X: X, Y: Y, W: W, H: H, m: m, small: small, g: el("g", { "clip-path": "url(#" + svg.id + "c)" }, svg), svg: svg, x0: x0, x1: x1 };
+  }
+  function path(f, pts) { return pts.map(function (p, i) { return (i ? "L" : "M") + f.X(p[0]).toFixed(1) + "," + f.Y(p[1]).toFixed(1); }).join(""); }
+  function band(f, lo, hi, fill) {
+    var up = FD.map(function (t, i) { return [t, hi[i]]; }), dn = FD.map(function (t, i) { return [t, lo[i]]; }).reverse();
+    el("path", { d: path(f, up) + path(f, dn).replace("M", "L") + "Z", fill: fill }, f.g);
+  }
+
+  var C1, PAIRED = false, HIST0, HM = null, HP = null, HISTD = {}, RANGE = "20";
+  document.querySelectorAll(".rb").forEach(function (b) {
+    b.addEventListener("click", function () {
+      RANGE = b.dataset.r;
+      document.querySelectorAll(".rb").forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+      draw();
+    });
+  });
+  function draw() {
+    if (!S || !document.getElementById("chart").clientWidth) return;
+    F = forecast();
+    FD = []; for (var i = 0; i <= 60; i++) FD.push(addMonths(T0, i));
+    var h = +RH.value, th = FD[h];
+    var lo, hi, mg, cv = document.getElementById("chart"), tvb = document.getElementById("tv");
+    // the axis covers every case and the sliders' ends, so changing the weights never rescales or moves the chart
+    var env = [F, forecast(1, null), forecast(0, 0), forecast(0, 1), forecast(1, null, 1)];
+    var minB = Math.min.apply(null, [90].concat(env.map(function (e) { return Math.min.apply(null, e[0]); }))), maxB = Math.max.apply(null, [110].concat(env.map(function (e) { return Math.max.apply(null, e[4]); })));
+    PAIRED = !HISTD[ID] && TVFB[ID] && tvOk() && S.pf != null && S.lr && S.l0 && innerWidth > 640;
+    if (PAIRED) {
+      // continue the price chart on its own scale: TradingView's full-history log chart, with its date axis off, spans
+      // the all-time high to low (S.lr, natural log) over its pixels 7-340 of 360; S.pf is where the latest close sits
+      // (0 = at the high). The price chart moves down only as far as the fan's upper band needs.
+      var ppu = 333 / S.lr, pad = Math.max(0, Math.min(220, Math.ceil(Math.log(maxB / 100) * ppu + 9 - (7 + S.pf * 333))));
+      var sh = pad + 386, y100 = pad + 7 + S.pf * 333;
+      tvb.style.paddingTop = pad + "px"; tvb.style.height = cv.style.height = sh + "px";
+      HIST0 = Date.UTC(+S.l0.slice(0, 4), +S.l0.slice(5, 7) - 1, 1);
+      mg = { l: -8, r: 62, t: 10, b: sh - (pad + 340) };
+      hi = 100 * Math.exp((y100 - mg.t) / ppu); lo = 100 * Math.exp(-(pad + 340 - y100) / ppu);
+    } else {
+      tvb.style.paddingTop = ""; tvb.style.height = cv.style.height = "";
+      var sh = cv.clientHeight;
+      HM = HISTD[ID] || null;
+      document.getElementById("rng").hidden = !HM;
+      if (HM) {
+        var last = HM.w[HM.w.length - 1], from = RANGE === "all" ? 0 : Date.UTC(new Date(T0).getUTCFullYear() - 20, 0, 1);
+        HP = HM.w.map(function (v, i) { return [HM.t0 + i * 604800000, 100 * v / last]; }).filter(function (p) { return p[0] >= from; });
+        minB = Math.min(minB, Math.min.apply(null, HP.map(function (p) { return p[1]; })));
+        maxB = Math.max(maxB, Math.max.apply(null, HP.map(function (p) { return p[1]; })));
+      } else HP = null;
+      lo = minB * .9; hi = maxB * 1.08;
+    }
+    var tk = [], ly = -1e9, pl = sh - (mg ? mg.t + mg.b : 36);
+    [1, 2, 5, 10, 20, 25, 50, 75, 100, 150, 200, 300, 400, 600, 800, 1000, 1500, 2000, 3000, 5000].forEach(function (v) {
+      if (v < Math.max(lo, minB * .85) || v > Math.min(hi, maxB * 1.15)) return;
+      var yv = pl * Math.log(hi / v) / Math.log(hi / lo);
+      if (Math.abs(yv - ly) >= 24 && yv > 8 && yv < pl - 6) { tk.push(v); ly = yv; }
+    });
+    var f = C1 = frame(document.getElementById("chart"), HP ? HP[0][0] : T0, FD[60], lo, hi, tk, mg);
+    if (HP) el("path", { d: path(f, HP), fill: "none", stroke: css("--ink"), "stroke-width": 1.3, "stroke-linejoin": "round" }, f.g);
+    band(f, F[0], F[4], css("--band2")); band(f, F[1], F[3], css("--band"));
+    if (!PAIRED) el("line", { x1: f.m.l, x2: f.W, y1: f.Y(100), y2: f.Y(100), stroke: css("--soft"), "stroke-width": 1, opacity: .6 }, f.g);
+    el("path", { d: path(f, FD.map(function (t, i) { return [t, F[2][i]]; })), fill: "none", stroke: css("--fc"), "stroke-width": 2 }, f.g);
+    el("line", { x1: f.X(th), x2: f.X(th), y1: f.m.t, y2: f.H - f.m.b, stroke: css("--soft"), "stroke-width": 1, "stroke-dasharray": "2 3" }, f.svg);
+    el("circle", { cx: f.X(th), cy: f.Y(F[2][h]), r: 3.5, fill: css("--fc") }, f.svg);
+    el("circle", { cx: f.X(T0), cy: f.Y(100), r: 3, fill: css("--ink") }, f.svg);
+    var used = [], xe = f.X(FD[60]) - 8;
+    [["Median", F[2][60], -6, css("--fc-text")], ["Middle 50%", F[3][60], 14, css("--soft")], ["Middle 80%", F[4][60], 14, css("--soft")]].forEach(function (d) {
+      var yl = f.Y(d[1]) + d[2]; if (yl < f.m.t + 10 || used.some(function (u) { return Math.abs(u - yl) < 14; })) return;
+      used.push(yl); el("text", { x: xe, y: yl, "text-anchor": "end", style: "fill:" + d[3] + ";font-size:12px" }, f.svg).textContent = d[0];
+    });
+    f.hl = el("line", { y1: f.m.t, y2: f.H - f.m.b, stroke: css("--soft"), "stroke-width": 1, visibility: "hidden" }, f.svg);
+
+    var d52 = S.d52;
+    document.getElementById("sD52").textContent = d52 == null ? "-" : d52 > -0.005 ? "At its high" : Math.round(-d52 * 100) + "%";
+    document.getElementById("sD52S").textContent = "As at " + fdate(T0);
+    var bh = S.bh != null && S.dd != null && S.dd <= -0.05;
+    document.getElementById("sBhS").textContent = bh ? "Back to its high in 3 years: " + Math.round(S.bh * 100) + "%" : "\u00a0";  // a blank line keeps the tile height when there is none
+    document.getElementById("sFc").textContent = aud(F[2][h]);
+    document.getElementById("sFcS").textContent = "From A$100 by " + fdate(th) + ", " + pct(Math.pow(F[2][h] / 100, 12 / h) - 1) + " a year";
+    document.getElementById("sBand").textContent = aud(F[1][h]) + " - " + aud(F[3][h]);
+    document.getElementById("sBandS").textContent = fdate(th);
+    document.getElementById("sGain").textContent = Math.round(gain(h) * 100) + "%";
+    document.getElementById("sGainS").textContent = "By " + fdate(th);
+    var fl = fall(h);
+    document.getElementById("sDrop").textContent = fl == null ? "-" : Math.round(fl * 100) + "%";
+    document.getElementById("sDropS").textContent = fl == null ? "Under 3 years of prices" : "Below A$80 before " + fdate(th);
+    document.getElementById("tbl").innerHTML = [12, 24, 36, 48, 60].map(function (m) {
+      var fm = fall(m);
+      return "<tr><td>" + m / 12 + (m === 12 ? " year" : " years") + "</td><td class='hide-s'>" + fdate(FD[m]) + "</td><td class='m'>" + aud(F[2][m]) +
+        "</td><td>" + pct(Math.pow(F[2][m] / 100, 12 / m) - 1) + "</td><td>" + aud(F[1][m]) + " - " + aud(F[3][m]) +
+        "</td><td class='hide-s'>" + aud(F[0][m]) + " - " + aud(F[4][m]) + "</td><td class='hide-s'>" + Math.round(gain(m) * 100) +
+        "%</td><td class='hide-s'>" + (fm == null ? "-" : Math.round(fm * 100) + "%") + "</td></tr>";
+    }).join("");
+  }
+
+  function hover(f, tip, e) {
+    var r = f.svg.getBoundingClientRect(), x = e.clientX - r.left;
+    if (x < f.m.l || x > f.W) { tip.style.display = "none"; f.hl.setAttribute("visibility", "hidden"); return; }
+    var t = f.x0 + (x - f.m.l) / (f.W - f.m.l - f.m.r) * (f.x1 - f.x0), i = 0;
+    if (HP && t < T0) {
+      var j = 0; while (j < HP.length - 1 && HP[j + 1][0] <= t) j++; var d = HP[j][1] / 100 - 1;
+      t = HP[j][0];
+      f.hl.setAttribute("x1", f.X(t)); f.hl.setAttribute("x2", f.X(t)); f.hl.setAttribute("visibility", "visible");
+      tip.innerHTML = "<b>" + fdate(t) + "</b><br>Price " + (Math.abs(d) < .005 ? "level with today" : Math.round(Math.abs(d) * 100) + "% " + (d < 0 ? "below" : "above") + " today");
+      tip.style.display = "block";
+      var lf = f.X(t) + 12; if (lf + tip.offsetWidth > f.W) lf = f.X(t) - tip.offsetWidth - 12;
+      tip.style.left = lf + "px"; tip.style.top = (f.m.t + 6) + "px"; return;
+    }
+    while (i < FD.length - 1 && FD[i] < t) i++;
+    t = FD[i];
+    var html = "<b>" + (i ? fdate(t) : "Today") + "</b><br>Median Forecast " + aud(F[2][i]) + "<br><span>Middle 50% " + aud(F[1][i]) + " - " + aud(F[3][i]) +
+      "</span><br><span>Middle 80% " + aud(F[0][i]) + " - " + aud(F[4][i]) + "</span>";
+    f.hl.setAttribute("x1", f.X(t)); f.hl.setAttribute("x2", f.X(t)); f.hl.setAttribute("visibility", "visible");
+    tip.innerHTML = html; tip.style.display = "block";
+    var left = f.X(t) + 12; if (left + tip.offsetWidth > f.W) left = f.X(t) - tip.offsetWidth - 12;
+    tip.style.left = left + "px"; tip.style.top = (f.m.t + 6) + "px";
+  }
+  (function () {
+    var svg = document.getElementById("chart"), tip = document.getElementById("tip1");
+    svg.addEventListener("pointermove", function (e) { if (C1) hover(C1, tip, e); });
+    svg.addEventListener("pointerdown", function (e) { if (C1) hover(C1, tip, e); });
+    svg.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse" && C1) { tip.style.display = "none"; C1.hl.setAttribute("visibility", "hidden"); } });
+    document.addEventListener("pointerdown", function (e) { if (C1 && !svg.contains(e.target)) { tip.style.display = "none"; C1.hl.setAttribute("visibility", "hidden"); } });
+  })();
+
+  // TradingView symbol from the Yahoo ticker
+  var TVX = { AX: "ASX", T: "TSE", TO: "TSX", V: "TSXV", L: "LSE", WA: "GPW", MI: "MIL", TW: "TWSE", TWO: "TPEX", HK: "HKEX",
+              DE: "XETR", PA: "EURONEXT", AS: "EURONEXT", SW: "SIX", ST: "OMXSTO", CO: "OMXCOP", OL: "OSL", KS: "KRX", SI: "SGX", NZ: "NZX" };
+  function tvSym(id) { var p = id.split("."); if (p.length > 1 && TVX[p[p.length - 1]]) return TVX[p.pop()] + ":" + p.join(".").replace(/-/g, "."); return id.replace(/-/g, "."); }
+  // TradingView's free widget refuses these exchanges ("only available on TradingView"; tested 30/11/2026 on Tokyo, Taiwan
+  // and London listings): those shares get the forecast chart on its own
+  var TV_BLOCKED = { TSE: 1, TWSE: 1, TPEX: 1, LSE: 1 };
+  function tvOk() { return !TV_BLOCKED[tvSym(ID).split(":")[0]]; }
+  var TVFB = {};  // shares with no history file of ours, shown with TradingView's chart instead
+  function tv() {
+    if (!S) return;
+    var use = !HISTD[ID] && TVFB[ID] && tvOk();
+    document.getElementById("tv").hidden = !use; document.querySelector(".pair").classList.toggle("solo", !use);
+    if (!use) { document.getElementById("tv").innerHTML = ""; return; }
+    var box = document.getElementById("tv"), dark = root.getAttribute("data-theme") === "dark";
+    box.innerHTML = '<div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div>';
+    var s = document.createElement("script");
+    s.src = "https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js"; s.async = true;
+    s.text = JSON.stringify({ symbols: [[S.c || ID, tvSym(ID) + "|ALL"]], chartOnly: true, width: "100%", height: innerWidth > 640 ? 360 : 260, locale: "en",
+      colorTheme: dark ? "dark" : "light", isTransparent: true, autosize: false, showVolume: false, showMA: false, hideDateRanges: true, noTimeScale: true,
+      hideMarketStatus: true, hideSymbolLogo: true, scalePosition: "left", scaleMode: "Logarithmic", fontFamily: "system-ui, -apple-system, Segoe UI, sans-serif",
+      fontSize: "12", valuesTracking: "1", changeMode: "price-and-percent", chartType: "area", lineWidth: 2, lineType: 0,
+      dateRanges: ["all|1M"], lineColor: css("--ink"), topColor: "rgba(0,0,0,0)", bottomColor: "rgba(0,0,0,0)" });
+    box.firstChild.appendChild(s);
+  }
+
+  var RA = document.getElementById("rA"), RO = document.getElementById("rO");
+  function tested() { var p = S.r[2][10]; return p ? Math.round(p[3] * 100) : 0; }
+  function caseText() {
+    var n = S.r[2][6] || 0;
+    return { c: "The tested weights: company adjustments in full and its past record at " + tested() + "% of the five-year forecast.",
+             s: "What shares in the same market with similar price swings returned, with no company adjustments.",
+             o: n ? "What this share did after its own " + n + " past " + (n === 1 ? "time" : "times") + " this far below its high." : "",
+             v: usv() ? "The S&P 500 sits at " + CAPE.cape + " times its average earnings of the last ten years, against " + CAPE.avg + " on average since 1881. A level this high has meant returns about " + Math.round((1 - Math.exp(CAPE.d[2] / 5)) * 100) + "% a year lower over the next five years." : "",
+             x: "Custom weights." };
+  }
+  function label() {
+    var h = +RH.value;
+    document.getElementById("oH").textContent = h % 12 ? (h / 12).toFixed(1) + " years" : h / 12 + (h === 12 ? " year" : " years");
+    if (!S) return;
+    document.getElementById("oA").textContent = RA.value + "%";
+    document.getElementById("oO").textContent = WO == null ? tested() + "% (tested)" : RO.value + "%";
+    var cur = WV ? "v" : WO == null && +RA.value === 100 ? "c" : +RA.value === 0 && WO === 0 ? "s" : +RA.value === 0 && WO === 1 ? "o" : "x", T = caseText();
+    document.querySelectorAll("#cases .preset").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.c === cur ? "true" : "false"); });
+    document.getElementById("cdesc").textContent = T[cur];
+  }
+  function fitCases() {  // the case line keeps the height of its longest text, so switching cases never moves the page
+    var e = document.getElementById("cdesc"), keep = e.textContent, T = caseText(), mx = 0;
+    e.style.minHeight = "0"; Object.keys(T).forEach(function (k) { e.textContent = T[k]; mx = Math.max(mx, e.offsetHeight); });
+    e.textContent = keep; e.style.minHeight = mx + "px";
+  }
+  function setCase(c) {
+    WV = c === "v" ? 1 : 0; WA = c === "c" || c === "v" ? 1 : 0; WO = c === "c" || c === "v" ? null : c === "s" ? 0 : 1;
+    RA.value = WA * 100; RO.value = WO == null ? tested() : WO * 100; label(); draw();
+  }
+  document.querySelectorAll("#cases .preset").forEach(function (b) { b.addEventListener("click", function () { setCase(b.dataset.c); }); });
+  RH.addEventListener("input", function () { label(); draw(); });
+  RA.addEventListener("input", function () { WA = RA.value / 100; WV = 0; label(); draw(); });
+  RO.addEventListener("input", function () { WO = RO.value / 100; WV = 0; label(); draw(); });
+
+  // search: ticker first, then company name
+  var q = document.getElementById("q"), sg = document.getElementById("sugg"), hits = [], sel = -1;
+  function kind(s) { return s.k === "ind" ? "ETF" : s.m; }
+  function ok(id) { var s = D.names[id]; return !!(s && (s.k === "s" || s.k === "ind") && s.r && s.r[0] && s.r[0][8] != null); }
+  function show(id, picked) {
+    ID = id; S = D.names[id];
+    var bits = [esc(id), esc(S.m)];
+    if (S.k === "s" && !SCORED[S.m]) bits.push("Starting point only");
+    if (S.y) bits.push("Dividend yield " + (S.y * 100).toFixed(1) + "%");
+    if (S.v3) bits.push("Volatility " + Math.round(S.v3 * 100) + "%");
+    if (S.mdd) bits.push("Worst fall in 10 years " + Math.round(-S.mdd * 100) + "%");
+    document.getElementById("who").innerHTML = esc(S.c || id) + " &middot; " + bits.join(" &middot; ");
+    document.querySelectorAll("#picks > .preset").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.id === id ? "true" : "false"); });
+    mineMark();
+    tv();
+    if (!HISTD[id] && !TVFB[id]) fetch("h/" + encodeURIComponent(id) + ".json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+      .then(function (j) {
+        if (j) HISTD[id] = { t0: Date.parse(j.s), w: j.w }; else TVFB[id] = 1;
+        if (ID === id) { tv(); draw(); }
+      });
+    document.querySelector("#cases .preset[data-c=o]").disabled = !(S.r[2][6] > 0);
+    document.querySelector("#cases .preset[data-c=v]").hidden = !usv();
+    setCase("c"); fitCases();
+    q.value = ""; sg.hidden = true; q.setAttribute("aria-expanded", "false");
+    if (picked) try { history.replaceState(null, "", location.pathname + location.search + "#" + encodeURIComponent(id)); } catch (e) {}
+    draw();
+  }
+  function render() {
+    sg.innerHTML = hits.map(function (id, i) {
+      var s = D.names[id];
+      return "<li role='option' id='o" + i + "' aria-selected='" + (i === sel) + "' data-id='" + esc(id) + "'>" + esc(s.c || id) + "<span>" + esc(id) + " &middot; " + esc(kind(s)) + "</span></li>";
+    }).join("");
+    sg.hidden = !hits.length; q.setAttribute("aria-expanded", hits.length ? "true" : "false");
+  }
+  q.addEventListener("input", function () {
+    var v = q.value.trim().toLowerCase(); sel = -1;
+    if (!v) { hits = []; return render(); }
+    var a = [], b = [];
+    Object.keys(D.names).forEach(function (id) {
+      var s = D.names[id]; if (!ok(id)) return;
+      var t = id.toLowerCase(), c = (s.c || "").toLowerCase();
+      if (t === v || t.split(".")[0] === v) a.unshift(id); else if (t.indexOf(v) === 0) a.push(id); else if (c.indexOf(v) > -1) b.push(id);
+    });
+    b.sort(function (x, y) { return (D.names[y].cap || 0) - (D.names[x].cap || 0); });  // largest companies first
+    hits = a.concat(b).slice(0, 8); render();
+  });
+  q.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (!hits.length) return; sel = (sel + (e.key === "ArrowDown" ? 1 : hits.length - 1)) % hits.length; render(); }
+    else if (e.key === "Enter" && hits.length) { e.preventDefault(); show(hits[Math.max(sel, 0)], true); }
+    else if (e.key === "Escape") { hits = []; render(); }
+  });
+  document.querySelectorAll("#picks > .preset").forEach(function (b) { b.addEventListener("click", function () { show(b.dataset.id, true); }); });
+  sg.addEventListener("pointerdown", function (e) { var li = e.target.closest("li"); if (li) { e.preventDefault(); show(li.dataset.id, true); } });
+  q.addEventListener("blur", function () { setTimeout(function () { hits = []; render(); }, 120); });
+
+
+  // your holdings, read from Portfolio Outlook's saved portfolio in this browser (same site); never sent anywhere
+  var MINE = [];
+  function loadMine() {
+    try { MINE = JSON.parse(localStorage.getItem("er.mine") || "[]"); } catch (e) { MINE = []; }
+    if (!Array.isArray(MINE)) MINE = [];
+    var tot = MINE.reduce(function (s, x) { return s + (+x[1] || 0); }, 0) || 1;
+    MINE = MINE.filter(function (x) { return Array.isArray(x) && ok(x[0]); })
+      .map(function (x) { return { id: x[0], w: (+x[1] || 0) / tot }; }).sort(function (a, b) { return b.w - a.w; });
+    var has = MINE.length > 0;
+    document.getElementById("mine").hidden = !has;
+    document.querySelectorAll("#picks > .preset").forEach(function (b) { b.hidden = has; });
+  }
+  var mBtn = document.getElementById("mineBtn"), mList = document.getElementById("mineList"), mSel = -1;
+  function mineOpen(on) {
+    mList.hidden = !on; mBtn.setAttribute("aria-expanded", on ? "true" : "false");
+    if (!on) return;
+    mSel = Math.max(0, MINE.findIndex(function (h) { return h.id === ID; }));
+    mList.innerHTML = MINE.map(function (h, i) {
+      var s = D.names[h.id];
+      return "<li role='option' data-id='" + esc(h.id) + "' aria-selected='" + (i === mSel) + "' class='" + (h.id === ID ? "on" : "") + "'><span class='co'>" + esc(s.c || h.id) +
+        "</span><span class='wt'>" + (h.w < .005 ? "&lt;1" : Math.round(h.w * 100)) + "%</span><span class='tk'>" + esc(h.id) + " &middot; " + esc(s.m) + "</span></li>";
+    }).join("");
+    var cur = mList.children[mSel]; if (cur) cur.scrollIntoView({ block: "nearest" });
+  }
+  function mineMark() {
+    var i = MINE.findIndex(function (h) { return h.id === ID; });
+    document.getElementById("mineLbl").textContent = i < 0 ? "My Holdings" : "My Holdings: " + ID;
+    mBtn.setAttribute("aria-pressed", i < 0 ? "false" : "true");
+  }
+  mBtn.addEventListener("click", function (e) { e.stopPropagation(); mineOpen(mList.hidden); });
+  mList.addEventListener("click", function (e) { var li = e.target.closest("li"); if (li) { mineOpen(false); show(li.dataset.id, true); mBtn.focus(); } });
+  mBtn.addEventListener("keydown", function (e) {
+    if (mList.hidden && (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ")) { e.preventDefault(); mineOpen(true); return; }
+    if (mList.hidden) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault(); mSel = (mSel + (e.key === "ArrowDown" ? 1 : MINE.length - 1)) % MINE.length;
+      [].forEach.call(mList.children, function (li, i) { li.setAttribute("aria-selected", i === mSel ? "true" : "false"); });
+      mList.children[mSel].scrollIntoView({ block: "nearest" });
+    } else if (e.key === "Enter") { e.preventDefault(); var id = MINE[mSel].id; mineOpen(false); show(id, true); }
+    else if (e.key === "Escape") { mineOpen(false); }
+  });
+  document.addEventListener("click", function (e) { if (!mList.hidden && !document.getElementById("mine").contains(e.target)) mineOpen(false); });
+  addEventListener("storage", function (e) { if (e.key === "er.mine" && D) { loadMine(); mineMark(); } });
+
+  var ISVG = '<svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="1.6" r="1.15" fill="currentColor"/><rect x="4.05" y="3.6" width="1.9" height="5.6" rx=".5" fill="currentColor"/></svg>';
+  function setOpen(b, on) { b.closest(".ctl, .stat").classList.toggle("open", on); b.setAttribute("aria-expanded", on); }
+  document.querySelectorAll(".info").forEach(function (b) {
+    b.innerHTML = ISVG;
+    b.addEventListener("mouseenter", function () { setOpen(b, true); });
+    b.addEventListener("mouseleave", function () { if (!b.dataset.pin) setOpen(b, false); });
+    b.addEventListener("focus", function () { setOpen(b, true); });
+    b.addEventListener("blur", function () { if (!b.dataset.pin) setOpen(b, false); });
+    b.addEventListener("click", function (e) {
+      e.preventDefault(); e.stopPropagation();
+      var pin = !b.dataset.pin; if (pin) b.dataset.pin = "1"; else delete b.dataset.pin; setOpen(b, pin);
+    });
+  });
+  document.addEventListener("click", function () {
+    document.querySelectorAll(".info[data-pin]").forEach(function (b) { delete b.dataset.pin; setOpen(b, false); });
+  });
+  var rt; addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(draw, 80); });
+
+  fetch("cape.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (c) { CAPE = c; if (S) show(ID); });
+  fetch("../portfolio-outlook/data.json").then(function (r) { return r.json(); }).then(function (d) {
+    D = d; T0 = ym(D.asof);
+    var want = decodeURIComponent(location.hash.slice(1));
+    loadMine(); label(); show(ok(want) ? want : MINE.length ? MINE[0].id : DEF);
+    addEventListener("hashchange", function () { var w = decodeURIComponent(location.hash.slice(1)); if (ok(w) && w !== ID) show(w); });
+  });
+})();
+</script>
+</body>
+</html>

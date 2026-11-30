@@ -149,10 +149,10 @@
 
   @media (max-width: 640px) {
     .wrap { padding: 1.4rem 1rem 4rem; }
-    .bar { margin-bottom: 1.2rem; gap: .6rem; align-items: center; }
-    .barright { gap: .55rem; }
-    h1.wm { font-size: 17px; line-height: 1.15; }
-    h1.wm span { max-width: 5.5em; }
+    .bar { margin-bottom: 1.2rem; gap: .9rem; flex-wrap: wrap; }
+    .barright { gap: .9rem; width: 100%; }
+    .barright .home { margin-left: auto; }
+    h1.wm { font-size: 19px; }
     .home, .sib { font-size: 11.5px; letter-spacing: .06em; }
     .lbl-full { display: none; }
     .lbl-short { display: inline; }
@@ -188,6 +188,7 @@
     <h1 class="wm"><svg viewBox="-1 -1 34 34" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#D4A63A"/><path d="M7.5 21.5 L11.3 10.5 H20.7 L24.5 21.5 Z" fill="#fff"/><path d="M11.3 10.5 H20.7 L19.7 13.4 H12.3 Z" fill="#F3DDA0"/></svg><span>Gold Price Forecast</span></h1>
     <div class="barright">
     <a class="sib" href="../bitcoin-power-law-forecast/"><svg viewBox="-1 -1 34 34" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#E8892F"/><g fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" transform="translate(-1.6 0)"><path d="M12 9.3 H18.1 a3.05 3.05 0 0 1 0 6.1 H12 M12 15.4 H18.9 a3.65 3.65 0 0 1 0 7.3 H12"/><path d="M13.5 9.3 V22.7"/><path d="M14.6 6.6 V9.3 M18 6.6 V9.3 M14.6 22.7 V25.4 M18 22.7 V25.4" stroke-width="2.1"/></g></svg>Bitcoin</a>
+    <a class="sib" href="../stock-price-forecast/"><svg viewBox="-1 -1 34 34" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#3B7DD8"/><path d="M6.5 11 C8 13 10 13.6 11.5 13.4 L13 12 H19 L20.5 13.4 C22 13.6 24 13 25.5 11 C25 14.5 23 16 21.5 16.3 L20.5 21 C20 23.5 18.5 25 16 25 C13.5 25 12 23.5 11.5 21 L10.5 16.3 C9 16 7 14.5 6.5 11 Z" fill="#fff"/></svg>Stocks</a>
     <span class="sep" aria-hidden="true"></span>
     <button class="theme-toggle" id="themeBtn" type="button" aria-label="Switch to dark theme"><span class="dot" aria-hidden="true"></span><span class="lbl" id="themeLbl" data-t="Dark"></span></button>
     <a class="home" href="https://charlietrenorden.com/" aria-label="Other projects"><span class="back">&larr;</span><span class="hl">&nbsp;<span class="lbl-full">Other projects</span><span class="lbl-short">Projects</span></span></a>
@@ -211,6 +212,8 @@
     <button class="preset" id="pB" type="button">Average Since 2005</button>
     <button class="preset" id="pN" type="button">No Momentum</button>
     <button class="preset" id="pV" type="button">Back to Money Value</button>
+    <button class="preset" id="pM" type="button">No Valuation Model</button>
+    <button class="preset" id="pI" type="button">Keeps Pace With Inflation</button>
   </div>
   <p class="pdesc" id="pdesc"></p>
 
@@ -221,7 +224,7 @@
     <span><i class="sw" style="background:var(--band)"></i>Middle 50%</span>
     <span><i class="sw sw2" style="background:var(--band2)"></i>Middle 80%</span>
    <span><i style="border-top:1.5px dotted var(--soft)"></i>Horizon</span>
-    <span class="rng" role="group" aria-label="Chart range"><button type="button" class="rb" data-r="20" aria-pressed="true">Last 20 Years</button><button type="button" class="rb" data-r="all" aria-pressed="false">Since 1971</button></span>
+    <span class="rng" role="group" aria-label="Chart range"><button type="button" class="rb" data-r="20" aria-pressed="true">Last 20 Years</button><button type="button" class="rb" data-r="all" aria-pressed="false">Since 1968</button></span>
   </div>
 
   <div class="controls ui">
@@ -381,7 +384,7 @@
     F = forecast(); T0 = ym(D.asof);
     FD = []; for (var i = 0; i <= 60; i++) FD.push(addMonths(T0, i));
     var h = +R.H.value, th = FD[h], small = document.getElementById("chart").clientWidth < 560;
-    var x0 = RANGE === "all" ? Date.UTC(1971, 0, 1) : Date.UTC(new Date(T0).getUTCFullYear() - 20, 0, 1), x1 = FD[60];
+    var x0 = RANGE === "all" ? Date.UTC(1968, 2, 1) : Date.UTC(new Date(T0).getUTCFullYear() - 20, 0, 1), x1 = FD[60];
     var vis = HIST.filter(function (p) { return p[0] >= x0; }), MC = simulate();
     // axis spans every scenario, so switching between them does not rescale the chart
     var all = vis.map(function (p) { return p[1]; }).concat(F[0], F[4]);
@@ -439,6 +442,13 @@
     document.addEventListener("pointerdown", function (e) { if (!svg.contains(e.target)) { tip.style.display = "none"; C1.hl.setAttribute("visibility", "hidden"); } });
   })();
 
+  // the description line under the presets keeps the height of its longest text, so switching cases never moves the chart
+  function fitDesc(ds) {
+    var e = document.getElementById("pdesc"), keep = e.textContent, mx = 0;
+    e.style.minHeight = "0";
+    ds.forEach(function (d) { e.textContent = d; mx = Math.max(mx, e.offsetHeight); });
+    e.textContent = keep; e.style.minHeight = mx + "px";
+  }
   var P = {};
   function label() {
     var h = +R.H.value;
@@ -454,7 +464,7 @@
     document.getElementById("pdesc").textContent = desc;
   }
   Object.keys(R).forEach(function (k) { R[k].addEventListener("input", function () { label(); draw(); }); });
-  ["pA", "pB", "pN", "pV"].forEach(function (id) {
+  ["pA", "pB", "pN", "pV", "pM", "pI"].forEach(function (id) {
     document.getElementById(id).addEventListener("click", function () { R.G.value = P[id].g; R.K.value = P[id].k; R.V.value = P[id].v; label(); draw(); });
   });
   var ISVG = '<svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="1.6" r="1.15" fill="currentColor"/><rect x="4.05" y="3.6" width="1.9" height="5.6" rx=".5" fill="currentColor"/></svg>';
@@ -478,16 +488,20 @@
   fetch("data.json").then(function (r) { return r.json(); }).then(function (d) {
     D = d; HIST = D.hist.map(function (r) { return [ym(r[0]), r[1]]; });
     var a = Math.round(D.rate_all * 1000) / 10, b = Math.round(D.rate_2005 * 1000) / 10, as = a.toFixed(1), bs = b.toFixed(1);
-    var w0 = D.val_weight || 0;
+    var w0 = D.val_weight || 0, ci = Math.round((D.rate_cpi || 0) * 1000) / 10;
     P = { pA: { g: a, k: 100, v: w0, d: "Growth at gold's average since 1968, " + as + "% a year, with the momentum tilt" + (w0 ? ", and the valuation model at " + w0 + "% of the five-year forecast." : ".") },
           pB: { g: b, k: 100, v: w0, d: "Growth at gold's average since 2005, " + bs + "% a year, with the momentum tilt." },
           pN: { g: a, k: 0, v: w0, d: "Growth at gold's average since 1968, " + as + "% a year, ignoring the last 12 months." },
-          pV: { g: a, k: 100, v: 100, d: "Valuation model only at five years: gold's price moves back toward its long-run level against the US money supply." } };
+          pV: { g: a, k: 100, v: 100, d: "Valuation model only at five years: gold's price moves back toward its long-run level against the US money supply." },
+          pM: { g: a, k: 100, v: 0, d: "Growth at gold's average since 1968, " + as + "% a year, with the momentum tilt and no valuation model." },
+          pI: { g: ci, k: 0, v: 0, d: "Gold rises with US prices, " + ci.toFixed(1) + "% a year since 1968, with no momentum or valuation model." } };
     R.G.value = a; R.V.value = w0;
     document.getElementById("mW").textContent = w0 + "%";
     document.getElementById("mW4").textContent = Math.round(w0 * D.val_sched["48"] / D.val_sched["60"]) + "%";
     document.getElementById("hG").textContent = "Yearly growth the forecast assumes. The default " + as + "% a year is gold's average since March 1968.";
     label(); draw();
+    var fd = function () { fitDesc(Object.keys(P).map(function (k) { return P[k].d; }).concat("Custom settings.")); }; fd();
+    var ft; addEventListener("resize", function () { clearTimeout(ft); ft = setTimeout(fd, 80); });
   });
 })();
 </script>
