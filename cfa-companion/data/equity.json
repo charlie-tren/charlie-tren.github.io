@@ -107,66 +107,6 @@
     ]
   },
   {
-    "id": "eq-006",
-    "ref": "Margin call price",
-    "calc": true,
-    "stem": "An investor buys 1,000 shares at USD50 using an initial margin requirement of 50%. The maintenance margin requirement is 25%. A margin call will be triggered at a share price closest to:",
-    "choices": [
-      "USD25.00",
-      "USD33.33",
-      "USD37.50"
-    ],
-    "answer": 1,
-    "solution": [
-      "The investor buys 1,000 shares at USD50 = USD50,000 of stock, funded 50% by equity, so equity is USD25,000 and the loan is USD25,000.",
-      "The loan stays fixed while the price changes, so equity at price P is 1,000P - 25,000.",
-      "A margin call comes when equity falls to the maintenance margin of 25% of position value: (1,000P - 25,000) / 1,000P = 0.25.",
-      "Rearrange: 1,000P - 25,000 = 250P, so 750P = 25,000.",
-      "P = 25,000 / 750 = USD33.33."
-    ],
-    "distractors": [
-      "This is the loan amount per share, which is the price at which equity reaches zero rather than 25%.",
-      "",
-      "This is a 25% fall from the purchase price, which confuses the size of the price decline with the maintenance margin percentage."
-    ]
-  },
-  {
-    "id": "eq-007",
-    "ref": "Order types",
-    "calc": false,
-    "stem": "An investor wants to buy a thinly traded share but is unwilling to pay more than USD20.00. The most appropriate instruction is a:",
-    "choices": [
-      "market order, which guarantees execution at the best available price.",
-      "buy limit order at USD20.00.",
-      "buy stop order at USD20.00."
-    ],
-    "answer": 1,
-    "solution": "A limit order caps the price paid, at the cost of no guarantee of execution. That is exactly the trade-off the investor has chosen: price certainty over execution certainty, which matters most in a thin market where a market order could fill well away from the last price.",
-    "distractors": [
-      "A market order guarantees execution, not price, which is the opposite of what the investor wants.",
-      "",
-      "A buy stop becomes active only once the price rises to the trigger, so it is used to buy into strength rather than to cap a purchase price."
-    ]
-  },
-  {
-    "id": "eq-008",
-    "ref": "Forms of market efficiency",
-    "calc": false,
-    "stem": "If a market is weak-form efficient, the analytical approach least likely to generate abnormal returns is:",
-    "choices": [
-      "technical analysis based on past prices and trading volumes.",
-      "fundamental analysis of public financial statements.",
-      "trading on information not yet released to the public."
-    ],
-    "answer": 0,
-    "solution": "Weak-form efficiency means past prices and volumes are already reflected in the current price, so studying them cannot produce abnormal returns. Fundamental analysis may still work unless the market is semi-strong efficient, and private information may still work unless it is strong-form efficient.",
-    "distractors": [
-      "",
-      "Fundamental analysis is defeated by semi-strong efficiency, which is a stronger condition than the one given.",
-      "Trading on private information is defeated only by strong-form efficiency, the strongest condition of the three."
-    ]
-  },
-  {
     "id": "eq-009",
     "ref": "Free float adjustment",
     "calc": false,
@@ -387,24 +327,6 @@
     ]
   },
   {
-    "id": "eq-021",
-    "ref": "Short selling",
-    "calc": false,
-    "stem": "An investor sells a share short. The feature that most accurately distinguishes this position from a long position is that:",
-    "choices": [
-      "the potential loss is unlimited, as the share price has no ceiling.",
-      "the maximum loss is capped at the proceeds of the sale, as the price cannot go below zero.",
-      "dividends paid on the borrowed share are received by the short seller who sold it."
-    ],
-    "answer": 0,
-    "solution": "A long position can lose no more than the amount invested, because the price stops at zero. A short position loses as the price rises, and there is no upper bound on how far it can rise, which is why short positions demand active risk control.",
-    "distractors": [
-      "",
-      "This is the maximum gain on a short, reached if the share goes to zero, not the maximum loss.",
-      "The short seller owes the dividend to the lender of the share rather than receiving it."
-    ]
-  },
-  {
     "id": "eq-022",
     "ref": "Equal weighting and rebalancing",
     "calc": false,
@@ -420,6 +342,82 @@
       "",
       "Capitalisation weighting is the one that needs little rebalancing, because a rising price automatically raises the weight.",
       "Equal weighting reduces the influence of the largest companies rather than increasing it."
+    ]
+  },
+  {
+    "id": "eq-023",
+    "ref": "Free float",
+    "calc": true,
+    "stem": "A company has 200 million shares outstanding. Its founders hold 50 million shares under a lock-up and the government holds a strategic stake of 30 million shares. The free float is closest to:",
+    "choices": [
+      "80 million",
+      "120 million",
+      "150 million"
+    ],
+    "answer": 1,
+    "solution": [
+      "Free float is the shares available for public trading, so shares held by long-term strategic or restricted holders come out.",
+      "Locked-up founder shares are restricted: 200 - 50 = 150 million.",
+      "The government's strategic stake is not expected to trade either: 150 - 30 = 120 million."
+    ],
+    "distractors": [
+      "This is the restricted and strategic holdings, which is the part of the share count that is not floating.",
+      "",
+      "This removes the founders' locked-up shares but leaves in the government's strategic stake, which is not expected to trade."
+    ]
+  },
+  {
+    "id": "eq-024",
+    "ref": "Proxy advisors and the voting process",
+    "calc": false,
+    "stem": "In the shareholder voting process, the role of a proxy advisor is most accurately described as:",
+    "choices": [
+      "researching agenda items and recommending how institutional investors vote.",
+      "casting the votes of asset owners in line with the board's recommendations.",
+      "setting the meeting agenda and drafting the resolutions put to shareholders."
+    ],
+    "answer": 0,
+    "solution": "Proxy advisors analyse the resolutions on a meeting agenda and sell voting recommendations to asset managers and asset owners. The shareholders, or the asset managers acting for them, still cast the votes, and the issuer's board and management set the agenda.",
+    "distractors": [
+      "",
+      "Asset managers cast votes on behalf of asset owners, and a proxy advisor's recommendation can go against the board.",
+      "The agenda and resolutions come from the issuer's board and management, or from shareholders who file proposals."
+    ]
+  },
+  {
+    "id": "eq-025",
+    "ref": "Arbitrage pricing theory",
+    "calc": false,
+    "stem": "Compared with the capital asset pricing model, arbitrage pricing theory most likely:",
+    "choices": [
+      "allows expected return to depend on several systematic risk factors.",
+      "requires the true market portfolio to be identified and measured.",
+      "rewards investors for firm-specific risk as well as market risk."
+    ],
+    "answer": 0,
+    "solution": "Arbitrage pricing theory sets expected return as the risk-free rate plus a premium for each of several systematic factors, with a sensitivity to each. It rests on the absence of arbitrage and does not need the market portfolio, which the CAPM does. Neither model pays a premium for diversifiable risk.",
+    "distractors": [
+      "",
+      "Identifying the market portfolio is a requirement of the CAPM. Arbitrage pricing theory needs only the factors and no arbitrage.",
+      "Firm-specific risk can be diversified away, so arbitrage pricing theory, like the CAPM, prices only systematic factors."
+    ]
+  },
+  {
+    "id": "eq-026",
+    "ref": "Reverse stock splits",
+    "calc": false,
+    "stem": "A company completes a one-for-ten reverse stock split. All else equal, the most likely effect is that:",
+    "choices": [
+      "the share price rises about tenfold while market capitalisation is unchanged.",
+      "market capitalisation rises because the higher price attracts new investors.",
+      "each shareholder's proportional ownership of the company falls by 90%."
+    ],
+    "answer": 0,
+    "solution": "Every ten shares become one, so the share count falls by 90% and the price per share rises about tenfold. Nothing about the company's assets or cash flows changes, so market capitalisation and each holder's proportional stake stay the same.",
+    "distractors": [
+      "",
+      "A reverse split changes the number of shares and the price per share, not the value of the company.",
+      "Every holding is consolidated in the same ratio, so each shareholder's share count falls by 90% but the proportion owned is unchanged."
     ]
   }
 ]

@@ -231,5 +231,23 @@
       "This uses pre-tax operating profit, 17.50% - 9.0%, which leaves out the tax on operating profit.",
       "This is ROIC itself, 58.8 / 480, without deducting the 9.0% cost of capital."
     ]
+  },
+  {
+    "id": "ci-017",
+    "ref": "Pecking order theory",
+    "calc": false,
+    "stem": "According to the pecking order theory, managers financing a new investment most likely turn first to:",
+    "choices": [
+      "retained earnings.",
+      "a new issue of debt.",
+      "a new issue of equity."
+    ],
+    "answer": 0,
+    "solution": "Managers know more about the company than outside investors, so every external issue carries a signal. Internal funds send none, debt sends a weak one, and new equity suggests managers think the shares are overvalued. Financing therefore runs internal funds first, then debt, then equity last.",
+    "distractors": [
+      "",
+      "Debt comes second in the pecking order, after internally generated funds, because issuing it still exposes the company to outside investors' scrutiny.",
+      "New equity comes last, because issuing shares signals that managers think they are overvalued."
+    ]
   }
 ]

@@ -299,5 +299,161 @@
       "This reports the coefficient of determination itself, which is the share of variation explained rather than the correlation.",
       ""
     ]
+  },
+  {
+    "id": "qm-015",
+    "ref": "Bayesian updating",
+    "calc": true,
+    "stem": "An analyst assigns a 40% prior probability that a fund will outperform its benchmark. A screening signal is positive for 80% of funds that go on to outperform and for 30% of funds that do not. The fund's signal is positive. The updated probability that it outperforms is closest to:",
+    "choices": [
+      "32.0%",
+      "64.0%",
+      "80.0%"
+    ],
+    "answer": 1,
+    "solution": [
+      "Bayes' formula: P(outperform | positive) = P(positive | outperform) × P(outperform) / P(positive).",
+      "P(positive) by total probability: 80% × 40% + 30% × 60% = 32.0% + 18.0% = 50.0%.",
+      "P(outperform | positive) = 32.0% / 50.0% = 64.0%."
+    ],
+    "distractors": [
+      "This is the joint probability of outperforming and a positive signal, before dividing by the probability of a positive signal.",
+      "",
+      "This is the probability of a positive signal given outperformance, which reverses the conditioning."
+    ]
+  },
+  {
+    "id": "qm-016",
+    "ref": "Monte Carlo and historical simulation",
+    "calc": false,
+    "stem": "Compared with historical simulation, Monte Carlo simulation is most likely to:",
+    "choices": [
+      "generate outcomes that never occurred in the historical sample.",
+      "avoid any assumption about the distribution of the risk factors.",
+      "capture an extreme event only if it falls within the data period."
+    ],
+    "answer": 0,
+    "solution": "Monte Carlo simulation draws risk factor values from distributions the analyst specifies, so it can produce scenarios outside the historical record. Historical simulation replays actual past changes: it needs no distributional assumption but can only show what the sample period contained.",
+    "distractors": [
+      "",
+      "Making no distributional assumption is the strength of historical simulation. Monte Carlo requires the analyst to specify the distributions.",
+      "Being limited to the events in the data period is the weakness of historical simulation, which replays past changes."
+    ]
+  },
+  {
+    "id": "qm-017",
+    "ref": "Bootstrap resampling",
+    "calc": false,
+    "stem": "Bootstrap resampling most likely estimates the sampling distribution of a statistic by:",
+    "choices": [
+      "drawing repeated samples with replacement from the observed data.",
+      "drawing random values from an assumed theoretical distribution.",
+      "splitting the observed data into non-overlapping subperiods."
+    ],
+    "answer": 0,
+    "solution": "The bootstrap treats the observed sample as a stand-in for the population. It draws many samples of the same size with replacement, computes the statistic on each, and uses the spread of those results as the estimated sampling distribution.",
+    "distractors": [
+      "",
+      "Drawing from an assumed distribution is Monte Carlo simulation. The bootstrap draws from the data actually observed.",
+      "Splitting the data into separate subperiods gives only a few estimates. The bootstrap resamples the whole dataset with replacement many times."
+    ]
+  },
+  {
+    "id": "qm-018",
+    "ref": "Parametric and non-parametric tests",
+    "calc": false,
+    "stem": "A non-parametric test is most appropriate when the:",
+    "choices": [
+      "data are ranks or contain extreme outliers.",
+      "sample is large and drawn from a normal population.",
+      "test concerns a mean whose population variance is known."
+    ],
+    "answer": 0,
+    "solution": "Non-parametric tests make few assumptions about the population distribution, so they suit ranked data and data whose distributional assumptions fail, such as heavy outliers. Where a parametric test's assumptions hold, the parametric test is preferred because it is more powerful.",
+    "distractors": [
+      "",
+      "A large sample from a normal population meets the assumptions of a parametric test, which is then the more powerful choice.",
+      "A hypothesis about a mean with known variance is the textbook case for a parametric z-test."
+    ]
+  },
+  {
+    "id": "qm-019",
+    "ref": "Estimating the CAPM by regression",
+    "calc": true,
+    "stem": "A regression of a share's monthly excess returns on the market's excess returns gives an intercept of 0.2% and a slope of 1.30. If the market's excess return next month is 2.0%, the predicted excess return on the share is closest to:",
+    "choices": [
+      "2.20%",
+      "2.60%",
+      "2.80%"
+    ],
+    "answer": 2,
+    "solution": [
+      "The fitted line is predicted excess return = intercept + slope × market excess return, and the slope is the estimate of beta.",
+      "Slope term: 1.30 × 2.0% = 2.60%.",
+      "Add the intercept: 0.2% + 2.60% = 2.80%."
+    ],
+    "distractors": [
+      "This adds the intercept to the market's excess return without scaling it by the slope.",
+      "This is the slope term alone, which leaves out the intercept.",
+      ""
+    ]
+  },
+  {
+    "id": "qm-020",
+    "ref": "Price-weighted index return",
+    "calc": true,
+    "stem": "A price-weighted index holds three shares priced at USD20, USD40 and USD90. Over a day the USD90 share rises by 10% and the other two are unchanged. The return on the index is closest to:",
+    "choices": [
+      "3.3%",
+      "6.0%",
+      "10.0%"
+    ],
+    "answer": 1,
+    "solution": [
+      "A price-weighted index moves with the sum of the share prices, so each share's weight is its price over the total.",
+      "Sum of prices: 20 + 40 + 90 = 150. The USD90 share rises by 9.0, to 99.0.",
+      "Index return = 9.0 / 150 = 6.0%."
+    ],
+    "distractors": [
+      "This is the equal-weighted return, averaging 10%, 0% and 0%, rather than weighting by price.",
+      "",
+      "This is the return on the one share that moved, ignoring the two that did not."
+    ]
+  },
+  {
+    "id": "qm-021",
+    "ref": "Supervised and unsupervised learning",
+    "calc": false,
+    "stem": "Compared with supervised learning, unsupervised machine learning is most likely used to:",
+    "choices": [
+      "find structure, such as clusters, in data that has no labelled outcome.",
+      "predict a labelled target variable from a set of input features.",
+      "estimate the coefficients of a linear model by least squares."
+    ],
+    "answer": 0,
+    "solution": "Supervised learning trains on data with a known target and learns to predict it. Unsupervised learning has no target: it looks for structure in the inputs themselves, as in clustering companies into peer groups or reducing many variables to a few factors.",
+    "distractors": [
+      "",
+      "Predicting a labelled target from inputs is the definition of supervised learning.",
+      "Least squares regression fits a model to a known dependent variable, so it is a supervised method."
+    ]
+  },
+  {
+    "id": "qm-022",
+    "ref": "Semi-deviation",
+    "calc": false,
+    "stem": "The semi-deviation of a fund's returns is best described as a measure of the:",
+    "choices": [
+      "dispersion of the returns that fall below the mean.",
+      "average absolute distance of returns from the mean.",
+      "asymmetry of the return distribution about its mean."
+    ],
+    "answer": 0,
+    "solution": "Semi-deviation is a downside risk measure: it is computed like the standard deviation but uses only the observations below the mean (or a chosen target). It suits investors who mind losses more than gains of the same size.",
+    "distractors": [
+      "",
+      "The average absolute distance from the mean is the mean absolute deviation, which counts gains and losses alike.",
+      "Asymmetry about the mean is skewness, which describes the shape of the distribution rather than downside dispersion."
+    ]
   }
 ]

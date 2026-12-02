@@ -235,5 +235,23 @@
       "",
       "This weights the up-state payoff by the risk-neutral probability but forgets to discount the expected payoff one period at the risk-free rate, 0.6250 × 10.00."
     ]
+  },
+  {
+    "id": "dv-014",
+    "ref": "Storage costs and the forward price",
+    "calc": false,
+    "stem": "Compared with a forward on an otherwise identical asset with no costs of holding it, a forward on an asset that incurs storage costs most likely has a forward price that is:",
+    "choices": [
+      "higher, because storage costs add to the cost of carry.",
+      "lower, because storage costs reduce what the asset is worth.",
+      "unchanged, because storage costs are already in the spot price."
+    ],
+    "answer": 0,
+    "solution": "By no arbitrage, the forward price equals the cost of buying the asset now and carrying it to expiry. Storage is part of that cost, so F = S(1 + r)^T plus the future value of storage costs, which is above the forward price of an asset that costs nothing to hold.",
+    "distractors": [
+      "",
+      "Costs of holding the asset raise the price of the replicating strategy. Benefits such as income or convenience yield are what lower the forward price.",
+      "The spot price is paid today either way. Storage is paid only by whoever holds the asset to expiry, so it enters the forward price separately."
+    ]
   }
 ]

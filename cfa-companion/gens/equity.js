@@ -99,30 +99,24 @@
     }
   });
 
-  G.add("eq-006", {
-    base: { sh: 1000, p: 50, i: 50, m: 25 },
+  G.add("eq-023", {
+    base: { s: 200, f: 50, g: 30 },
     draw: function (r) {
-      for (;;) {
-        var i = r.pick([40, 50, 60]), m = r.pick([20, 25, 30]);
-        if (1 - i / 100 < Math.pow(1 - m / 100, 2)) return { sh: r.pick([500, 1000, 2000]), p: r.step(20, 80, 5), i: i, m: m };
-      }
+      var s = r.step(100, 500, 20);   // founders 10-30%, state 5-15%: the non-float share stays under half
+      return { s: s, f: s * r.step(10, 30, 5) / 100, g: s * r.step(5, 15, 5) / 100 };
     },
     make: function (p) {
-      var pos = p.sh * p.p, eq = pos * p.i / 100, loan = pos - eq, call = loan / (p.sh * (1 - p.m / 100));
-      var zero = loan / p.sh, fall = p.p * (1 - p.m / 100), sh = fix(p.sh, 0), L = fix(loan, 0);
+      var ff = p.s - p.f - p.g, held = p.f + p.g, part = p.s - p.f, m = function (x) { return fix(x, 0) + " million"; };
       return done(
-        "An investor buys " + sh + " shares at USD" + p.p + " using an initial margin requirement of " + p.i + "%. The maintenance margin requirement is " +
-          p.m + "%. A margin call will be triggered at a share price closest to:",
-        ["USD" + fix(zero, 2), "USD" + fix(call, 2), "USD" + fix(fall, 2)],
-        ["This is the loan amount per share, which is the price at which equity reaches zero rather than " + p.m + "%.", "",
-         "This is a " + p.m + "% fall from the purchase price, which confuses the size of the price decline with the maintenance margin percentage."],
-        1, [zero, call, fall],
-        ["The investor buys " + sh + " shares at USD" + p.p + " = USD" + fix(pos, 0) + " of stock, funded " + p.i + "% by equity, so equity is USD" + fix(eq, 0) +
-           " and the loan is USD" + L + ".",
-         "The loan stays fixed while the price changes, so equity at price P is " + sh + "P - " + L + ".",
-         "A margin call comes when equity falls to the maintenance margin of " + p.m + "% of position value: (" + sh + "P - " + L + ") / " + sh + "P = " + tr(p.m / 100, 2, 2) + ".",
-         "Rearrange: " + sh + "P - " + L + " = " + fix(p.sh * p.m / 100, 0) + "P, so " + fix(p.sh * (1 - p.m / 100), 0) + "P = " + L + ".",
-         "P = " + L + " / " + fix(p.sh * (1 - p.m / 100), 0) + " = USD" + fix(call, 2) + "."]);
+        "A company has " + m(p.s) + " shares outstanding. Its founders hold " + m(p.f) + " shares under a lock-up and the government holds a strategic stake of " +
+          m(p.g) + " shares. The free float is closest to:",
+        [m(held), m(ff), m(part)],
+        ["This is the restricted and strategic holdings, which is the part of the share count that is not floating.", "",
+         "This removes the founders' locked-up shares but leaves in the government's strategic stake, which is not expected to trade."],
+        1, [held, ff, part],
+        ["Free float is the shares available for public trading, so shares held by long-term strategic or restricted holders come out.",
+         "Locked-up founder shares are restricted: " + fix(p.s, 0) + " - " + fix(p.f, 0) + " = " + m(part) + ".",
+         "The government's strategic stake is not expected to trade either: " + fix(part, 0) + " - " + fix(p.g, 0) + " = " + m(ff) + "."]);
     }
   });
 

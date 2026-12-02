@@ -236,4 +236,56 @@
          "sqrt(" + fix(p.r2, 2) + ") = " + fix(rr, 2) + ".",
          "The positive slope means the correlation is positive. The answer is " + fix(rr, 2) + "."]);
     });
+
+  /* qm-015 Bayesian updating */
+  reg("qm-015", { p: 40, a: 80, b: 30 },
+    function (r) { return { p: r.step(20, 60, 10), a: r.step(60, 90, 5), b: r.step(10, 40, 5) }; },
+    function (p) {
+      var joint = p.p * p.a / 100, other = (100 - p.p) * p.b / 100, sig = joint + other, post = joint / sig * 100;
+      return build(
+        "An analyst assigns a " + p.p + "% prior probability that a fund will outperform its benchmark. A screening signal is positive for " + p.a +
+          "% of funds that go on to outperform and for " + p.b + "% of funds that do not. The fund's signal is positive. The updated probability that it outperforms is closest to:",
+        [[pct(post, 1), ""],
+         [pct(joint, 1), "This is the joint probability of outperforming and a positive signal, before dividing by the probability of a positive signal."],
+         [pct(p.a, 1), "This is the probability of a positive signal given outperformance, which reverses the conditioning."]],
+        ["Bayes' formula: P(outperform | positive) = P(positive | outperform) × P(outperform) / P(positive).",
+         "P(positive) by total probability: " + p.a + "% × " + p.p + "% + " + p.b + "% × " + (100 - p.p) + "% = " + pct(joint, 1) + " + " + pct(other, 1) + " = " + pct(sig, 1) + ".",
+         "P(outperform | positive) = " + pct(joint, 1) + " / " + pct(sig, 1) + " = " + pct(post, 1) + "."]);
+    },
+    function (p) { return p.a > p.b; });
+
+  /* qm-019 estimating the CAPM by regression */
+  reg("qm-019", { a: 0.2, b: 1.3, m: 2.0 },
+    function (r) { return { a: r.step(0.1, 0.6, 0.1), b: r.step(0.5, 1.8, 0.1), m: r.step(0.5, 4, 0.5) }; },
+    function (p) {
+      var slope = rd(p.b * p.m, 4), ans = rd(p.a + slope, 4), naive = rd(p.a + p.m, 4);
+      return build(
+        "A regression of a share's monthly excess returns on the market's excess returns gives an intercept of " + fix(p.a, 1) + "% and a slope of " + fix(p.b, 2) +
+          ". If the market's excess return next month is " + fix(p.m, 1) + "%, the predicted excess return on the share is closest to:",
+        [[pct(ans, 2), ""],
+         [pct(naive, 2), "This adds the intercept to the market's excess return without scaling it by the slope."],
+         [pct(slope, 2), "This is the slope term alone, which leaves out the intercept."]],
+        ["The fitted line is predicted excess return = intercept + slope × market excess return, and the slope is the estimate of beta.",
+         "Slope term: " + fix(p.b, 2) + " × " + fix(p.m, 1) + "% = " + pct(slope, 2) + ".",
+         "Add the intercept: " + fix(p.a, 1) + "% + " + pct(slope, 2) + " = " + pct(ans, 2) + "."]);
+    });
+
+  /* qm-020 price-weighted index return */
+  reg("qm-020", { p1: 20, p2: 40, p3: 90, c: 10 },
+    function (r) {
+      var p1 = r.step(10, 40, 5), p2 = p1 + r.step(10, 40, 5);
+      return { p1: p1, p2: p2, p3: p2 + r.step(20, 80, 10), c: r.step(4, 15, 1) };
+    },
+    function (p) {
+      var sum = p.p1 + p.p2 + p.p3, up = p.p3 * p.c / 100, ret = up / sum * 100;
+      return build(
+        "A price-weighted index holds three shares priced at USD" + p.p1 + ", USD" + p.p2 + " and USD" + p.p3 + ". Over a day the USD" + p.p3 + " share rises by " +
+          p.c + "% and the other two are unchanged. The return on the index is closest to:",
+        [[pct(ret, 1), ""],
+         [pct(p.c / 3, 1), "This is the equal-weighted return, averaging " + p.c + "%, 0% and 0%, rather than weighting by price."],
+         [pct(p.c, 1), "This is the return on the one share that moved, ignoring the two that did not."]],
+        ["A price-weighted index moves with the sum of the share prices, so each share's weight is its price over the total.",
+         "Sum of prices: " + p.p1 + " + " + p.p2 + " + " + p.p3 + " = " + sum + ". The USD" + p.p3 + " share rises by " + fix(up, 1) + ", to " + fix(p.p3 + up, 1) + ".",
+         "Index return = " + fix(up, 1) + " / " + sum + " = " + pct(ret, 1) + "."]);
+    });
 })();

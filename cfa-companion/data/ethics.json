@@ -520,23 +520,5 @@
       "",
       "Revealing the answers is not the trigger. The content of specific questions is itself confidential, however it was recalled."
     ]
-  },
-  {
-    "id": "eth-033",
-    "ref": "GIPS who can claim compliance",
-    "calc": false,
-    "stem": "Claims of compliance with the Global Investment Performance Standards can most likely be made by:",
-    "choices": [
-      "the investment firm as a whole, on a firm-wide basis.",
-      "an individual portfolio manager, for her own record.",
-      "a single composite, for one strategy only."
-    ],
-    "answer": 0,
-    "solution": "The Standards are applied at the level of the firm, which must meet all the applicable requirements across the firm before claiming compliance. Individuals, single products and single composites cannot claim it on their own, and a firm cannot claim compliance with some requirements only.",
-    "distractors": [
-      "",
-      "Compliance belongs to the firm, not the person. A manager's record is the firm's record under the Standards, and individual claims are not available.",
-      "A firm cannot claim compliance for a single strategy while leaving other composites outside. The claim covers the firm's whole business."
-    ]
   }
 ]
