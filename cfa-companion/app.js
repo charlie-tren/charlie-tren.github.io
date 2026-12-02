@@ -23,7 +23,7 @@
   var el = {};
   ["home", "test", "break", "report", "settings", "to-settings", "from-settings", "progress", "history", "builder", "topicpick",
    "modenote", "t-pos", "t-topic", "t-clock", "t-flag", "t-hl", "t-overview", "t-end", "t-stem",
-   "t-choices", "t-feedback", "t-prev", "t-next", "t-ovpanel", "ov-grid", "ov-close",
+   "t-choices", "t-feedback", "t-prev", "t-next", "t-hide", "t-lucky", "t-ovpanel", "ov-grid", "ov-close",
    "b-topics", "b-count", "b-timed", "b-strict", "b-cancel", "f-topics", "f-start",
    "f-cancel", "banksize", "loaderr", "cal", "cal-count", "calwrap",
    "ring-hours", "ring-days", "dialmid", "br-count", "br-go", "r-what", "r-pct", "r-count", "r-verdict", "r-topic",
@@ -43,10 +43,11 @@
         s.sr = s.sr || {};
         s.plan = s.plan || {};
         s.time = s.time || { days: {} };
+        s.snooze = s.snooze || {};
         return migrate(s);
       }
     } catch (e) { /* private mode, or corrupt: start clean */ }
-    return migrate({ attempts: [], sr: {}, plan: {}, time: { days: {} } });
+    return migrate({ attempts: [], sr: {}, plan: {}, time: { days: {} }, snooze: {} });
   }
 
   /* Time is kept per device per day. Summing devices is what makes a merge
@@ -187,11 +188,19 @@
   function mergeState(local, remote) {
     if (!remote) return local;
 
+    /* A right answer only ever turns into a miss (Lucky Guess), never back, so a
+       miss on either copy wins and the merge stays order-free. */
     var seen = {};
     var attempts = [];
     (local.attempts || []).concat(remote.attempts || []).forEach(function (a) {
       var k = a.q + "@" + a.at;
-      if (!seen[k]) { seen[k] = true; attempts.push(a); }
+      if (!seen[k]) { seen[k] = a; attempts.push(a); return; }
+      if (!a.ok && seen[k].ok) { seen[k].ok = false; seen[k].g = 1; }
+    });
+
+    var snooze = {};
+    [local.snooze || {}, remote.snooze || {}].forEach(function (src) {
+      Object.keys(src).forEach(function (id) { snooze[id] = Math.max(snooze[id] || 0, src[id]); });
     });
     attempts.sort(function (x, y) { return x.at - y.at; });
 
@@ -215,6 +224,7 @@
       sr: replaySR(attempts),
       plan: plan,
       time: { days: days },
+      snooze: snooze,
       device: local.device,
       key: local.key,
       syncedAt: local.syncedAt
@@ -231,7 +241,7 @@
   }
 
   function shareable() {
-    return { attempts: store.attempts, plan: store.plan, time: store.time };
+    return { attempts: store.attempts, plan: store.plan, time: store.time, snooze: store.snooze };
   }
 
   function paintSync(state, detail) {
@@ -648,14 +658,18 @@
 
   function wrongIds() {
     var last = lastVerdict();
-    return Object.keys(last).filter(function (id) { return last[id] === false && byId[id]; });
+    return Object.keys(last).filter(function (id) {
+      return last[id] === false && byId[id] && !asleep(id);
+    });
   }
 
   function dueIds() {
     return Object.keys(store.sr).filter(function (id) {
-      return byId[id] && store.sr[id].due <= Date.now();
+      return byId[id] && store.sr[id].due <= Date.now() && !asleep(id);
     });
   }
+
+  function asleep(id) { return store.snooze[id] > store.attempts.length; }
 
   /* -------------------------------------------------------------- selection */
 
@@ -674,6 +688,30 @@
     return shuffle(list).sort(function (a, b) {
       return (seen[a.id] || 0) - (seen[b.id] || 0);
     });
+  }
+
+  /* Free run order: unseen first, then the seen ones drawn toward weakness (wrong
+     last time, a topic with a high miss rate), fading once right twice running.
+     Anything from the last eight answers goes to the back. */
+  function practiceOrder(list) {
+    var hist = {};
+    store.attempts.forEach(function (a) { (hist[a.q] = hist[a.q] || []).push(a.ok); });
+    var acc = statsByTopic();
+    var recent = {};
+    store.attempts.slice(-8).forEach(function (a) { recent[a.q] = true; });
+    function missRate(t) { var x = acc[t]; return x && x.n >= 5 ? 1 - x.ok / x.n : 0.3; }
+    var unseen = [];
+    var keyed = [];
+    list.forEach(function (q) {
+      var h = hist[q.id];
+      if (!h) { unseen.push(q); return; }
+      var w = (h[h.length - 1] ? 1 : 3) * (0.5 + missRate(q.topic));
+      if (h.length >= 2 && h[h.length - 1] && h[h.length - 2]) w *= 0.4;
+      if (recent[q.id]) w *= 0.01;
+      keyed.push({ q: q, k: Math.pow(Math.random(), 1 / w) });
+    });
+    keyed.sort(function (a, b) { return b.k - a.k; });
+    return shuffle(unseen).concat(keyed.map(function (x) { return x.q; }));
   }
 
   /* Allocate n across topics in proportion to the exam's weights, then take up
@@ -727,8 +765,17 @@
       session: 0,
       endsAt: null,
       minutes: cfg.minutes || 0,
-      done: false
+      done: false,
+      again: cfg.items.map(function () { return false; }),   // slot -> a repeat of a miss; spliced with items
+      repicks: {},        // slot -> choice, for repeat slots
+      lucky: {},          // slot -> true once Lucky Guess was pressed there
+      settled: {},        // slot -> true once its repeat has been scheduled
+      owed: {},           // qid -> repeats still owed
+      hidden: {},         // qid -> true once hidden in this run
+      views: cfg.items.map(function () { return null; }),   // slot -> what it shows; spliced with items
+      met: {}             // qid -> answered before this run
     };
+    store.attempts.forEach(function (a) { run.met[a.q] = true; });
     if (run.sessions) beginSession(0);
     else if (cfg.minutes) run.endsAt = Date.now() + cfg.minutes * 60000;
     show("test");
@@ -769,7 +816,93 @@
     return h + ":" + String(m).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
   }
 
-  function current() { return byId[run.items[run.idx]]; }
+  function current() { return viewAt(run.idx); }
+
+  /* What a slot shows, fixed once made so Previous returns to the same thing.
+     Worded choices are shuffled. A calculation met before gets fresh numbers. */
+  function viewAt(slot) {
+    if (!run.views[slot]) run.views[slot] = makeView(byId[run.items[slot]], slot);
+    return run.views[slot];
+  }
+
+  function makeView(q, slot) {
+    var v = Object.assign({}, q);
+    var g = window.CFA_GEN && window.CFA_GEN.all[q.id];
+    if (g && (run.again[slot] || run.met[q.id])) {
+      var fresh = g.make(g.draw(window.CFA_GEN.rng()));
+      ["stem", "choices", "answer", "distractors", "solution"].forEach(function (k) { v[k] = fresh[k]; });
+    }
+    var figures = v.choices.every(function (c) { return /[0-9]/.test(c); });
+    if (!figures) {
+      var order = shuffle(v.choices.map(function (_, i) { return i; }));
+      v.choices = order.map(function (i) { return q.choices[i]; });
+      v.distractors = order.map(function (i) { return q.distractors[i]; });
+      v.answer = order.indexOf(q.answer);
+    }
+    return v;
+  }
+
+  /* The choice made at the current slot. A repeat slot keeps its own, so the
+     first showing's answer still scores the run. */
+  function pickAt() {
+    return run.again[run.idx] ? run.repicks[run.idx] : run.picks[current().id];
+  }
+
+  /* Practice only. A miss, or a right answer marked Lucky Guess, is owed two more
+     showings, each after six other questions, and never straight after another
+     repeat. */
+  var REPEAT_GAP = 7;
+
+  function settle() {
+    if (run.strict || run.settled[run.idx]) return;
+    var q = current();
+    var p = pickAt();
+    if (p === undefined || run.hidden[q.id]) return;
+    run.settled[run.idx] = true;
+    if (p !== q.answer || run.lucky[run.idx]) run.owed[q.id] = 2;
+    else if (run.again[run.idx]) run.owed[q.id] = Math.max(0, (run.owed[q.id] || 0) - 1);
+    if (run.owed[q.id] > 0 && run.items.indexOf(q.id, run.idx + 1) < 0) {
+      var at = Math.min(run.idx + REPEAT_GAP, run.items.length);
+      while (at < run.items.length && (run.again[at - 1] || run.again[at])) at += 1;
+      run.items.splice(at, 0, q.id);
+      run.again.splice(at, 0, true);
+      run.views.splice(at, 0, null);
+    }
+  }
+
+  function luckyGuess() {
+    var q = current();
+    if (run.strict || pickAt() !== q.answer || run.lucky[run.idx]) return;
+    run.lucky[run.idx] = true;
+    if (!run.again[run.idx]) {
+      for (var i = store.attempts.length - 1; i >= 0; i--) {
+        var a = store.attempts[i];
+        if (a.q === q.id) { a.ok = false; a.g = 1; break; }
+      }
+      store.sr = replaySR(store.attempts);
+      save();
+    }
+    next();
+  }
+
+  /* Out of every practice pick for the next 40 answers, on every device. */
+  var SNOOZE = 40;
+
+  function hideForNow() {
+    var q = current();
+    if (run.strict) return;
+    store.snooze[q.id] = store.attempts.length + SNOOZE;
+    save();
+    run.hidden[q.id] = true;
+    for (var i = run.items.length - 1; i > run.idx; i--) {
+      if (run.items[i] === q.id) { run.items.splice(i, 1); run.again.splice(i, 1); run.views.splice(i, 1); }
+    }
+    next();
+  }
+
+  function awake(list) {
+    return list.filter(function (q) { return !asleep(q.id); });
+  }
 
   function chargeTime() {
     if (!shown) return;
@@ -808,6 +941,8 @@
     renderStem(q);
 
     el["t-choices"].textContent = "";
+    var picked = pickAt();
+    var answered = !run.strict && picked !== undefined;
     q.choices.forEach(function (text, i) {
       var li = document.createElement("li");
       var b = document.createElement("button");
@@ -821,11 +956,11 @@
       body.textContent = text;
       b.appendChild(letter);
       b.appendChild(body);
-      if (run.picks[q.id] === i) b.classList.add("picked");
+      if (picked === i) b.classList.add("picked");
       if ((run.struck[q.id] || {})[i]) b.classList.add("struck");
-      if (!run.strict && run.picks[q.id] !== undefined) {
+      if (answered) {
         if (i === q.answer) b.classList.add("right");
-        else if (run.picks[q.id] === i) b.classList.add("wrong");
+        else if (picked === i) b.classList.add("wrong");
         b.disabled = true;
       }
       b.addEventListener("click", function () { pick(i); });
@@ -850,8 +985,10 @@
     el["t-flag"].classList.toggle("flagged", !!run.flags[q.id]);
     el["t-flag"].textContent = run.flags[q.id] ? "Flagged" : "Flag";
 
-    if (!run.strict && run.picks[q.id] !== undefined) showFeedback(q);
+    if (answered) showFeedback(q);
     else { el["t-feedback"].hidden = true; el["t-feedback"].textContent = ""; }
+    el["t-hide"].hidden = run.strict;
+    el["t-lucky"].hidden = !answered || picked !== q.answer || !!run.lucky[run.idx];
 
     el["t-prev"].disabled = run.idx <= r[0];
     el["t-next"].textContent = run.idx >= r[1]
@@ -874,15 +1011,28 @@
     return p;
   }
 
+  /* A calculation's solution is a list of steps, one move each. */
+  function solutionNode(q, cls) {
+    if (!Array.isArray(q.solution)) return para(cls, q.solution);
+    var ol = document.createElement("ol");
+    ol.className = "steps" + (cls ? " " + cls : "");
+    q.solution.forEach(function (step) {
+      var li = document.createElement("li");
+      li.textContent = step;
+      ol.appendChild(li);
+    });
+    return ol;
+  }
+
   function showFeedback(q) {
-    var picked = run.picks[q.id];
+    var picked = pickAt();
     var ok = picked === q.answer;
     var f = el["t-feedback"];
     f.className = "feedback " + (ok ? "ok" : "no");
     f.textContent = "";
     f.appendChild(para("ref", q.ref));
     f.appendChild(para("verd", ok ? "Correct." : "Not right. The answer is " + LETTERS[q.answer] + "."));
-    f.appendChild(para(null, q.solution));
+    f.appendChild(solutionNode(q, null));
     if (!ok && q.distractors[picked]) {
       f.appendChild(para("why", q.distractors[picked], LETTERS[picked]));
     }
@@ -892,7 +1042,14 @@
   function pick(i) {
     var q = current();
     if (i >= q.choices.length) return;
-    if (!run.strict && run.picks[q.id] !== undefined) return;   // answered, no changing it
+    if (!run.strict && pickAt() !== undefined) return;   // answered, no changing it
+    if (run.again[run.idx]) {               // a repeat teaches; the first showing scores
+      run.repicks[run.idx] = i;
+      chargeTime();
+      shown = Date.now();
+      render();
+      return;
+    }
     run.picks[q.id] = i;
     if (!run.strict) {
       chargeTime();
@@ -903,6 +1060,7 @@
   }
 
   function next() {
+    settle();
     var r = sessionRange();
     chargeTime();
     if (run.idx >= r[1]) {
@@ -942,7 +1100,7 @@
   function commitStrict(range) {
     if (!run.strict) return;
     for (var i = range[0]; i <= range[1]; i++) {
-      var q = byId[run.items[i]];
+      var q = viewAt(i);
       var picked = run.picks[q.id];
       if (picked === undefined || committed[q.id]) continue;
       record(q.id, q.topic, picked === q.answer, run.spent[q.id] || 0, run.mode);
@@ -966,10 +1124,17 @@
      there is a blank and belongs in the report. */
   function reachable() {
     if (!run.strict) {
-      return run.items.filter(function (id) { return run.picks[id] !== undefined; });
+      return run.items.filter(function (id, i) { return !run.again[i] && run.picks[id] !== undefined; });
     }
     var end = run.sessions ? run.sessions[run.session][1] : run.items.length - 1;
     return run.items.slice(0, end + 1);
+  }
+
+  /* A Lucky Guess on the first showing scores as a miss. */
+  function firstRight(id) {
+    var slot = run.items.indexOf(id);
+    if (run.picks[id] !== viewAt(slot).answer) return false;
+    return !run.lucky[slot];
   }
 
   var MODE_NAMES = {
@@ -984,7 +1149,7 @@
       pool.length + (pool.length === 1 ? " question" : " questions") +
       (run.strict ? " under exam conditions" : "");
     var seen = pool.filter(function (id) { return run.picks[id] !== undefined; });
-    var right = seen.filter(function (id) { return run.picks[id] === byId[id].answer; });
+    var right = seen.filter(firstRight);
     var pct = seen.length ? Math.round(100 * right.length / seen.length) : 0;
 
     el["r-pct"].textContent = seen.length ? pct + "%" : "no answers";
@@ -999,7 +1164,7 @@
       var q = byId[id];
       if (run.picks[id] === undefined) return;
       acc[q.topic].n += 1;
-      if (run.picks[id] === q.answer) acc[q.topic].ok += 1;
+      if (firstRight(id)) acc[q.topic].ok += 1;
       if (run.spent[id]) acc[q.topic].times.push(run.spent[id]);
     });
 
@@ -1122,9 +1287,9 @@
     var host = el["r-review"];
     host.textContent = "";
     reachable().forEach(function (id) {
-      var q = byId[id];
+      var q = viewAt(run.items.indexOf(id));
       var picked = run.picks[id];
-      var ok = picked === q.answer;
+      var ok = firstRight(id);
       var secs = Math.round((run.spent[id] || 0) / 1000);
       var d = document.createElement("div");
       d.className = "rq" + (ok ? "" : " no");
@@ -1162,7 +1327,7 @@
       ans.appendChild(document.createTextNode(": " + q.choices[q.answer]));
       d.appendChild(ans);
 
-      d.appendChild(para("rsol", q.solution));
+      d.appendChild(solutionNode(q, "rsol"));
 
       if (q.distractors.filter(function (w) { return w; }).length) {
         var det = document.createElement("details");
@@ -1317,11 +1482,14 @@
       var v = el["f-topics"].querySelector("input:checked").value;
       var pool = v ? allQuestions([v]) : allQuestions();
       el.topicpick.hidden = true;
-      startRun({ mode: "free", items: preferUnseen(pool), strict: false, minutes: 0 });
+      var items = practiceOrder(awake(pool));
+      startRun({ mode: "free", items: items.length ? items : practiceOrder(pool), strict: false, minutes: 0 });
     });
 
     el["t-next"].addEventListener("click", next);
     el["t-prev"].addEventListener("click", prev);
+    el["t-lucky"].addEventListener("click", luckyGuess);
+    el["t-hide"].addEventListener("click", hideForNow);
     el["t-end"].addEventListener("click", function () {
       if (run && !run.done && window.confirm("End here and see the report?")) finish();
     });
@@ -1413,7 +1581,11 @@
     if (mode === "drill") {
       startRun({
         mode: "drill",
-        items: preferUnseen(allQuestions([weakestTopic()])).slice(0, 10),
+        items: (function () {
+          var all = allQuestions([weakestTopic()]);
+          var up = awake(all);
+          return preferUnseen(up.length ? up : all).slice(0, 10);
+        })(),
         strict: false,
         minutes: 0
       });
@@ -1525,6 +1697,14 @@
         done: run && run.done,
         topics: run && run.items.map(function (id) { return byId[id].topic; }),
         answered: run ? Object.keys(run.picks).length : 0,
+        ids: run && run.items.slice(),
+        again: run && run.items.map(function (_, i) { return !!run.again[i]; }),
+        snooze: store.snooze,
+        current: run && !run.done ? {
+          id: current().id, answer: current().answer, steps: Array.isArray(current().solution),
+          stem: current().stem, choices: current().choices
+        } : null,
+        last: store.attempts[store.attempts.length - 1] || null,
         attempts: store.attempts.length
       };
     },

@@ -4,9 +4,17 @@
     "ref": "Put call parity",
     "calc": true,
     "stem": "A European call on a non-dividend-paying share with a strike of USD100 and one year to expiry trades at USD8.00. The share trades at USD100 and the one-year risk-free rate is 4.0%. The price of the European put with the same strike and expiry is closest to:",
-    "choices": ["4.15", "8.00", "11.85"],
+    "choices": [
+      "4.15",
+      "8.00",
+      "11.85"
+    ],
     "answer": 0,
-    "solution": "Put call parity states that the call less the put equals the share price less the present value of the strike. So the put equals 8.00 - 100.00 + 100.00 / 1.04 = 8.00 - 100.00 + 96.15 = USD4.15. The put is cheaper than the call because the strike is discounted.",
+    "solution": [
+      "Put-call parity: C - P = S - X / (1 + r)^T, so P = C - S + X / (1 + r)^T.",
+      "Present value of the strike: 100 / 1.04 = 96.15.",
+      "P = 8.00 - 100.00 + 96.15 = 4.15. The answer is 4.15."
+    ],
     "distractors": [
       "",
       "This assumes the put and call must be equal at the money. They are equal only when the strike carries no time value of money, that is at a zero interest rate.",
@@ -18,11 +26,19 @@
     "ref": "Forward price with no carry",
     "calc": true,
     "stem": "An asset with no storage cost, no convenience yield and no cash flows trades at USD1,500. The one-year risk-free rate is 5.0%. The no-arbitrage one-year forward price is closest to:",
-    "choices": ["1,425", "1,500", "1,575"],
+    "choices": [
+      "1,429",
+      "1,500",
+      "1,575"
+    ],
     "answer": 2,
-    "solution": "With no carry, the forward price is the spot compounded at the risk-free rate: 1,500 x 1.05 = USD1,575. Any other price allows a riskless profit by borrowing, buying the asset and selling the forward.",
+    "solution": [
+      "With no carry costs or benefits, the no-arbitrage forward price = spot × (1 + r)^T.",
+      "Substitute: 1,500 × 1.05.",
+      "1,500 × 1.05 = 1,575. The answer is 1,575."
+    ],
     "distractors": [
-      "This discounts the spot rather than compounding it, which is the relationship between a forward price and its present value, not the forward price itself.",
+      "This discounts the spot, 1,500 / 1.05, rather than compounding it.",
       "The forward equals the spot only at a zero interest rate, or where a convenience yield exactly offsets the financing cost.",
       ""
     ]
@@ -34,15 +50,15 @@
     "stem": "Compared with an otherwise equivalent forward contract, an exchange-traded futures contract is most likely to feature:",
     "choices": [
       "greater counterparty credit exposure.",
-      "daily settlement of gains and losses.",
-      "terms customised to the two counterparties."
+      "terms tailored to the counterparties.",
+      "daily settlement of gains and losses by margin."
     ],
-    "answer": 1,
+    "answer": 2,
     "solution": "Futures are marked to market daily through a clearing house, with variation margin passing between accounts each day. That daily settlement, together with the clearing house standing between the parties, is what reduces credit exposure relative to a forward.",
     "distractors": [
       "The opposite holds. Central clearing and daily margining make credit exposure smaller, not greater.",
-      "",
-      "Customisation is the advantage of a forward. Futures are standardised as to size, quality and delivery date so they can trade on an exchange."
+      "Customisation is the advantage of a forward. Futures are standardised as to size, quality and delivery date so they can trade on an exchange.",
+      ""
     ]
   },
   {
@@ -50,9 +66,17 @@
     "ref": "Intrinsic value and time value",
     "calc": true,
     "stem": "A call option with a strike of USD50 trades at a premium of USD8.00 when the underlying share is at USD56. The time value of the option is closest to:",
-    "choices": ["USD2.00", "USD6.00", "USD8.00"],
+    "choices": [
+      "USD2.00",
+      "USD6.00",
+      "USD8.00"
+    ],
     "answer": 0,
-    "solution": "Intrinsic value is the payoff from immediate exercise, 56 - 50 = USD6.00. The premium is USD8.00, so the remaining USD2.00 is time value, which decays to zero at expiry.",
+    "solution": [
+      "Intrinsic value of a call = max(spot - strike, 0) = 56 - 50 = 6.00.",
+      "Time value = premium - intrinsic value, because the premium has only those two components.",
+      "8.00 - 6.00 = 2.00. The answer is USD2.00."
+    ],
     "distractors": [
       "",
       "This is the intrinsic value rather than the time value.",
@@ -64,31 +88,21 @@
     "ref": "Breakeven on a long put",
     "calc": true,
     "stem": "An investor buys a put with a strike of USD40 for a premium of USD3.00. Ignoring transaction costs, the share price at expiry at which the position breaks even is closest to:",
-    "choices": ["USD37.00", "USD40.00", "USD43.00"],
+    "choices": [
+      "USD37.00",
+      "USD40.00",
+      "USD43.00"
+    ],
     "answer": 0,
-    "solution": "The put pays 40 less the share price at expiry, and the investor paid 3.00 for it, so the position breaks even when the share is at 37.00. Below that the put is profitable, and the maximum loss is the premium.",
+    "solution": [
+      "A long put pays max(strike - spot at expiry, 0) and costs the premium, so profit = 40 - S - 3.00.",
+      "Set profit to zero: 40 - S - 3.00 = 0.",
+      "S = 40 - 3.00 = 37.00. The answer is USD37.00."
+    ],
     "distractors": [
       "",
       "At the strike the put expires worthless and the investor has lost the full premium.",
       "This adds the premium to the strike, which is the breakeven on a long call rather than a long put."
-    ]
-  },
-  {
-    "id": "dv-006",
-    "ref": "Covered call",
-    "calc": false,
-    "stem": "An investor who owns a share writes a call on it with a strike above the current price. Compared with holding the share alone, the position most likely has:",
-    "choices": [
-      "a higher maximum gain and a lower maximum loss.",
-      "a capped maximum gain and a maximum loss reduced by the premium.",
-      "an unlimited maximum gain and an unchanged maximum loss."
-    ],
-    "answer": 1,
-    "solution": "Writing the call sells away the upside beyond the strike, so the gain is capped there plus the premium received. The premium also cushions a fall, so the maximum loss is the share price less the premium. It is a trade of upside for income.",
-    "distractors": [
-      "The maximum gain is lower, not higher, because the upside above the strike belongs to the option buyer.",
-      "",
-      "Selling the call removes the unlimited upside, which is the defining feature of the strategy."
     ]
   },
   {
@@ -97,16 +111,16 @@
     "calc": false,
     "stem": "An investor holding a share buys a put on it with a strike near the current price. The position is best described as economically equivalent to:",
     "choices": [
-      "buying insurance on the holding, with the premium as the cost of cover.",
-      "selling the share and buying a call, which requires no premium.",
-      "a risk-free position, because the downside is eliminated."
+      "selling the share and buying a call on it, which can be done without paying a premium.",
+      "a risk-free position, because the put removes all downside, premium included.",
+      "buying insurance on the holding, with the premium as its cost."
     ],
-    "answer": 0,
+    "answer": 2,
     "solution": "The put sets a floor on the value of the holding, and the premium is what the floor costs. Like any insurance it reduces expected return by the premium in exchange for removing the tail.",
     "distractors": [
-      "",
       "Holding cash plus a call does replicate the payoff shape, but the call itself costs a premium, so it is not free.",
-      "The downside is floored at the strike, not eliminated, and the premium itself is at risk."
+      "The downside is floored at the strike, not eliminated, and the premium itself is at risk.",
+      ""
     ]
   },
   {
@@ -115,16 +129,16 @@
     "calc": false,
     "stem": "A borrower with floating rate debt enters a swap to pay fixed and receive floating on the same notional. If reference rates subsequently rise, the borrower's position will most likely show:",
     "choices": [
-      "a gain on the swap, offsetting the higher cost of the underlying debt.",
       "a loss on the swap, compounding the higher cost of the underlying debt.",
-      "no change, because a swap has zero value at inception."
+      "no change, because a swap has zero value at inception.",
+      "a gain on the swap, offsetting the higher cost of the underlying debt."
     ],
-    "answer": 0,
+    "answer": 2,
     "solution": "Paying fixed and receiving floating gains value as rates rise, because the floating leg received is worth more against a fixed leg that does not move. That gain is the point of the hedge: it offsets the increased interest on the floating rate debt.",
     "distractors": [
-      "",
       "This describes a receive-fixed position, which is exposed to rising rates rather than protected from them.",
-      "Zero value applies at inception only. The swap acquires value as rates move away from the fixed rate struck."
+      "Zero value applies at inception only. The swap acquires value as rates move away from the fixed rate struck.",
+      ""
     ]
   },
   {
@@ -133,16 +147,16 @@
     "calc": false,
     "stem": "The fixed rate on a newly agreed interest rate swap is set so that the value of the contract at inception is most likely:",
     "choices": [
-      "zero, because the present values of the two legs are equal.",
-      "positive to the fixed rate payer, who takes on more risk.",
-      "equal to the notional multiplied by the fixed rate."
+      "positive to the fixed rate payer, who bears the greater risk of the two parties.",
+      "equal to the notional multiplied by the fixed rate for the first period.",
+      "zero, because the two legs have equal present values."
     ],
-    "answer": 0,
+    "answer": 2,
     "solution": "The par swap rate is the fixed rate that makes the present value of the fixed leg equal to the present value of the expected floating leg, so neither side pays the other at the outset. Any departure from that rate is settled with an upfront payment.",
     "distractors": [
-      "",
       "Neither side has an advantage at inception, which is what setting the rate at par achieves.",
-      "The notional is never exchanged on an interest rate swap. It is a reference amount for calculating the payments."
+      "The notional is never exchanged on an interest rate swap. It is a reference amount for calculating the payments.",
+      ""
     ]
   },
   {
@@ -151,16 +165,16 @@
     "calc": false,
     "stem": "The difference between buying a forward and buying a call option on the same underlying is most likely that the option buyer:",
     "choices": [
-      "has the right but not the obligation to transact, and pays a premium for it.",
-      "has the obligation to transact, but at a better price.",
-      "faces greater downside, because options expire worthless."
+      "must transact, but at a better price than the forward.",
+      "faces greater downside, as options can expire worthless.",
+      "can choose whether to transact, and pays a premium for that right."
     ],
-    "answer": 0,
+    "answer": 2,
     "solution": "A forward commits both parties, and costs nothing at inception. An option gives its buyer a choice, which is why it has to be paid for. The premium is the price of being able to walk away.",
     "distractors": [
-      "",
       "The obligation belongs to the forward. An option buyer is never compelled to exercise.",
-      "The option buyer's loss is limited to the premium, whereas the forward buyer's loss is unbounded as the price falls."
+      "The option buyer's loss is limited to the premium, whereas the forward buyer can lose up to the full forward price.",
+      ""
     ]
   },
   {
@@ -169,16 +183,16 @@
     "calc": false,
     "stem": "An investor buys protection on a corporate issuer through a credit default swap. The position will most likely gain in value if:",
     "choices": [
-      "the issuer's credit quality deteriorates and spreads widen.",
-      "the issuer's credit quality improves and spreads tighten.",
-      "risk-free interest rates rise while spreads are unchanged."
+      "the issuer's credit improves and spreads tighten.",
+      "risk-free rates rise while spreads are unchanged.",
+      "the issuer's credit quality deteriorates and its spreads widen."
     ],
-    "answer": 0,
+    "answer": 2,
     "solution": "The protection buyer pays a periodic premium and receives a payout on a credit event, so the position behaves like a short position in the issuer's credit. Widening spreads mean the protection now costs more than the buyer is paying, which is a gain.",
     "distractors": [
-      "",
       "Tightening spreads make the protection worth less than the premium being paid, which is a loss to the buyer.",
-      "A credit default swap is designed to isolate credit risk from interest rate risk, so a move in risk-free rates alone has little effect."
+      "A credit default swap is designed to isolate credit risk from interest rate risk, so a move in risk-free rates alone has little effect.",
+      ""
     ]
   },
   {
@@ -188,15 +202,38 @@
     "stem": "Holding everything else constant, an increase in the volatility of the underlying asset will most likely:",
     "choices": [
       "increase the value of a call and reduce the value of a put.",
-      "increase the value of both a call and a put.",
-      "reduce the value of both a call and a put."
+      "reduce the value of both a call and a put.",
+      "increase the value of both a call and a put."
     ],
-    "answer": 1,
+    "answer": 2,
     "solution": "An option holder gains from favourable moves and can walk away from unfavourable ones, so a wider distribution of outcomes is worth more whichever direction the option points. Volatility raises call and put values alike.",
     "distractors": [
       "This treats volatility as directional. It is not: the asymmetry of the payoff means dispersion helps both.",
+      "Higher volatility never reduces option value, because the downside is already truncated at the premium paid.",
+      ""
+    ]
+  },
+  {
+    "id": "dv-013",
+    "ref": "One-period binomial call value",
+    "calc": true,
+    "stem": "A share trades at USD50. At the end of one period it will either rise 20% or fall 20%. The one-period risk-free rate is 5%. A European call on the share with a strike of USD50 that expires at the end of the period is worth closest to:",
+    "choices": [
+      "4.76",
+      "5.95",
+      "6.25"
+    ],
+    "answer": 1,
+    "solution": [
+      "Terminal prices: up 60.00, down 40.00. The call pays 10.00 in the up state and 0 in the down state, because the strike is above the down price.",
+      "Risk-neutral probability of the up move: (1 + r - d) / (u - d) = (1.05 - 0.80) / (1.20 - 0.80) = 0.6250.",
+      "Expected payoff = 0.6250 × 10.00 + 0.3750 × 0 = 6.25.",
+      "Discount one period at the risk-free rate: 6.25 / 1.05 = 5.95. The answer is 5.95."
+    ],
+    "distractors": [
+      "This takes the up and down states as equally likely, 50% × 10.00 / 1.05, instead of using the risk-neutral probability.",
       "",
-      "Higher volatility never reduces option value, because the downside is already truncated at the premium paid."
+      "This weights the up-state payoff by the risk-neutral probability but forgets to discount the expected payoff one period at the risk-free rate, 0.6250 × 10.00."
     ]
   }
 ]

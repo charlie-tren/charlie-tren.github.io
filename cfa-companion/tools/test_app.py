@@ -495,6 +495,119 @@ def main() -> int:
             dark.click("#t-choices .choice >> nth=0")
             dark.screenshot(path=str(SHOTS / "question-dark.png"), full_page=True)
 
+        # --- practice: misses come back, Lucky Guess, Hide For Now, steps -------
+        rp = browser.new_context().new_page()
+        rp.goto(url, wait_until="networkidle")
+        rp.click("[data-mode='free']")
+        rp.click("#f-start")
+        rp.wait_for_selector("#t-choices .choice")
+
+        def peek():
+            return rp.evaluate("() => window.CFA_COMPANION.peek()")
+
+        def answer(right):
+            cur = peek()["current"]
+            choice = cur["answer"] if right else (cur["answer"] + 1) % 3
+            rp.click(f"#t-choices .choice >> nth={choice}")
+            return cur
+
+        check("Hide For Now shows in practice", rp.locator("#t-hide").is_visible())
+        check("Lucky Guess hidden before answering", rp.locator("#t-lucky").is_hidden())
+
+        missed = answer(False)
+        check("Lucky Guess hidden after a miss", rp.locator("#t-lucky").is_hidden())
+        rp.click("#t-next")
+        pk = peek()
+        check("a miss is owed a repeat seven slots on",
+              pk["ids"][7] == missed["id"] and pk["again"][7], str(pk["ids"][:9]))
+        for _ in range(6):
+            answer(True)
+            rp.click("#t-next")
+        pk = peek()
+        check("the repeat comes back after six others", pk["current"]["id"] == missed["id"],
+              f"{pk['current']['id']} at {pk['idx']}")
+        check("the repeat starts unanswered", rp.locator("#t-feedback").is_hidden())
+        before = pk["attempts"]
+        answer(True)
+        rp.click("#t-next")
+        pk = peek()
+        check("a repeat is not recorded as an attempt", pk["attempts"] == before,
+              f"{before} -> {pk['attempts']}")
+        check("a miss is shown three times in all", pk["ids"].count(missed["id"]) == 3,
+              str(pk["ids"].count(missed["id"])))
+
+        lucky = answer(True)
+        check("Lucky Guess shows after a right answer", rp.locator("#t-lucky").is_visible())
+        rp.click("#t-lucky")
+        pk = peek()
+        check("Lucky Guess moves on", pk["current"]["id"] != lucky["id"])
+        check("Lucky Guess records a miss", pk["last"]["q"] == lucky["id"] and not pk["last"]["ok"],
+              str(pk["last"]))
+        check("a Lucky Guess is owed a repeat", lucky["id"] in pk["ids"][pk["idx"]:])
+
+        hid = peek()["current"]["id"]
+        rp.click("#t-hide")
+        pk = peek()
+        check("Hide For Now snoozes for 40 answers", pk["snooze"].get(hid) == pk["attempts"] + 40,
+              f"{pk['snooze'].get(hid)} vs {pk['attempts']}")
+        check("a hidden question leaves the rest of the run", hid not in pk["ids"][pk["idx"]:])
+
+        for _ in range(60):
+            if peek()["current"]["steps"]:
+                break
+            answer(True)
+            rp.click("#t-next")
+        answer(True)
+        steps = rp.evaluate("() => document.querySelectorAll('#t-feedback ol.steps li').length")
+        check("a calculation's solution renders as numbered steps", steps >= 2, f"{steps} steps")
+
+        merged = rp.evaluate("""() => {
+            const m = window.CFA_COMPANION.merge;
+            const yes = {attempts: [{q: 'x', at: 1, ok: true}], snooze: {x: 10}};
+            const no = {attempts: [{q: 'x', at: 1, ok: false, g: 1}], snooze: {x: 50}};
+            const a = m(JSON.parse(JSON.stringify(yes)), JSON.parse(JSON.stringify(no)));
+            const b = m(JSON.parse(JSON.stringify(no)), JSON.parse(JSON.stringify(yes)));
+            return [a.attempts[0].ok, b.attempts[0].ok, a.snooze.x, b.snooze.x];
+        }""")
+        check("a Lucky Guess survives a merge in either order", merged == [False, False, 50, 50],
+              str(merged))
+        rp.close()
+
+        # --- shuffled choices, fresh numbers on a calculation met before ------
+        sp = browser.new_context().new_page()
+        sp.goto(url, wait_until="networkidle")
+        sp.evaluate("""() => {
+            const qs = Object.entries(window.BANK.topics).flatMap(([t, l]) => l.map(q => [q.id, t]));
+            const s = {attempts: qs.map(([q, t], i) => ({q, t, ok: true, ms: 60000, at: i + 1, m: 'free'}))};
+            localStorage.setItem('cfa-companion.v1', JSON.stringify(s));
+        }""")
+        sp.reload(wait_until="networkidle")
+        sp.click("[data-mode='free']")
+        sp.click("#f-start")
+        sp.wait_for_selector("#t-choices .choice")
+        bank = sp.evaluate("() => Object.fromEntries(Object.values(window.BANK.topics).flat().map(q => [q.id, q]))")
+        gens = set(sp.evaluate("() => Object.keys(window.CFA_GEN.all)"))
+        moved = kept = fresh = 0
+        wrong = []
+        for _ in range(60):
+            cur = sp.evaluate("() => window.CFA_COMPANION.peek().current")
+            q = bank[cur["id"]]
+            if cur["id"] in gens:
+                fresh += cur["stem"] != q["stem"]
+            elif not all(any(ch.isdigit() for ch in c) for c in q["choices"]):
+                if cur["choices"][cur["answer"]] != q["choices"][q["answer"]]:
+                    wrong.append(cur["id"])
+                if cur["choices"] == q["choices"]:
+                    kept += 1
+                else:
+                    moved += 1
+            sp.click(f"#t-choices .choice >> nth={cur['answer']}")
+            sp.click("#t-next")
+        check("a shuffle keeps the right answer right", not wrong, str(wrong))
+        check("worded choices are shuffled", moved > kept, f"{moved} moved, {kept} in bank order")
+        check("a calculation met before shows fresh numbers", fresh > 0 or not gens, f"{fresh} fresh")
+        sp.close()
+
         # Every block sits in the same column. A margin shorthand on the footer
         # once reset .wrap's auto side margins and pushed it flush left, which no
         # DOM assertion elsewhere would have noticed.

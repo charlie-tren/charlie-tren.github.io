@@ -417,6 +417,10 @@ body.failed .history { display: none; }
 .feedback.no .verd { color: var(--bad); }
 .feedback p { margin: 0 0 0.6rem; font-size: 0.98rem; }
 .feedback p:last-child { margin-bottom: 0; }
+.steps { margin: 0 0 0.6rem; padding-left: 1.4rem; font-size: 0.98rem; }
+.steps li { margin: 0 0 0.3rem; padding-left: 0.2rem; }
+.steps li::marker { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.feedback .steps:last-child, .rq .steps { margin-bottom: 0; }
 .feedback .ref {
   font: 400 0.75rem/1.3 var(--font-body);
   text-transform: uppercase;
@@ -594,7 +598,8 @@ footer.site sup { font-size: 0.7em; }
   .axis { grid-template-columns: 5.2rem 1fr 2.5rem; gap: 0.45rem; }
   .bar .lab { font-size: 0.8rem; }
   #r-pct { font-size: 2.4rem; }
-  .qnav button { min-width: 0; flex: 1; }
+  .qnav { flex-wrap: wrap; }
+  .qnav button { min-width: 0; flex: 1 1 calc(50% - 0.25rem); }
 }
 /* Phones: the back link gets a finger-sized hit area. */
 @media (pointer: coarse) {

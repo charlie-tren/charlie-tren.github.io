@@ -4,13 +4,22 @@
     "ref": "Weighted average cost of capital",
     "calc": true,
     "stem": "A company funds itself with 40% debt and 60% equity at market values. Its before-tax cost of debt is 6.5%, its cost of equity is 11.0%, and its marginal tax rate is 30%. Its weighted average cost of capital is closest to:",
-    "choices": ["8.42%", "8.90%", "9.20%"],
-    "answer": 0,
-    "solution": "Only the debt cost is tax adjusted: 6.5% x (1 - 0.30) = 4.55%. Then 0.40 x 4.55% + 0.60 x 11.0% = 1.82% + 6.60% = 8.42%.",
+    "choices": [
+      "7.13%",
+      "8.42%",
+      "9.20%"
+    ],
+    "answer": 1,
+    "solution": [
+      "Only debt earns a tax shield, because interest is deductible and dividends are not: after-tax cost of debt = 6.5% × (1 - 0.30) = 4.55%.",
+      "Weight the debt component, because debt is 40% of capital: 0.40 × 4.55% = 1.82%.",
+      "Weight the equity component at its untaxed cost, because equity gets no shield: 0.60 × 11.0% = 6.60%.",
+      "Sum the components, because WACC is the weighted total: 1.82% + 6.60% = 8.42%."
+    ],
     "distractors": [
+      "This swaps the weights, 0.60 × 4.55% + 0.40 × 11.0%.",
       "",
-      "This tax adjusts both components, applying (1 - t) to the cost of equity as well. Dividends are not deductible, so only debt earns the shield.",
-      "This omits the tax shield entirely: 0.40 x 6.5% + 0.60 x 11.0% = 9.20%."
+      "This omits the tax shield entirely: 0.40 × 6.5% + 0.60 × 11.0% = 9.20%."
     ]
   },
   {
@@ -32,27 +41,21 @@
     ]
   },
   {
-    "id": "ci-003",
-    "ref": "Degree of operating leverage",
-    "calc": true,
-    "stem": "A manufacturer sells 100,000 units at USD25.00 each. Variable cost is USD15.00 per unit and fixed operating cost is USD600,000. Its degree of operating leverage at this level of output is closest to:",
-    "choices": ["0.40", "1.50", "2.50"],
-    "answer": 2,
-    "solution": "Contribution margin is (25.00 - 15.00) x 100,000 = USD1,000,000. Operating income is 1,000,000 - 600,000 = USD400,000. Degree of operating leverage is contribution divided by operating income: 1,000,000 / 400,000 = 2.50. A 1% change in units moves operating income by about 2.5%.",
-    "distractors": [
-      "This is the reciprocal, operating income over contribution.",
-      "This is fixed cost divided by operating income, 600,000 / 400,000. Leverage compares contribution with operating income, not fixed cost with it.",
-      ""
-    ]
-  },
-  {
     "id": "ci-004",
     "ref": "Net present value",
     "calc": true,
     "stem": "A project requires an outlay of USD1,000,000 today and is expected to generate USD400,000 at the end of each of the next three years. At a cost of capital of 8.0%, its net present value is closest to:",
-    "choices": ["negative USD31,000", "positive USD31,000", "positive USD200,000"],
+    "choices": [
+      "negative USD31,000",
+      "positive USD31,000",
+      "positive USD200,000"
+    ],
     "answer": 1,
-    "solution": "The three-year annuity factor at 8.0% is 2.5771, so the present value of the inflows is 400,000 x 2.5771 = USD1,030,800. Net of the outlay, the net present value is about positive USD31,000, so the project adds value.",
+    "solution": [
+      "Treat the inflows as an ordinary annuity, because they arrive at the end of each of three years: factor = [1 - 1.08^-3] / 0.08 = 2.5771.",
+      "Present value of the inflows = 400,000 × 2.5771 = USD1,030,840.",
+      "NPV is present value of inflows less the outlay: 1,030,840 - 1,000,000 = USD30,840, closest to positive USD31,000."
+    ],
     "distractors": [
       "This has the sign the wrong way round. The discounted inflows exceed the outlay.",
       "",
@@ -60,45 +63,21 @@
     ]
   },
   {
-    "id": "ci-005",
-    "ref": "The payback period",
-    "calc": false,
-    "stem": "The main shortcoming of the payback period as a capital budgeting criterion is most likely that it:",
-    "choices": [
-      "ignores the time value of money and all cash flows after the payback point.",
-      "cannot be calculated where cash flows are uneven.",
-      "always produces the same ranking as net present value."
-    ],
-    "answer": 0,
-    "solution": "Payback treats a currency unit received in year four as equal to one received today, and it stops counting once the outlay is recovered. A long-lived project with strong later cash flows can therefore be rejected in favour of a short-lived one.",
-    "distractors": [
-      "",
-      "Uneven cash flows are handled easily by accumulating them until the outlay is recovered.",
-      "The two criteria frequently disagree, which is the point of the criticism."
-    ]
-  },
-  {
-    "id": "ci-006",
-    "ref": "Cost of preferred equity",
-    "calc": true,
-    "stem": "A perpetual preferred share pays an annual dividend of USD5.00 and trades at USD62.50. The cost of this preferred equity is closest to:",
-    "choices": ["8.00%", "12.50%", "6.25%"],
-    "answer": 0,
-    "solution": "For a perpetual preferred share the cost is the dividend divided by the price: 5.00 / 62.50 = 8.00%. There is no growth term, because the dividend is fixed.",
-    "distractors": [
-      "",
-      "This divides the price by the dividend and misplaces the decimal, or otherwise inverts the ratio.",
-      "This divides the dividend by 80, or applies the dividend to a different price."
-    ]
-  },
-  {
     "id": "ci-007",
     "ref": "Cash conversion cycle",
     "calc": true,
     "stem": "A company reports days sales outstanding of 45, days of inventory on hand of 60 and days payables outstanding of 30. Its cash conversion cycle is closest to:",
-    "choices": ["75 days", "105 days", "135 days"],
+    "choices": [
+      "75 days",
+      "105 days",
+      "135 days"
+    ],
     "answer": 0,
-    "solution": "The cash conversion cycle is days of inventory plus days sales outstanding less days payables outstanding: 60 + 45 - 30 = 75 days. It measures how long cash is tied up between paying suppliers and collecting from customers.",
+    "solution": [
+      "Cash conversion cycle = DIO + DSO - DPO, because cash is tied up in stock and receivables and funded by payables.",
+      "Add the cash-absorbing days: 60 + 45 = 105.",
+      "Deduct the days of supplier credit: 105 - 30 = 75 days."
+    ],
     "distractors": [
       "",
       "This omits the payables benefit. Supplier credit shortens the cycle because the company holds the cash for longer.",
@@ -111,9 +90,9 @@
     "calc": false,
     "stem": "Under the Modigliani and Miller propositions in a world with no taxes and no bankruptcy costs, an increase in a company's use of debt will most likely:",
     "choices": [
-      "reduce the weighted average cost of capital, because debt is cheaper than equity.",
-      "leave the weighted average cost of capital unchanged, as the cost of equity rises to offset it.",
-      "increase the weighted average cost of capital, because financial risk rises."
+      "reduce the weighted average cost of capital, because debt is cheaper than equity and receives a larger weight.",
+      "leave the weighted average cost of capital unchanged, as the cost of equity rises.",
+      "increase the weighted average cost of capital, because greater financial risk raises the return investors require."
     ],
     "answer": 1,
     "solution": "Adding debt does put more weight on the cheaper source, but it also concentrates the business risk onto a smaller equity base, so the cost of equity rises by exactly enough to offset it. The overall cost of capital, and the value of the firm, are unchanged.",
@@ -129,16 +108,16 @@
     "calc": false,
     "stem": "A company with surplus cash chooses a share repurchase over a special dividend of the same amount. Compared with the dividend, the repurchase will most likely leave:",
     "choices": [
-      "shareholders' total wealth unchanged, absent taxes and signalling effects.",
-      "shareholders better off, because the share price must rise.",
-      "shareholders worse off, because they receive no cash."
+      "shareholders better off, because fewer shares outstanding means the share price must rise.",
+      "shareholders worse off, because they receive no cash distribution from the company.",
+      "shareholders' total wealth unchanged, absent taxes and signalling."
     ],
-    "answer": 0,
+    "answer": 2,
     "solution": "Both routes return the same cash. A dividend pays every holder directly, while a repurchase pays only the sellers and leaves the remaining holders with a larger share of a smaller company. Ignoring taxes and any signal, total wealth is the same either way.",
     "distractors": [
-      "",
       "Earnings per share may rise, but the company is also smaller by the cash spent. There is no free gain in the exchange.",
-      "Holders who want cash can sell into the buyback, so no one is deprived of liquidity."
+      "Holders who want cash can sell into the buyback, so no one is deprived of liquidity.",
+      ""
     ]
   },
   {
@@ -160,28 +139,14 @@
     ]
   },
   {
-    "id": "ci-011",
-    "ref": "Degree of total leverage",
-    "calc": true,
-    "stem": "A company has a degree of operating leverage of 2.50 and a degree of financial leverage of 1.60. A 5% increase in unit sales will most likely change net income by closest to:",
-    "choices": ["8.0%", "13.0%", "20.0%"],
-    "answer": 2,
-    "solution": "Total leverage is the product of the two: 2.50 x 1.60 = 4.00. A 5% rise in units therefore lifts net income by about 5% x 4.00 = 20%. Leverage multiplies in both directions, which is why the same structure is dangerous on the way down.",
-    "distractors": [
-      "This applies financial leverage alone, 5% x 1.60.",
-      "This adds the two leverage measures rather than multiplying them.",
-      ""
-    ]
-  },
-  {
     "id": "ci-012",
     "ref": "Corporate governance",
     "calc": false,
     "stem": "A board is composed almost entirely of executives, with the chief executive also serving as chair. The governance concern this most likely raises is that:",
     "choices": [
-      "the board lacks the independence to challenge management on behalf of shareholders.",
-      "the board will lack the operational knowledge to make informed decisions.",
-      "executive remuneration will be set too low to retain talent."
+      "the board lacks the independence to challenge management.",
+      "the board will lack the operational knowledge needed to make informed strategic decisions.",
+      "executive remuneration will be set too low to retain and motivate senior talent."
     ],
     "answer": 0,
     "solution": "The board's central function is to hold management to account. A board drawn from management, chaired by the chief executive, is being asked to supervise itself, which is why codes call for a majority of independent directors and separation of the chair and chief executive roles.",
@@ -189,6 +154,82 @@
       "",
       "Operational knowledge is the one thing such a board would have in abundance. Independence is what it lacks.",
       "The risk runs the other way: a board dominated by executives is more likely to approve generous pay."
+    ]
+  },
+  {
+    "id": "ci-013",
+    "ref": "Organisational forms",
+    "calc": false,
+    "stem": "Compared with a general partnership, a corporation most likely gives its owners:",
+    "choices": [
+      "limited liability, so a loss is capped at the capital they have invested.",
+      "unlimited liability, since owners remain responsible for the company's debts.",
+      "single-level taxation, since profits are taxed only in the owners' hands."
+    ],
+    "answer": 0,
+    "solution": "A corporation is a separate legal entity, so its owners risk only what they have invested. Partners are personally liable for the firm's debts, and corporate profits face tax at the company level and again when distributed.",
+    "distractors": [
+      "",
+      "Unlimited personal liability is a feature of partnerships, which the corporate form was designed to avoid.",
+      "Profits taxed once in the owners' hands is the partnership treatment. Corporate profits are taxed in the company and again as dividends."
+    ]
+  },
+  {
+    "id": "ci-014",
+    "ref": "Lenders and shareholders",
+    "calc": false,
+    "stem": "A company plans a debt-funded acquisition of a much riskier business. Compared with shareholders, lenders are most likely to:",
+    "choices": [
+      "support it, because higher asset risk raises the value of their fixed claim.",
+      "oppose it, because they bear added downside risk but are paid only a fixed return.",
+      "be indifferent, because their claim ranks ahead of the shareholders' claim."
+    ],
+    "answer": 1,
+    "solution": "Lenders earn a fixed return and cannot share in the upside, but they bear the loss if the riskier assets fail. Shareholders keep the upside, so they can favour the gamble while lenders oppose it.",
+    "distractors": [
+      "This describes the shareholders' view. Lenders do not gain when assets become riskier, because their return is capped.",
+      "",
+      "Seniority reduces the loss to lenders but does not remove it, and added debt dilutes their cover, so they are not indifferent."
+    ]
+  },
+  {
+    "id": "ci-015",
+    "ref": "Business models",
+    "calc": false,
+    "stem": "A company runs an online platform that matches buyers with independent sellers and keeps a commission on each sale, holding no inventory. Its business model is best described as:",
+    "choices": [
+      "a reseller, with inventory risk on goods bought for resale.",
+      "a marketplace, with value that grows as more participants join.",
+      "a subscription, with recurring fees charged for continued access."
+    ],
+    "answer": 1,
+    "solution": "Matching two sides and earning a commission per transaction is a marketplace model. Its value rises with the number of buyers and sellers, and it carries no inventory risk.",
+    "distractors": [
+      "A reseller buys goods and sells them on, so it carries inventory risk and earns the margin, not a commission.",
+      "",
+      "A subscription model charges a recurring fee for access, not a commission on each transaction."
+    ]
+  },
+  {
+    "id": "ci-016",
+    "ref": "ROIC against the cost of capital",
+    "calc": true,
+    "stem": "A company has operating profit (EBIT) of A$84 million, a tax rate of 30% and invested capital of A$480 million. Its weighted average cost of capital is 9.0%. Its ROIC less its cost of capital is closest to:",
+    "choices": [
+      "3.25%",
+      "8.50%",
+      "12.25%"
+    ],
+    "answer": 0,
+    "solution": [
+      "Tax the operating profit, because ROIC is measured on after-tax operating profit: NOPAT = 84 × (1 - 0.30) = A$58.8 million.",
+      "Divide by invested capital: ROIC = 58.8 / 480 = 12.25%.",
+      "Deduct the cost of capital, because value is created only on the excess return: 12.25% - 9.0% = 3.25%."
+    ],
+    "distractors": [
+      "",
+      "This uses pre-tax operating profit, 17.50% - 9.0%, which leaves out the tax on operating profit.",
+      "This is ROIC itself, 58.8 / 480, without deducting the 9.0% cost of capital."
     ]
   }
 ]

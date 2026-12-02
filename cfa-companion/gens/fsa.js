@@ -1,0 +1,164 @@
+/* Financial statement analysis generators. */
+(function () {
+  var G = CFA_GEN, fix = G.fix;
+  function tr(x, min, max) {
+    max = max == null ? 4 : max;
+    var d = (String(Number(x.toFixed(max))).split(".")[1] || "").length;
+    return fix(x, Math.max(min || 0, d));
+  }
+  function val(c) { return Number((c.match(/-?[0-9,]*\.?[0-9]+/) || ["NaN"])[0].replace(/,/g, "")); }
+  function asc(c) { return c[0] < c[1] && c[1] < c[2]; }
+  function build(stem, items, solution) {
+    var ch = items.map(function (i) { return i[0]; });
+    var ds = items.map(function (i, k) { return k === 0 ? "" : i[1]; });
+    var o = G.order(ch, ds, 0, function (i) { return val(ch[i]); });
+    return { stem: stem, choices: o.choices, answer: o.answer, distractors: o.distractors, solution: solution };
+  }
+  function reg(id, base, gen, make, ok) {
+    G.add(id, {
+      base: base,
+      draw: function (r) {
+        var p, n = 0;
+        do {
+          p = gen(r); n++;
+          if (n > 20000) throw new Error(id + ": no valid draw");
+        } while (!((!ok || ok(p)) && asc(make(p).choices.map(val))));
+        return p;
+      },
+      make: make
+    });
+  }
+  function usd(x) { return "USD" + fix(x, 0); }
+
+  /* fs-004 straight-line depreciation */
+  var YW = { 4: "four", 5: "five", 8: "eight", 10: "ten", 20: "twenty" };
+  reg("fs-004", { cost: 500000, life: 10, res: 50000 },
+    function (r) { return { cost: r.step(200000, 900000, 50000), life: r.pick([4, 5, 8, 10, 20]), res: r.step(10000, 100000, 10000) }; },
+    function (p) {
+      var base = p.cost - p.res, dep = base / p.life;
+      return build(
+        "A company buys equipment for " + usd(p.cost) + ", expects to use it for " + YW[p.life] + " years, and estimates a residual value of " + usd(p.res) +
+        ". Annual depreciation under the straight-line method is closest to:",
+        [[usd(dep), ""],
+         [usd(p.cost / p.life), "This depreciates the full cost, ignoring the residual value that will not be consumed."],
+         [usd((p.cost + p.res) / p.life), "This adds the residual value to cost rather than deducting it."]],
+        ["Straight-line depreciation spreads the depreciable base evenly over the life, and the base is cost less residual value: " + fix(p.cost, 0) + " - " + fix(p.res, 0) + " = " + usd(base) + ".",
+         "Divide the base by the useful life of " + YW[p.life] + " years: " + fix(base, 0) + " / " + p.life + " = " + usd(dep) + " a year."]);
+    });
+
+  /* fs-006 quick ratio */
+  reg("fs-006", { cash: 40, rec: 60, inv: 100, pre: 10, cl: 140 },
+    function (r) { return { cash: r.step(20, 80, 5), rec: r.step(40, 120, 5), inv: r.step(60, 160, 10), pre: r.step(5, 20, 5), cl: r.step(100, 220, 10) }; },
+    function (p) {
+      var q = p.cash + p.rec, ca = q + p.inv + p.pre;
+      return build(
+        "A company reports cash of USD" + p.cash + "m, receivables of USD" + p.rec + "m, inventory of USD" + p.inv + "m, prepaid expenses of USD" + p.pre +
+        "m and current liabilities of USD" + p.cl + "m. Its quick ratio is closest to:",
+        [[fix(q / p.cl, 2), ""],
+         [fix((q + p.inv) / p.cl, 2), "This includes inventory but not prepayments, which is neither the quick ratio nor the current ratio."],
+         [fix(ca / p.cl, 2), "This is the current ratio, " + ca + " / " + p.cl + ", which counts every current asset."]],
+        ["The quick ratio counts only the most liquid current assets, so inventory and prepaid expenses are excluded: quick assets = cash + receivables = " + p.cash + " + " + p.rec + " = USD" + q + "m.",
+         "Divide by current liabilities: " + q + " / " + p.cl + " = " + fix(q / p.cl, 2) + "."]);
+    },
+    function (p) { var x = (p.cash + p.rec) / p.cl; return x >= 0.5 && x <= 1.3; });
+
+  /* fs-007 days of inventory on hand */
+  reg("fs-007", { rev: 1200, cogs: 900, inv: 150 },
+    function (r) {
+      var t = r.step(3, 9, 0.5), inv = r.step(50, 250, 10), cogs = Number((t * inv).toFixed(0)), gp = r.step(50, 400, 10);
+      return { rev: cogs + gp, cogs: cogs, inv: inv };
+    },
+    function (p) {
+      var t = p.cogs / p.inv, gp = p.rev - p.cogs, dio = 365 / t;
+      return build(
+        "A company reports revenue of USD" + fix(p.rev, 0) + "m, cost of goods sold of USD" + fix(p.cogs, 0) + "m and average inventory of USD" + fix(p.inv, 0) +
+        "m. Its days of inventory on hand is closest to:",
+        [[Math.round(dio) + " days", ""],
+         [Math.round(365 * p.inv / p.rev) + " days", "This uses revenue rather than cost of goods sold in the turnover, which overstates turnover because revenue carries a margin."],
+         [Math.round(365 * p.inv / gp) + " days", "This uses gross profit of " + fix(gp, 0) + " in place of cost of goods sold, 365 × " + fix(p.inv, 0) + " / " + fix(gp, 0) + ", which understates turnover."]],
+        ["Inventory turnover uses cost of goods sold, because inventory is carried at cost and not at selling price: " + fix(p.cogs, 0) + " / " + fix(p.inv, 0) + " = " + fix(t, 1) + " times.",
+         "Days of inventory on hand is the days in the year divided by turnover: 365 / " + fix(t, 1) + " = " + fix(dio, 1) + ", or about " + Math.round(dio) + " days."]);
+    },
+    function (p) { return p.rev - p.cogs < p.cogs * 0.6 && p.cogs / p.inv <= 9; });
+
+  /* fs-008 DuPont decomposition */
+  function near10(x) { return Math.abs(x * 10 - Math.round(x * 10)) < 1e-9; }
+  reg("fs-008", { mar: 8.0, t: 1.25, lev: 2.0 },
+    function (r) { return { mar: r.step(4, 16, 0.5), t: r.pick([1.2, 1.25, 1.4, 1.5, 1.6, 1.8]), lev: r.pick([2.0, 2.2, 2.5, 3.0]) }; },
+    function (p) {
+      var roa = p.mar * p.t, roe = roa * p.lev;
+      return build(
+        "A company has a net profit margin of " + fix(p.mar, 1) + "%, an asset turnover of " + fix(p.t, 2) + " times and a financial leverage ratio of " + fix(p.lev, 1) +
+        ". Its return on equity is closest to:",
+        [[fix(roe, 1) + "%", ""],
+         [fix(roa, 1) + "%", "This is return on assets, margin times turnover, before the leverage multiplier."],
+         [fix(p.mar * p.lev, 1) + "%", "This multiplies the margin by leverage alone and omits asset turnover."]],
+        ["The DuPont decomposition multiplies margin, asset turnover and leverage: ROE = " + fix(p.mar, 1) + "% × " + fix(p.t, 2) + " × " + fix(p.lev, 1) + ".",
+         "Margin times turnover gives return on assets: " + fix(p.mar, 1) + "% × " + fix(p.t, 2) + " = " + fix(roa, 1) + "%.",
+         "Leverage scales return on assets up to return on equity: " + fix(roa, 1) + "% × " + fix(p.lev, 1) + " = " + fix(roe, 1) + "%."]);
+    },
+    function (p) { return near10(p.mar * p.t) && near10(p.mar * p.t * p.lev); });
+
+  /* fs-009 cash flow from operations, indirect method */
+  reg("fs-009", { ni: 500, dep: 100, ar: 80, ap: 30 },
+    function (r) { return { ni: r.step(200, 900, 50), dep: r.step(40, 200, 10), ar: r.step(30, 120, 10), ap: r.step(10, 60, 10) }; },
+    function (p) {
+      var s1 = p.ni + p.dep, s2 = s1 - p.ar, s3 = s2 + p.ap;
+      return build(
+        "A company reports net income of USD" + p.ni + "m, depreciation of USD" + p.dep + "m, an increase in receivables of USD" + p.ar +
+        "m and an increase in payables of USD" + p.ap + "m. Using the indirect method, cash flow from operations is closest to:",
+        [["USD" + s3 + "m", ""],
+         ["USD" + (s1 - p.ar - p.ap) + "m", "This subtracts the payables increase as well as the receivables increase, " + s1 + " - " + p.ar + " - " + p.ap + "."],
+         ["USD" + (s1 + p.ar + p.ap) + "m", "This adds both working capital movements rather than netting the cash consumed by receivables."]],
+        ["Start from net income and add back the non-cash depreciation charge, because it reduced income without using cash: " + p.ni + " + " + p.dep + " = USD" + s1 + "m.",
+         "An increase in receivables means sales not yet collected, so cash is lower: " + s1 + " - " + p.ar + " = USD" + s2 + "m.",
+         "An increase in payables means costs not yet paid, so cash is higher: " + s2 + " + " + p.ap + " = USD" + s3 + "m."]);
+    });
+
+  /* fs-014 weighted average shares */
+  var ISSUE = { 3: ["1 October", "one quarter", "three quarters", "nine"], 9: ["1 April", "three quarters", "one quarter", "three"] };
+  reg("fs-014", { open: 1000000, add: 300000, k: 3 },
+    function (r) { return { open: r.step(500000, 3000000, 100000), add: r.step(100000, 900000, 100000), k: r.pick([3, 9]) }; },
+    function (p) {
+      var I = ISSUE[p.k], part = p.add * p.k / 12, wa = p.open + part;
+      return build(
+        "A company begins the year with " + fix(p.open, 0) + " shares outstanding and issues a further " + fix(p.add, 0) + " shares on " + I[0] +
+        ". Its weighted average number of shares outstanding for the year is closest to:",
+        [[fix(wa, 0), ""],
+         [fix(p.open + p.add * (12 - p.k) / 12, 0), "This weights the new shares by " + I[2] + " of the year rather than " + I[1] + "."],
+         [fix(p.open + p.add, 0), "This is the closing share count, which ignores that the new shares were absent for " + I[3] + " months."]],
+        ["The " + fix(p.open, 0) + " opening shares are outstanding all year, so they carry a weight of 1.",
+         "The " + fix(p.add, 0) + " new shares issued on " + I[0] + " are outstanding for " + p.k + " of 12 months, so they carry a weight of " + p.k + "/12: " + fix(p.add, 0) + " × " + p.k + "/12 = " + fix(part, 0) + ".",
+         "Weighted average shares = " + fix(p.open, 0) + " + " + fix(part, 0) + " = " + fix(wa, 0) + "."]);
+    });
+
+  /* fs-015 diluted EPS */
+  reg("fs-015", { ni: 10.0, pref: 1.0, sh: 4000000, opt: 200000 },
+    function (r) { return { ni: r.step(8, 20, 0.5), pref: r.step(0.5, 2.5, 0.5), sh: r.step(2000000, 10000000, 500000), opt: r.step(100000, 400000, 100000) }; },
+    function (p) {
+      var ear = Number((p.ni - p.pref).toFixed(1)), dsh = p.sh + p.opt, mm = function (x) { return tr(x / 1e6, 1); };
+      return build(
+        "A company reports net income of USD" + fix(p.ni, 1) + "m, pays preferred dividends of USD" + fix(p.pref, 1) + "m, and has " + fix(p.sh, 0) +
+        " weighted average ordinary shares outstanding. Employee options in the money would add " + fix(p.opt, 0) + " shares. Diluted earnings per share is closest to:",
+        [["USD" + fix(ear * 1e6 / dsh, 2), ""],
+         ["USD" + fix(ear * 1e6 / p.sh, 2), "This is basic earnings per share, " + fix(ear, 1) + "m / " + mm(p.sh) + "m, before the options are counted."],
+         ["USD" + fix(p.ni * 1e6 / dsh, 2), "This omits the preferred dividend, dividing " + fix(p.ni, 1) + "m by " + mm(dsh) + "m. Preferred dividends are not available to ordinary shareholders."]],
+        ["Preferred dividends are not available to ordinary shareholders, so deduct them from net income: " + fix(p.ni, 1) + " - " + fix(p.pref, 1) + " = USD" + fix(ear, 1) + "m.",
+         "The in-the-money options add shares to the denominator: " + fix(p.sh, 0) + " + " + fix(p.opt, 0) + " = " + fix(dsh, 0) + ".",
+         "Diluted EPS = " + fix(ear, 1) + "m / " + mm(dsh) + "m = USD" + fix(ear * 1e6 / dsh, 2) + "."]);
+    });
+
+  /* fs-021 retained earnings roll-forward */
+  reg("fs-021", { open: 420, ni: 85, div: 30 },
+    function (r) { var ni = r.step(40, 200, 5); return { open: r.step(200, 900, 10), ni: ni, div: r.step(10, ni - 5, 5) }; },
+    function (p) {
+      return build(
+        "A company opens the year with retained earnings of USD" + p.open + "m, reports net income of USD" + p.ni + "m and pays dividends of USD" + p.div +
+        "m. Closing retained earnings is closest to:",
+        [["USD" + (p.open + p.ni - p.div) + "m", ""],
+         ["USD" + (p.open + p.ni) + "m", "This omits the dividend, which is a distribution out of retained earnings."],
+         ["USD" + (p.open + p.ni + p.div) + "m", "This adds the dividend rather than deducting it."]],
+        ["Closing retained earnings = opening + net income - dividends, because profit adds to retained earnings and dividends distribute part of it away.",
+         "Substitute: " + p.open + " + " + p.ni + " - " + p.div + " = USD" + (p.open + p.ni - p.div) + "m."]);
+    });
+})();

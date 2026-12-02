@@ -6,8 +6,8 @@
     "stem": "A manager runs a pooled fund into which investors contribute and from which they redeem at their own discretion. For the purpose of comparing this manager's performance against a peer group, the most appropriate return measure is the:",
     "choices": [
       "money-weighted rate of return, because it reflects the actual growth of invested capital.",
-      "time-weighted rate of return, because it is not distorted by the size and timing of external cash flows.",
-      "internal rate of return, because it solves for the single rate that equates inflows and outflows."
+      "time-weighted rate of return, because it is not distorted by the timing of external cash flows.",
+      "internal rate of return, because it solves for the rate that equates inflows and outflows."
     ],
     "answer": 1,
     "solution": "A time-weighted return chains sub-period returns, so it measures the return on a unit of currency left in the fund throughout. That is the right basis for comparing managers who do not control when investors contribute or redeem. A money-weighted return answers a different question: what the investor actually earned given their own timing.",
@@ -22,9 +22,18 @@
     "ref": "Continuously compounded return",
     "calc": true,
     "stem": "An investor buys a share for USD50.00, receives a dividend of USD2.00 at the end of the year, and sells the share for USD54.00. The continuously compounded annual return is closest to:",
-    "choices": ["11.33%", "12.00%", "12.75%"],
+    "choices": [
+      "11.33%",
+      "12.00%",
+      "12.75%"
+    ],
     "answer": 0,
-    "solution": "The holding period return is (54.00 - 50.00 + 2.00) / 50.00 = 12.00%. The continuously compounded return is the natural log of one plus that figure: ln(1.12) = 11.33%. For a positive return the continuously compounded figure is always the smaller of the two.",
+    "solution": [
+      "Holding period return = (ending price - beginning price + dividend) / beginning price.",
+      "Substitute: (54.00 - 50.00 + 2.00) / 50.00 = 6.00 / 50.00 = 0.12, or 12.00%.",
+      "The continuously compounded return is the natural log of one plus the holding period return: ln(1.12).",
+      "ln(1.12) = 0.1133 = 11.33%. The answer is 11.33%."
+    ],
     "distractors": [
       "",
       "This is the holding period return itself, before converting to a continuously compounded basis.",
@@ -36,9 +45,18 @@
     "ref": "Test statistic for a mean",
     "calc": true,
     "stem": "A sample of 100 monthly observations has a mean of 6.5% and a standard deviation of 2.0%. An analyst tests the hypothesis that the population mean equals 6.0%. The value of the test statistic is closest to:",
-    "choices": ["0.25", "2.50", "25.00"],
+    "choices": [
+      "0.25",
+      "2.50",
+      "25.00"
+    ],
     "answer": 1,
-    "solution": "The test statistic is the difference between the sample mean and the hypothesised mean divided by the standard error. The standard error is 2.0% / sqrt(100) = 0.2%, so the statistic is (6.5 - 6.0) / 0.2 = 2.50. Against a two-tailed critical value of about 1.98 at the 5% level, the null would be rejected.",
+    "solution": [
+      "Test statistic = (sample mean - hypothesised mean) / standard error.",
+      "Standard error = sample standard deviation / sqrt(n) = 2.0% / sqrt(100) = 2.0% / 10 = 0.2%.",
+      "Numerator: 6.5% - 6.0% = 0.5%.",
+      "0.5 / 0.2 = 2.50. The answer is 2.50."
+    ],
     "distractors": [
       "This divides by the sample standard deviation rather than the standard error, omitting the square root of the sample size.",
       "",
@@ -50,9 +68,17 @@
     "ref": "Effective annual rate",
     "calc": true,
     "stem": "A loan carries a stated annual rate of 6.0% compounded quarterly. Its effective annual rate is closest to:",
-    "choices": ["6.00%", "6.14%", "6.18%"],
+    "choices": [
+      "6.00%",
+      "6.14%",
+      "6.18%"
+    ],
     "answer": 1,
-    "solution": "The periodic rate is 6.0% / 4 = 1.5%, so the effective annual rate is (1.015)^4 - 1 = 6.14%. Compounding within the year lifts the effective rate above the stated rate.",
+    "solution": [
+      "Periodic rate = stated rate / compounding periods = 6.0% / 4 = 1.5%.",
+      "Effective annual rate = (1 + periodic rate)^periods - 1 = (1.015)^4 - 1.",
+      "(1.015)^4 = 1.06136, so the rate is 0.06136, or 6.14%. The answer is 6.14%."
+    ],
     "distractors": [
       "This is the stated rate, which ignores compounding within the year.",
       "",
@@ -64,12 +90,20 @@
     "ref": "Present value of an ordinary annuity",
     "calc": true,
     "stem": "An investment pays USD5,000 at the end of each year for ten years. At a discount rate of 6.0%, the present value of the payments is closest to:",
-    "choices": ["USD36,800", "USD39,008", "USD50,000"],
+    "choices": [
+      "USD36,800",
+      "USD39,008",
+      "USD50,000"
+    ],
     "answer": 0,
-    "solution": "The annuity factor is [1 - (1.06)^-10] / 0.06 = 7.3601, so the present value is 5,000 x 7.3601 = USD36,800. The payments arrive at each year end, which makes this an ordinary annuity.",
+    "solution": [
+      "Payments are at each year end, so this is an ordinary annuity: PV = payment × [1 - (1 + r)^-n] / r.",
+      "Annuity factor: (1.06)^-10 = 0.55839, so [1 - 0.55839] / 0.06 = 7.3601.",
+      "PV = 5,000 × 7.3601 = 36,800. The answer is USD36,800."
+    ],
     "distractors": [
       "",
-      "This is the annuity due value, 36,800 x 1.06, which assumes the first payment arrives today rather than in a year.",
+      "This is the annuity due value, 36,800 × 1.06, which assumes the first payment arrives today rather than in a year.",
       "This is the sum of the undiscounted payments."
     ]
   },
@@ -78,13 +112,21 @@
     "ref": "Geometric and arithmetic mean return",
     "calc": true,
     "stem": "A portfolio returns positive 50% in one year and negative 50% in the next. The compound annual rate of return over the two years is closest to:",
-    "choices": ["negative 13.4%", "0.0%", "negative 25.0%"],
-    "answer": 0,
-    "solution": "Two currency units become 1.50 then 0.75, so the cumulative return is negative 25% over two years. The compound annual rate is the geometric mean: sqrt(1.50 x 0.50) - 1 = sqrt(0.75) - 1 = negative 13.4%. The arithmetic mean of 0% describes neither year's outcome nor the ending wealth.",
+    "choices": [
+      "-25.0%",
+      "-13.4%",
+      "0.0%"
+    ],
+    "answer": 1,
+    "solution": [
+      "Cumulative growth is the product of the wealth relatives: 1.50 × 0.50 = 0.75.",
+      "The compound annual rate is the geometric mean: 0.75^(1/2) - 1.",
+      "sqrt(0.75) = 0.8660, so the rate is 0.8660 - 1 = -13.4%. The answer is -13.4%."
+    ],
     "distractors": [
+      "This is the cumulative two-year return rather than the annual rate.",
       "",
-      "This is the arithmetic mean of the two returns. It always exceeds the geometric mean where returns vary, and it does not tie back to ending wealth.",
-      "This is the cumulative two-year return rather than the annual rate."
+      "This is the arithmetic mean of the two returns. It always exceeds the geometric mean where returns vary, and it does not tie back to ending wealth."
     ]
   },
   {
@@ -92,9 +134,16 @@
     "ref": "Coefficient of variation",
     "calc": true,
     "stem": "A fund has an average annual return of 8.0% and a standard deviation of returns of 12.0%. Its coefficient of variation is closest to:",
-    "choices": ["0.67", "1.50", "4.00"],
+    "choices": [
+      "0.67",
+      "1.50",
+      "4.00"
+    ],
     "answer": 1,
-    "solution": "The coefficient of variation is the standard deviation divided by the mean: 12.0 / 8.0 = 1.50. It measures dispersion per unit of return, so a lower figure is preferred when comparing investments.",
+    "solution": [
+      "Coefficient of variation = standard deviation / mean return.",
+      "12.0 / 8.0 = 1.50. The answer is 1.50."
+    ],
     "distractors": [
       "This inverts the ratio, dividing the mean by the standard deviation, which is a return-per-unit-of-risk measure rather than the coefficient of variation.",
       "",
@@ -106,13 +155,23 @@
     "ref": "Confidence interval for a mean",
     "calc": true,
     "stem": "A sample of 64 observations has a mean return of 10.0% and a standard deviation of 4.0%. Using a critical value of 1.96, the 95% confidence interval for the population mean is closest to:",
-    "choices": ["9.02% to 10.98%", "9.50% to 10.50%", "2.16% to 17.84%"],
-    "answer": 0,
-    "solution": "The standard error is 4.0% / sqrt(64) = 0.5%. The interval is 10.0% plus or minus 1.96 x 0.5% = 0.98%, so 9.02% to 10.98%.",
+    "choices": [
+      "2.16% to 17.84%",
+      "9.02% to 10.98%",
+      "9.50% to 10.50%"
+    ],
+    "answer": 1,
+    "solution": [
+      "Confidence interval = mean +/- critical value × standard error.",
+      "Standard error = 4.0% / sqrt(64) = 4.0% / 8 = 0.5%.",
+      "Margin = 1.96 × 0.5% = 0.98%.",
+      "Lower bound: 10.0% - 0.98% = 9.02%. Upper bound: 10.0% + 0.98% = 10.98%.",
+      "The interval is 9.02% to 10.98%."
+    ],
     "distractors": [
+      "This uses the sample standard deviation in place of the standard error, so the interval describes the spread of individual observations rather than the precision of the mean.",
       "",
-      "This uses one standard error either side rather than 1.96 of them, which gives roughly a 68% interval.",
-      "This uses the sample standard deviation in place of the standard error, so the interval describes the spread of individual observations rather than the precision of the mean."
+      "This uses one standard error either side rather than 1.96 of them, which gives roughly a 68% interval."
     ]
   },
   {
@@ -120,7 +179,11 @@
     "ref": "Type I and Type II error",
     "calc": false,
     "stem": "A researcher fails to reject a null hypothesis that is in fact false. This outcome is best described as:",
-    "choices": ["a Type I error.", "a Type II error.", "the power of the test."],
+    "choices": [
+      "a Type I error.",
+      "a Type II error.",
+      "the power of the test."
+    ],
     "answer": 1,
     "solution": "A Type II error is failing to reject a false null. A Type I error is the opposite: rejecting a null that is true, the probability of which is the chosen level of significance.",
     "distractors": [
@@ -134,9 +197,18 @@
     "ref": "Total probability",
     "calc": true,
     "stem": "An analyst assigns a 30% probability to a recession next year. She estimates the probability that a bond defaults at 20% if a recession occurs and 5% if it does not. The unconditional probability of default is closest to:",
-    "choices": ["9.5%", "12.5%", "25.0%"],
+    "choices": [
+      "9.5%",
+      "12.5%",
+      "25.0%"
+    ],
     "answer": 0,
-    "solution": "Weight each conditional probability by the probability of the scenario: 0.30 x 0.20 + 0.70 x 0.05 = 0.060 + 0.035 = 0.095, or 9.5%.",
+    "solution": [
+      "Total probability: P(default) = P(recession) × P(default | recession) + P(no recession) × P(default | no recession).",
+      "Recession branch: 0.30 × 0.20 = 0.060.",
+      "No recession branch: 0.70 × 0.05 = 0.035.",
+      "Sum: 0.060 + 0.035 = 0.095. The answer is 9.5%."
+    ],
     "distractors": [
       "",
       "This is the simple average of the two conditional probabilities, which ignores that the recession scenario carries only 30% weight.",
@@ -148,13 +220,22 @@
     "ref": "Standard deviation of a discrete distribution",
     "calc": true,
     "stem": "A holding returns positive 20% with probability 0.25, positive 5% with probability 0.50, and negative 10% with probability 0.25. The standard deviation of the return is closest to:",
-    "choices": ["7.50%", "10.61%", "12.25%"],
+    "choices": [
+      "7.50%",
+      "10.61%",
+      "12.25%"
+    ],
     "answer": 1,
-    "solution": "The expected return is 0.25(20) + 0.50(5) + 0.25(-10) = 5.0%. Deviations are 15, 0 and negative 15, so the variance is 0.25(225) + 0.50(0) + 0.25(225) = 112.5 and the standard deviation is sqrt(112.5) = 10.61%.",
+    "solution": [
+      "Expected return = sum of probability × return = 0.25(20) + 0.50(5) + 0.25(-10) = 5.0 + 2.5 - 2.5 = 5.0%.",
+      "Deviations from the mean: 15, 0 and -15.",
+      "Variance = 0.25(225) + 0.50(0) + 0.25(225) = 112.5.",
+      "Standard deviation = sqrt(112.5) = 10.61%. The answer is 10.61%."
+    ],
     "distractors": [
       "This is the probability-weighted absolute deviation rather than the square root of the weighted squared deviations.",
       "",
-      "This takes the range of outcomes rather than the dispersion around the mean."
+      "This weights the three outcomes equally and ignores the probabilities: the square root of (225 + 0 + 225) / 3."
     ]
   },
   {
@@ -162,9 +243,17 @@
     "ref": "Normal distribution probability",
     "calc": true,
     "stem": "Annual returns on a portfolio are approximately normally distributed with a mean of 8.0% and a standard deviation of 12.0%. The probability of a return below negative 4.0% in a given year is closest to:",
-    "choices": ["2.3%", "15.9%", "34.1%"],
+    "choices": [
+      "2.3%",
+      "15.9%",
+      "34.1%"
+    ],
     "answer": 1,
-    "solution": "The z-score is (-4.0 - 8.0) / 12.0 = -1.00, so the question asks for the area more than one standard deviation below the mean. For a normal distribution that is about 15.9%.",
+    "solution": [
+      "Standardise the return: z = (x - mean) / standard deviation.",
+      "z = (-4.0 - 8.0) / 12.0 = -1.00.",
+      "The lower tail beyond z = -1.00 under the normal distribution is about 15.9%. The answer is 15.9%."
+    ],
     "distractors": [
       "This is the area beyond two standard deviations, which would correspond to a return below negative 16%.",
       "",
@@ -176,13 +265,17 @@
     "ref": "Standard error and sample size",
     "calc": false,
     "stem": "An analyst increases her sample from 100 observations to 400, drawn from the same population. The standard error of the sample mean will most likely:",
-    "choices": ["halve.", "fall to one quarter of its former value.", "be unchanged, because the population standard deviation has not changed."],
-    "answer": 0,
+    "choices": [
+      "fall to one quarter of its former value.",
+      "be unchanged, because the population standard deviation has not changed.",
+      "halve."
+    ],
+    "answer": 2,
     "solution": "The standard error is the population standard deviation divided by the square root of the sample size. Quadrupling the sample doubles the square root, so the standard error halves. Precision improves with the square root of sample size, not in proportion to it.",
     "distractors": [
-      "",
       "This assumes the standard error falls in proportion to the sample size. It falls with the square root, which is why large gains in precision get expensive.",
-      "The population standard deviation is indeed unchanged, but the standard error also depends on sample size, and that is what moved."
+      "The population standard deviation is indeed unchanged, but the standard error also depends on sample size, and that is what moved.",
+      ""
     ]
   },
   {
@@ -190,9 +283,17 @@
     "ref": "Coefficient of determination",
     "calc": true,
     "stem": "A simple linear regression of a fund's returns on its benchmark's returns produces a coefficient of determination of 0.36 and a positive slope coefficient. The correlation between the two return series is closest to:",
-    "choices": ["0.13", "0.36", "0.60"],
+    "choices": [
+      "0.13",
+      "0.36",
+      "0.60"
+    ],
     "answer": 2,
-    "solution": "In a simple linear regression the coefficient of determination is the square of the correlation, so the correlation is sqrt(0.36) = 0.60. The positive slope settles the sign, since the square root alone leaves it ambiguous.",
+    "solution": [
+      "In a simple linear regression, R^2 = r^2, so the correlation is the square root of the coefficient of determination.",
+      "sqrt(0.36) = 0.60.",
+      "The positive slope means the correlation is positive. The answer is 0.60."
+    ],
     "distractors": [
       "This squares the coefficient of determination rather than taking its square root.",
       "This reports the coefficient of determination itself, which is the share of variation explained rather than the correlation.",

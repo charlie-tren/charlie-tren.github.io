@@ -28,6 +28,18 @@ BANNED = {
 
 LONG_DASHES = (chr(0x2014), chr(0x2013))
 
+# A choice that is just a number, with an optional currency and unit. The exam lists
+# these in ascending order, so their order is fixed and the letter follows the value.
+NUMERIC = re.compile(
+    r"(?:[A-Z]{0,3}[$]|[A-Z]{3} )?\s*(-?[0-9,]*[.]?[0-9]+)\s*"
+    r"(%|million|billion|years?|bps?|times|x)?[.]?"
+)
+
+# Giveaways a candidate learns without knowing the content. Chance is one in three,
+# at either end: overcorrecting the longest answer made it the shortest in 89 of 115.
+MAX_ANSWER_LONGEST = 0.40
+FIGURE = re.compile(r"[0-9]")
+
 errors: list[str] = []
 warnings: list[str] = []
 
@@ -36,6 +48,7 @@ def main() -> int:
     index = json.loads((DATA / "index.json").read_text(encoding="utf-8"))
     seen_ids: dict[str, str] = {}
     counts = {}
+    everything = []
 
     for topic in index["topics"]:
         key = topic["key"]
@@ -52,6 +65,9 @@ def main() -> int:
         counts[key] = len(questions)
         for q in questions:
             check(q, key, seen_ids)
+        everything.extend(q for q in questions if "choices" in q and "answer" in q)
+
+    bank_checks(everything)
 
     total = sum(counts.values())
     target = sum(t["target"] for t in index["topics"])
@@ -74,6 +90,30 @@ def main() -> int:
         return 1
     print(f"\nNo errors. {len(warnings)} warning(s). {total} of {target} questions written.")
     return 0
+
+
+def numeric_value(choice):
+    m = NUMERIC.fullmatch(choice.strip())
+    return float(m.group(1).replace(",", "")) if m else None
+
+
+def bank_checks(questions) -> None:
+    n = len(questions)
+    if not n:
+        return
+    # Length is only a tell where the choices are words. A set of figures is
+    # ordered by value and its lengths tie.
+    worded = [q for q in questions if not all(FIGURE.search(c) for c in q["choices"])]
+    for end, fn in (("longest", max), ("shortest", min)):
+        hits = sum(
+            1 for q in worded
+            if len(q["choices"][q["answer"]]) == fn(len(c) for c in q["choices"])
+        )
+        if worded and hits / len(worded) > MAX_ANSWER_LONGEST:
+            errors.append(
+                f"the answer is the {end} choice in {hits} of {len(worded)} worded "
+                f"questions ({hits / len(worded):.0%}); the cap is {MAX_ANSWER_LONGEST:.0%}"
+            )
 
 
 def check(q, key, seen_ids) -> None:
@@ -103,8 +143,19 @@ def check(q, key, seen_ids) -> None:
                 f"{where}: the blank distractor must be the answer. "
                 f"answer={q['answer']}, blanks={blanks}"
             )
-    if not q["solution"].strip():
+    sol = q["solution"]
+    if isinstance(sol, list):
+        if len(sol) < 2 or not all(isinstance(x, str) and x.strip() for x in sol):
+            errors.append(f"{where}: a stepped solution needs two or more non-empty steps")
+    elif not isinstance(sol, str) or not sol.strip():
         errors.append(f"{where}: empty solution")
+    if q.get("calc") and not isinstance(sol, list):
+        errors.append(f"{where}: a calculation's solution is a list of steps")
+    values = [numeric_value(c) for c in q["choices"]]
+    if None not in values and values != sorted(values):
+        errors.append(f"{where}: numeric choices must be in ascending order")
+    if not all(FIGURE.search(c) for c in q["choices"]) and not all(c.endswith(".") for c in q["choices"]):
+        errors.append(f"{where}: a worded choice ends with a full stop")
     if len(set(c.strip().lower() for c in q["choices"])) != 3:
         errors.append(f"{where}: two choices are identical")
 
@@ -117,7 +168,8 @@ def check(q, key, seen_ids) -> None:
     if not q["stem"].rstrip().endswith(":") and "?" not in q["stem"]:
         warnings.append(f"{where}: stem is neither a question nor a lead-in ending in a colon")
 
-    for text in [q["stem"], q["solution"], *q["choices"], *q["distractors"]]:
+    steps = q["solution"] if isinstance(q["solution"], list) else [q["solution"]]
+    for text in [q["stem"], *steps, *q["choices"], *q["distractors"]]:
         if any(d in text for d in LONG_DASHES):
             errors.append(f"{where}: contains an em or en dash")
 

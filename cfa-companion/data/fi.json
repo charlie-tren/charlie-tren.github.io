@@ -4,12 +4,21 @@
     "ref": "Modified duration and price change",
     "calc": true,
     "stem": "A bond has a modified duration of 7.20. Its yield to maturity rises by 25 basis points. Ignoring convexity, the percentage change in the bond's price is closest to:",
-    "choices": ["-1.80%", "-0.29%", "+1.80%"],
+    "choices": [
+      "-1.80%",
+      "-0.29%",
+      "+1.80%"
+    ],
     "answer": 0,
-    "solution": "The first order approximation is minus modified duration multiplied by the change in yield: -7.20 x 0.0025 = -0.0180, a fall of 1.80%. Ignoring convexity slightly overstates the loss, because the price yield curve is convex.",
+    "solution": [
+      "Duration estimate: %change in price = -modified duration × change in yield.",
+      "Convert the yield rise to decimal: 25 bp = 0.0025.",
+      "Substitute: -7.20 × 0.0025 = -0.0180.",
+      "A fall of 1.80% when convexity is ignored. The answer is -1.80%."
+    ],
     "distractors": [
       "",
-      "This divides rather than multiplies, 0.0025 / 7.20 x 100.",
+      "This divides the duration by the 25 bp move, 7.20 / 25, rather than multiplying.",
       "This has the sign the wrong way round. A rise in yield lowers price."
     ]
   },
@@ -18,9 +27,17 @@
     "ref": "Macaulay and modified duration",
     "calc": true,
     "stem": "An annual-pay bond has a Macaulay duration of 6.50 years and a yield to maturity of 4.0%. Its modified duration is closest to:",
-    "choices": ["6.25", "6.50", "6.76"],
+    "choices": [
+      "6.25",
+      "6.50",
+      "6.76"
+    ],
     "answer": 0,
-    "solution": "Modified duration is Macaulay duration divided by one plus the yield per period: 6.50 / 1.04 = 6.25. Modified duration is always the smaller of the two for a positive yield.",
+    "solution": [
+      "Modified duration = Macaulay duration / (1 + yield per period), because the bond pays annually and the period is one year.",
+      "Substitute: 6.50 / 1.04.",
+      "6.50 / 1.04 = 6.25. The answer is 6.25."
+    ],
     "distractors": [
       "",
       "This is the Macaulay duration itself, undiscounted.",
@@ -32,12 +49,21 @@
     "ref": "Implied forward rate",
     "calc": true,
     "stem": "The one-year spot rate is 3.00% and the two-year spot rate is 4.00%, both annually compounded. The one-year rate implied one year forward is closest to:",
-    "choices": ["3.99%", "4.51%", "5.01%"],
+    "choices": [
+      "3.50%",
+      "4.00%",
+      "5.01%"
+    ],
     "answer": 2,
-    "solution": "No arbitrage requires that investing for two years at the two-year spot equals investing for one year and rolling at the forward rate. So (1.04)^2 / 1.03 - 1 = 1.0816 / 1.03 - 1 = 5.01%. The forward rate sits above the two-year spot because the spot curve is upward sloping.",
+    "solution": [
+      "No arbitrage: two years at the two-year spot must equal one year at the one-year spot then one year at the forward, so (1 + s2)^2 = (1 + s1)(1 + f).",
+      "Rearrange for the forward: f = (1.04)^2 / 1.03 - 1.",
+      "(1.04)^2 = 1.0816.",
+      "1.0816 / 1.03 = 1.05010, so f = 5.01%. The answer is 5.01%."
+    ],
     "distractors": [
-      "This is roughly the average of the two spot rates and reflects no compounding relationship.",
-      "This interpolates between the spot rates rather than solving the no arbitrage condition. The forward must exceed the longer spot on an upward sloping curve.",
+      "This averages the two spot rates, which ignores compounding.",
+      "This takes the forward to equal the two-year spot. On an upward sloping curve the forward must exceed it.",
       ""
     ]
   },
@@ -46,13 +72,23 @@
     "ref": "Pricing a bond off its yield",
     "calc": true,
     "stem": "A bond with three years to maturity pays an annual coupon of 5.0% on a face value of 100 and is priced to yield 6.0%. Its price is closest to:",
-    "choices": ["97.33", "100.00", "102.75"],
+    "choices": [
+      "97.33",
+      "100.00",
+      "102.78"
+    ],
     "answer": 0,
-    "solution": "Discount each cash flow at 6.0%: 5 / 1.06 + 5 / 1.06^2 + 105 / 1.06^3 = 4.717 + 4.450 + 88.160 = 97.33. The bond trades at a discount because the coupon is below the required yield.",
+    "solution": [
+      "Price is the present value of the cash flows at the yield: coupons of 5 in years 1 and 2, and 105 in year 3, discounted at 6.0%.",
+      "Year 1: 5 / 1.06 = 4.717.",
+      "Year 2: 5 / 1.06^2 = 5 / 1.1236 = 4.450.",
+      "Year 3: 105 / 1.06^3 = 105 / 1.1910 = 88.160.",
+      "Sum: 4.717 + 4.450 + 88.160 = 97.33. The answer is 97.33."
+    ],
     "distractors": [
       "",
       "A bond prices at par only when its coupon equals its yield.",
-      "This is the premium the bond would trade at if the yield were below the coupon, which is the wrong direction."
+      "This discounts at 4.0%, moving the yield the wrong way from the coupon, which gives a premium price."
     ]
   },
   {
@@ -61,7 +97,7 @@
     "calc": false,
     "stem": "A bond is quoted at a price below its par value. The relationship between its coupon rate and its yield to maturity is most accurately described as:",
     "choices": [
-      "the coupon rate is below the yield to maturity.",
+      "the coupon rate is below the required yield to maturity.",
       "the coupon rate is above the yield to maturity.",
       "the coupon rate equals the yield to maturity."
     ],
@@ -78,9 +114,17 @@
     "ref": "Semiannual bond basis",
     "calc": true,
     "stem": "A bond's yield to maturity is quoted as 6.00% on an annual-pay basis. Stated on a semiannual bond basis, the yield is closest to:",
-    "choices": ["5.91%", "6.00%", "6.09%"],
+    "choices": [
+      "5.91%",
+      "6.00%",
+      "6.09%"
+    ],
     "answer": 0,
-    "solution": "Convert by finding the semiannual rate that compounds to the annual figure and doubling it: 2 x [(1.06)^0.5 - 1] = 2 x 0.02956 = 5.91%. A more frequent compounding convention needs a lower stated rate to reach the same effective return.",
+    "solution": [
+      "The 6.00% is an effective annual rate, so find the semiannual periodic rate that compounds to it: (1 + r)^2 = 1.06.",
+      "r = (1.06)^0.5 - 1 = 1.02956 - 1 = 0.02956.",
+      "A semiannual bond basis yield is twice the periodic rate: 2 × 0.02956 = 5.91%. The answer is 5.91%."
+    ],
     "distractors": [
       "",
       "This treats the two conventions as interchangeable, which they are not.",
@@ -92,9 +136,19 @@
     "ref": "Convexity adjustment",
     "calc": true,
     "stem": "A bond has a modified duration of 7.0 and an annual convexity of 60. If its yield rises by 100 basis points, the estimated percentage change in price, including the convexity adjustment, is closest to:",
-    "choices": ["-7.30%", "-7.00%", "-6.70%"],
+    "choices": [
+      "-7.30%",
+      "-7.00%",
+      "-6.70%"
+    ],
     "answer": 2,
-    "solution": "The duration term is -7.0 x 0.01 = -7.00%. The convexity term is 0.5 x 60 x (0.01)^2 = +0.30%. Together the estimate is -6.70%. Convexity always works in the holder's favour for a bond without embedded options, cushioning losses and amplifying gains.",
+    "solution": [
+      "Estimate = duration term + convexity term, where duration term = -ModDur × dy and convexity term = 0.5 × Convexity × dy^2.",
+      "Convert the yield rise: 100 bp = 0.01.",
+      "Duration term: -7.0 × 0.01 = -7.00%.",
+      "Convexity term: 0.5 × 60 × (0.01)^2 = 0.5 × 60 × 0.0001 = +0.30%, added because convexity helps the holder.",
+      "Total: -7.00% + 0.30% = -6.70%. The answer is -6.70%."
+    ],
     "distractors": [
       "This subtracts the convexity adjustment. For a positively convex bond the adjustment is added whichever way yields move.",
       "This is the duration-only estimate, before any convexity adjustment.",
@@ -106,9 +160,17 @@
     "ref": "Price value of a basis point",
     "calc": true,
     "stem": "A portfolio holds a bond position with a full market value of USD9,800,000 and a modified duration of 6.0. The price value of a basis point for the position is closest to:",
-    "choices": ["USD588", "USD5,880", "USD58,800"],
+    "choices": [
+      "USD588",
+      "USD5,880",
+      "USD58,800"
+    ],
     "answer": 1,
-    "solution": "Money duration is modified duration multiplied by the full price: 6.0 x 9,800,000 = USD58.8m. The price value of a basis point is that figure times 0.0001, so USD5,880 per basis point.",
+    "solution": [
+      "Money duration = modified duration × full market value, because it converts a percentage sensitivity into currency: 6.0 × 9,800,000 = 58,800,000.",
+      "Scale to one basis point, 0.0001: 58,800,000 × 0.0001 = 5,880.",
+      "The price value of a basis point is USD5,880."
+    ],
     "distractors": [
       "This is the effect of a tenth of a basis point, or the money duration scaled by 0.00001.",
       "",
@@ -120,9 +182,19 @@
     "ref": "Bootstrapping a spot rate",
     "calc": true,
     "stem": "The one-year spot rate is 3.00%. A two-year bond paying an annual coupon of 4.00% trades at par. The two-year spot rate is closest to:",
-    "choices": ["3.50%", "4.00%", "4.02%"],
+    "choices": [
+      "3.50%",
+      "4.00%",
+      "4.02%"
+    ],
     "answer": 2,
-    "solution": "Price the par bond off spot rates: 100 = 4 / 1.03 + 104 / (1 + z2)^2. The first term is 3.883, so 104 / (1 + z2)^2 = 96.117, giving (1 + z2)^2 = 1.0820 and z2 = 4.02%. The two-year spot sits slightly above the par rate because the first coupon is discounted at the lower one-year rate.",
+    "solution": [
+      "Price the par bond off spot rates: 100 = 4 / (1 + s1) + 104 / (1 + s2)^2, with s1 = 3.00%.",
+      "First coupon: 4 / 1.03 = 3.883.",
+      "Remaining value to be explained by the final cash flow: 100 - 3.883 = 96.117.",
+      "(1 + s2)^2 = 104 / 96.117 = 1.0820.",
+      "1 + s2 = sqrt(1.0820) = 1.0402, so s2 = 4.02%. The answer is 4.02%."
+    ],
     "distractors": [
       "This interpolates between the one-year spot and the par rate rather than solving for the spot.",
       "This is the par rate, which equals the spot rate only for a single-cash-flow instrument.",
@@ -135,9 +207,9 @@
     "calc": false,
     "stem": "As market yields fall well below the coupon on a callable bond, the price behaviour of the bond compared with an otherwise identical non-callable bond is best described as:",
     "choices": [
-      "rising more, because the embedded option gains value for the holder.",
-      "rising less, because the call caps the price the holder can realise.",
-      "identical, because the call is exercisable only at the issuer's discretion."
+      "rising more, because the option gains value for the holder.",
+      "rising less, because the call caps the price that the holder can realise.",
+      "identical, because the call is exercised at the issuer's discretion."
     ],
     "answer": 1,
     "solution": "The call belongs to the issuer, so as yields fall the likelihood of redemption rises and the price flattens toward the call price. That flattening is negative convexity: the bond gains less on a rally than it loses on a selloff.",
@@ -153,9 +225,9 @@
     "calc": false,
     "stem": "The value of a putable bond, relative to an otherwise identical bond without the put, is most accurately described as the value of the straight bond:",
     "choices": [
-      "plus the value of the put option.",
-      "minus the value of the put option.",
-      "unchanged, because the put affects yield rather than price."
+      "plus the value of the put option to the holder.",
+      "minus the put option's value to the holder.",
+      "unchanged, as the put affects yield rather than price."
     ],
     "answer": 0,
     "solution": "A put lets the holder sell the bond back to the issuer, usually at par, which is valuable when yields rise. The holder owns that option, so the putable bond is worth more than the straight bond and carries a lower yield.",
@@ -171,9 +243,9 @@
     "calc": false,
     "stem": "For a bond with an embedded call option, the most appropriate measure of interest rate sensitivity is:",
     "choices": [
-      "modified duration, calculated from the bond's yield to maturity.",
-      "Macaulay duration, weighted by the timing of the promised cash flows.",
-      "effective duration, estimated by repricing the bond under shifted benchmark curves."
+      "modified duration, calculated from the yield to maturity and promised cash flows.",
+      "Macaulay duration, the weighted average time to the promised cash flows.",
+      "effective duration, from repricing the bond under shifted benchmark curves."
     ],
     "answer": 2,
     "solution": "Where cash flows themselves change with the level of rates, a measure built on promised cash flows misstates the risk. Effective duration reprices the bond under a small parallel shift in the benchmark curve, so it captures the option's response.",
@@ -188,9 +260,17 @@
     "ref": "Expected loss",
     "calc": true,
     "stem": "An analyst estimates a 2.0% probability of default over the next year on a USD10m exposure, with an expected loss given default of 40%. The expected credit loss for the year is closest to:",
-    "choices": ["USD80,000", "USD200,000", "USD400,000"],
+    "choices": [
+      "USD80,000",
+      "USD200,000",
+      "USD4,000,000"
+    ],
     "answer": 0,
-    "solution": "Expected loss is the probability of default multiplied by loss given default multiplied by the exposure: 0.02 x 0.40 x 10,000,000 = USD80,000. Recovery of 60% is what separates expected loss from the full exposure at risk.",
+    "solution": [
+      "Expected credit loss = probability of default × loss given default × exposure.",
+      "Substitute: 0.02 × 0.40 × 10,000,000.",
+      "0.02 × 0.40 = 0.008, and 0.008 × 10,000,000 = 80,000. The answer is USD80,000."
+    ],
     "distractors": [
       "",
       "This applies the probability of default to the full exposure and ignores recovery.",
@@ -204,8 +284,8 @@
     "stem": "Ranking the following claims on the same issuer from highest to lowest expected recovery in a default, the correct order is most likely:",
     "choices": [
       "senior secured, senior unsecured, subordinated.",
-      "senior unsecured, senior secured, subordinated.",
-      "subordinated, senior secured, senior unsecured."
+      "senior unsecured, secured, subordinated.",
+      "subordinated, secured, senior unsecured."
     ],
     "answer": 0,
     "solution": "Secured claims rank first because they have recourse to specific collateral, then senior unsecured, then subordinated debt, which is paid only once the more senior classes are satisfied. Recovery rates in practice follow that order.",
@@ -213,20 +293,6 @@
       "",
       "Collateral is what puts secured above unsecured, so this reverses the top two.",
       "Subordinated debt ranks last, not first. Its higher yield is compensation for exactly that."
-    ]
-  },
-  {
-    "id": "fi-015",
-    "ref": "Investment grade boundary",
-    "calc": false,
-    "stem": "The lowest rating that is still considered investment grade is most likely:",
-    "choices": ["BB+ or Ba1.", "BBB- or Baa3.", "A- or A3."],
-    "answer": 1,
-    "solution": "BBB- from Standard and Poor's and Baa3 from Moody's are the lowest investment grade ratings. One notch below, at BB+ or Ba1, the issuer is high yield, and that boundary matters because many mandates prohibit holdings below it.",
-    "distractors": [
-      "This is the highest high yield rating, one notch below the boundary.",
-      "",
-      "This sits comfortably inside investment grade, several notches above the boundary."
     ]
   },
   {
@@ -253,14 +319,14 @@
     "calc": false,
     "stem": "Two bonds have the same final maturity, coupon and yield, but one repays principal in equal instalments over its life and the other repays it all at maturity. Compared with the bullet, the amortising bond will most likely have:",
     "choices": [
-      "a longer Macaulay duration, because principal is returned throughout.",
-      "a shorter Macaulay duration, because principal is returned throughout.",
+      "a longer Macaulay duration, because the repayments spread the principal over more dates.",
+      "a shorter Macaulay duration, because principal is returned before maturity.",
       "the same Macaulay duration, because the final maturity is identical."
     ],
     "answer": 1,
     "solution": "Macaulay duration is the weighted average time to receipt of cash flows. Returning principal along the way pulls that average forward, so the amortising bond is less exposed to a change in yields even though it matures on the same day.",
     "distractors": [
-      "Returning cash earlier shortens the weighted average time, not lengthens it.",
+      "Returning cash earlier shortens the weighted average time, not lengthens it. Spreading the repayments over more dates does not push the average out.",
       "",
       "Final maturity is only one input. The timing of every cash flow matters, which is the point of a duration measure."
     ]
@@ -270,13 +336,20 @@
     "ref": "Inflation-linked bonds",
     "calc": true,
     "stem": "An inflation-linked bond has a par value of 1,000, indexed to a price index, and pays a real coupon of 1.5% a year. Over the first year the index rises 3.0%. The coupon paid at the end of that year is closest to:",
-    "choices": ["15.00", "15.45", "45.00"],
+    "choices": [
+      "15.00",
+      "15.45",
+      "45.00"
+    ],
     "answer": 1,
-    "solution": "The principal is indexed first, to 1,000 x 1.03 = 1,030, and the real coupon rate is applied to the indexed principal: 1,030 x 1.5% = 15.45. Indexing the principal is what preserves the real value of both the coupon and the redemption.",
+    "solution": [
+      "Index the principal first, because the real coupon rate applies to the inflation-adjusted principal: 1,000 × 1.03 = 1,030.",
+      "Apply the real coupon rate: 1,030 × 0.015 = 15.45. The answer is 15.45."
+    ],
     "distractors": [
       "This applies the coupon to the unindexed par value, which is what a conventional bond would pay.",
       "",
-      "This applies the inflation rate as though it were the coupon rate."
+      "This adds the 3.0% inflation rate to the 1.5% real coupon rate and applies the sum to unindexed par, 4.5% × 1,000."
     ]
   },
   {
@@ -303,16 +376,16 @@
     "calc": false,
     "stem": "The spot curve is upward sloping at every maturity. The relationship between implied forward rates and spot rates of the same starting date is most accurately described as forward rates being:",
     "choices": [
-      "above the corresponding spot rates.",
       "below the corresponding spot rates.",
-      "equal to the corresponding spot rates."
+      "equal to the corresponding spot rates.",
+      "strictly above the corresponding spot rates."
     ],
-    "answer": 0,
+    "answer": 2,
     "solution": "A spot rate is an average of the forward rates covering the same period. For that average to be rising with maturity, each successive forward must sit above it, in the same way that a rising average requires each new observation to exceed it.",
     "distractors": [
-      "",
       "This is the downward sloping case, where forwards sit below spots.",
-      "Equality holds only where the curve is flat."
+      "Equality holds only where the curve is flat.",
+      ""
     ]
   },
   {
@@ -320,13 +393,21 @@
     "ref": "Money market yield conventions",
     "calc": true,
     "stem": "A 90-day Treasury bill with a face value of 100 is quoted at a discount rate of 4.00% on a 360-day basis. Its purchase price is closest to:",
-    "choices": ["96.00", "99.00", "99.01"],
+    "choices": [
+      "96.00",
+      "99.00",
+      "101.00"
+    ],
     "answer": 1,
-    "solution": "On a bank discount basis the discount is taken from face value: 100 x 0.04 x 90/360 = 1.00, so the price is 99.00. The discount rate understates the true return, because the interest is earned on 99.00 rather than on the 100 the rate is applied to.",
+    "solution": [
+      "Bank discount basis: discount = face × discount rate × days / 360.",
+      "Substitute: 100 × 0.04 × 90/360 = 1.00.",
+      "Price = face - discount = 100 - 1.00 = 99.00. The answer is 99.00."
+    ],
     "distractors": [
       "This applies the 4.00% for a full year rather than for the 90 days the bill runs.",
       "",
-      "This discounts the face value as though 4.00% were an add-on yield, 100 / (1 + 0.04 x 90/360)."
+      "This adds the discount to face rather than deducting it."
     ]
   },
   {
@@ -335,9 +416,9 @@
     "calc": false,
     "stem": "An investor buys a coupon bond at a discount and holds it to maturity, reinvesting each coupon. The source of return that is not known with certainty at purchase is most likely:",
     "choices": [
-      "the coupon payments themselves.",
-      "the redemption of par at maturity.",
-      "the income earned on reinvested coupons."
+      "the fixed coupon payments set by the bond's terms.",
+      "the face value repaid at maturity under the bond's terms.",
+      "the income earned on reinvesting each coupon received."
     ],
     "answer": 2,
     "solution": "The coupons and the redemption amount are contractual, so absent default they are known. What is not known is the rate at which each coupon can be reinvested, and that reinvestment income is why a realised return can differ from the yield to maturity quoted at purchase.",
@@ -345,6 +426,24 @@
       "The coupon amounts are fixed by the terms of the bond.",
       "Par at maturity is also contractual, and the pull to par from a discount price is arithmetic.",
       ""
+    ]
+  },
+  {
+    "id": "fi-023",
+    "ref": "Contraction risk in mortgage pass-throughs",
+    "calc": false,
+    "stem": "Market interest rates fall sharply. An investor in a pool of fixed-rate residential mortgages passed through to bondholders is most likely to face:",
+    "choices": [
+      "contraction risk, as faster prepayments shorten the pool's average life.",
+      "extension risk, as slower prepayments lengthen the pool's average life.",
+      "unchanged average life, as the pool's coupons are fixed."
+    ],
+    "answer": 0,
+    "solution": "Falling rates give borrowers a reason to refinance, so prepayments speed up and principal comes back early, when the investor can only reinvest at the lower rates. That shortening of average life is contraction risk. Extension risk is the mirror image, arising when rates rise and prepayments slow.",
+    "distractors": [
+      "",
+      "Extension risk appears when rates rise, because borrowers then hold on to their cheaper mortgages and prepay more slowly.",
+      "Fixed coupons do not fix the timing of principal. Borrowers can prepay, so the average life moves with the level of rates."
     ]
   }
 ]

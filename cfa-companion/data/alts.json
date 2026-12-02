@@ -4,13 +4,23 @@
     "ref": "Hedge fund fee structure",
     "calc": true,
     "stem": "A fund begins the year with USD100 million and earns a 20% gross return. It charges a 2% management fee on beginning-of-period assets and a 20% incentive fee calculated on the return net of the management fee. There is no hurdle rate. The investor's net return for the year is closest to:",
-    "choices": ["14.0%", "14.4%", "16.0%"],
+    "choices": [
+      "14.0%",
+      "14.4%",
+      "16.0%"
+    ],
     "answer": 1,
-    "solution": "The management fee is 2% of 100, or USD2.0 million. The gross gain is USD20.0 million, so the gain net of the management fee is USD18.0 million and the incentive fee is 20% of that, USD3.6 million. Total fees are USD5.6 million, leaving USD114.4 million and a net return of 14.4%.",
+    "solution": [
+      "Management fee on beginning assets: 2% × 100 = USD2.0m.",
+      "Gross gain: 20% × 100 = USD20.0m. Gain net of the management fee: 20.0 - 2.0 = USD18.0m.",
+      "Incentive fee is charged on the net gain, with no hurdle: 20% × 18.0 = USD3.6m.",
+      "Total fees = 2.0 + 3.6 = USD5.6m, so the investor keeps 20.0 - 5.6 = USD14.4m.",
+      "Net return = 14.4 / 100 = 14.4%."
+    ],
     "distractors": [
       "This charges the incentive fee on the gross gain, 20% of 20.0 = 4.0, giving total fees of 6.0. The question specifies the fee is net of the management fee.",
       "",
-      "This deducts the incentive fee only and forgets the management fee."
+      "This omits the management fee, so the incentive fee is 20% of the full 20.0 gain: 20.0 - 4.0 = 16.0."
     ]
   },
   {
@@ -18,11 +28,18 @@
     "ref": "Direct capitalisation",
     "calc": true,
     "stem": "An office building generates net operating income of USD1.80 million a year. Comparable transactions imply a capitalisation rate of 6.5%. Using direct capitalisation, the value of the building is closest to:",
-    "choices": ["USD11.7 million", "USD27.7 million", "USD117 million"],
+    "choices": [
+      "USD11.7 million",
+      "USD27.7 million",
+      "USD277 million"
+    ],
     "answer": 1,
-    "solution": "Direct capitalisation divides net operating income by the capitalisation rate: 1.80 / 0.065 = USD27.7 million. The capitalisation rate behaves like the inverse of a multiple, so a lower rate implies a higher value.",
+    "solution": [
+      "Direct capitalisation values income-producing property as net operating income over the capitalisation rate: V = NOI / cap rate.",
+      "Substitute: 1.80 / 0.065 = USD27.7 million."
+    ],
     "distractors": [
-      "This multiplies rather than divides, 1.80 x 6.5.",
+      "This multiplies rather than divides, 1.80 × 6.5.",
       "",
       "This divides by 0.0065 rather than 0.065, a decimal place error of one order of magnitude."
     ]
@@ -32,7 +49,11 @@
     "ref": "The J-curve",
     "calc": false,
     "stem": "A private equity fund reports negative returns in its first few years before turning positive as investments are realised. This pattern is best described as:",
-    "choices": ["the J-curve effect.", "carried interest.", "a clawback provision."],
+    "choices": [
+      "the J-curve effect.",
+      "carried interest.",
+      "a clawback provision."
+    ],
     "answer": 0,
     "solution": "Fees and expenses are charged from the outset while portfolio companies are still held at or near cost, so early reported returns are negative. Returns turn positive as value is created and exits occur, tracing a J shape through the fund's life.",
     "distractors": [
@@ -46,13 +67,21 @@
     "ref": "High water mark",
     "calc": true,
     "stem": "A fund charges a 20% incentive fee subject to a high water mark, and no management fee. Net asset value per unit falls from 100 to 80 in one year, then recovers to 105 the next. The incentive fee charged in the second year is closest to:",
-    "choices": ["1.00 per unit", "5.00 per unit", "0.00 per unit"],
-    "answer": 0,
-    "solution": "A high water mark means the fee applies only to gains above the previous peak of 100. The unit rose from 80 to 105, but only the 5 above the high water mark is fee-bearing: 20% of 5.00 = 1.00 per unit.",
+    "choices": [
+      "0.00 per unit",
+      "1.00 per unit",
+      "5.00 per unit"
+    ],
+    "answer": 1,
+    "solution": [
+      "A high water mark means the incentive fee applies only to gains above the previous peak NAV per unit, which is 100.",
+      "The unit falls to 80 and recovers to 105, so the fee-bearing gain is 105 - 100 = 5.00, not the 25 point rise from 80.",
+      "Incentive fee = 20% × 5.00 = 1.00 per unit."
+    ],
     "distractors": [
+      "There is a fee, because the unit finished above the previous peak. It would be nil had the recovery stopped at or below 100.",
       "",
-      "This charges 20% of the full 25 point recovery, which would have investors paying twice for the same ground.",
-      "There is a fee, because the unit finished above the previous peak. It would be nil had the recovery stopped at or below 100."
+      "This charges 20% of the full 25 point recovery, which would have investors paying twice for the same ground."
     ]
   },
   {
@@ -79,16 +108,16 @@
     "calc": false,
     "stem": "A hedge fund imposes a two-year lock-up and requires 90 days notice for redemptions thereafter. From the manager's perspective, the main purpose of these terms is most likely to:",
     "choices": [
-      "allow illiquid positions to be held without being forced to sell into a redemption.",
-      "guarantee investors a minimum return over the lock-up period.",
-      "reduce the management fee by lowering administrative costs."
+      "guarantee investors a minimum return during the lock-up.",
+      "cut the management fee through lower administration costs.",
+      "let illiquid positions be held without forced sales to meet redemptions."
     ],
-    "answer": 0,
+    "answer": 2,
     "solution": "Redemption terms match the liquidity the fund offers to the liquidity of what it holds. Without them a strategy in less liquid instruments would face forced selling exactly when prices are worst, which harms the investors who stay as much as the manager.",
     "distractors": [
-      "",
       "Nothing about a lock-up guarantees a return. It restricts the investor's exit, which is the opposite of a protection.",
-      "Administrative savings are trivial next to the liquidity mismatch these terms exist to manage."
+      "Administrative savings are trivial next to the liquidity mismatch these terms exist to manage.",
+      ""
     ]
   },
   {
@@ -96,13 +125,17 @@
     "ref": "Private equity strategies",
     "calc": false,
     "stem": "A fund acquires established, cash generative businesses using substantial debt, then improves operations before exiting. This strategy is best described as:",
-    "choices": ["venture capital.", "a leveraged buyout.", "a distressed debt strategy."],
-    "answer": 1,
+    "choices": [
+      "venture capital.",
+      "a distressed debt strategy.",
+      "a leveraged buyout."
+    ],
+    "answer": 2,
     "solution": "A leveraged buyout takes a mature business with predictable cash flows, which is what supports the borrowing, and seeks returns from debt paydown, operational improvement and exit multiple expansion.",
     "distractors": [
       "Venture capital funds early stage companies that have little or no cash flow and cannot support debt, and it accepts a high failure rate.",
-      "",
-      "A distressed strategy buys the obligations of companies already in difficulty, often to influence a restructuring rather than to run the business."
+      "A distressed strategy buys the obligations of companies already in difficulty, often to influence a restructuring rather than to run the business.",
+      ""
     ]
   },
   {
@@ -110,9 +143,17 @@
     "ref": "Committed and drawn capital",
     "calc": true,
     "stem": "An investor commits USD20 million to a private equity fund. Three years in, the fund has called USD12 million and distributed USD5 million. The investor's remaining unfunded commitment is closest to:",
-    "choices": ["USD3 million", "USD8 million", "USD13 million"],
+    "choices": [
+      "USD3 million",
+      "USD8 million",
+      "USD13 million"
+    ],
     "answer": 1,
-    "solution": "The unfunded commitment is what has been promised but not yet called: 20 - 12 = USD8 million. Distributions received do not reduce the commitment, and the investor must keep the USD8 million available for future capital calls.",
+    "solution": [
+      "Unfunded commitment is the commitment less capital called to date, because only called capital has been paid in: 20 - 12 = USD8 million.",
+      "Distributions of USD5 million do not restore the commitment, so they are ignored.",
+      "The investor must keep USD8 million available for future capital calls."
+    ],
     "distractors": [
       "This nets the distributions against the commitment, which confuses cash returned with capital still owed.",
       "",
@@ -124,9 +165,17 @@
     "ref": "Net operating income",
     "calc": true,
     "stem": "A property generates gross rental income of USD3.0m, with vacancy losses of USD0.2m, operating expenses of USD0.9m, interest on the mortgage of USD0.6m and depreciation of USD0.4m. Net operating income is closest to:",
-    "choices": ["USD0.9m", "USD1.3m", "USD1.9m"],
+    "choices": [
+      "USD0.9m",
+      "USD1.3m",
+      "USD1.9m"
+    ],
     "answer": 2,
-    "solution": "Net operating income is income after vacancy and operating expenses but before financing and depreciation: 3.0 - 0.2 - 0.9 = USD1.9m. Excluding interest is what makes the measure independent of how the property is funded.",
+    "solution": [
+      "Net operating income is income after vacancy and operating expenses, before financing and depreciation, so interest and depreciation are excluded.",
+      "Effective gross income = 3.0 - 0.2 = USD2.8m.",
+      "NOI = 2.8 - 0.9 = USD1.9m."
+    ],
     "distractors": [
       "This deducts interest and depreciation as well, which is closer to a taxable income figure than to net operating income.",
       "This deducts the interest but not depreciation.",
@@ -158,8 +207,8 @@
     "stem": "The total return on a fully collateralised long position in commodity futures is most accurately described as the sum of:",
     "choices": [
       "spot price return, roll return and collateral return.",
-      "spot price return and dividend income.",
-      "spot price return and the convenience yield."
+      "spot return, dividends and collateral return.",
+      "spot return, convenience yield and cash return."
     ],
     "answer": 0,
     "solution": "A futures position earns the change in the price of the contract held, a roll return as each expiring contract is replaced by a later one, and interest on the collateral posted. Roll return is the component investors most often overlook.",
@@ -174,7 +223,11 @@
     "ref": "Contango and roll return",
     "calc": false,
     "stem": "A commodity futures curve is in contango. For an investor holding a long position and rolling it forward each month, the roll return will most likely be:",
-    "choices": ["positive.", "negative.", "zero."],
+    "choices": [
+      "positive, as each roll buys a cheaper later contract.",
+      "negative, as each roll buys a higher-priced later contract.",
+      "zero, as the curve has no effect on the roll return."
+    ],
     "answer": 1,
     "solution": "Contango means longer-dated contracts cost more than nearer ones, so each roll sells a cheaper expiring contract and buys a dearer one. That drag is a negative roll return, and over time it can overwhelm a flat spot price.",
     "distractors": [
@@ -189,9 +242,9 @@
     "calc": false,
     "stem": "Compared with a brownfield infrastructure investment, a greenfield project most likely carries:",
     "choices": [
-      "higher construction and demand risk, with cash flows further in the future.",
-      "lower risk, because no operating history has to be improved on.",
-      "similar risk, since both are regulated assets."
+      "higher construction and demand risk, with cash flows starting later.",
+      "lower risk, because there is no operating history to fix.",
+      "similar risk, since both are regulated long-term concessions."
     ],
     "answer": 0,
     "solution": "Greenfield means building the asset, so the investor takes construction, cost overrun and untested demand risk before any revenue arrives. Brownfield assets already operate, with a revenue history to underwrite against.",
@@ -207,34 +260,34 @@
     "calc": false,
     "stem": "Returns for an unlisted property fund are calculated from periodic independent appraisals rather than transaction prices. Compared with a listed equivalent, the reported return series will most likely show:",
     "choices": [
-      "higher measured volatility and higher correlation with equities.",
-      "lower measured volatility and lower correlation with equities.",
-      "similar volatility, since both reflect the same underlying assets."
+      "higher volatility and higher correlation with equities.",
+      "similar volatility, since the underlying assets are alike.",
+      "lower measured volatility and lower correlation with equities."
     ],
-    "answer": 1,
+    "answer": 2,
     "solution": "Appraisals are infrequent and lag the market, which smooths the series and understates both volatility and correlation with traded assets. The diversification such a fund appears to offer is therefore partly a measurement artefact.",
     "distractors": [
       "The smoothing works the other way: it dampens the reported swings rather than amplifying them.",
-      "",
-      "The underlying assets may be similar, but how they are valued changes what the return series looks like, which is the point."
+      "The underlying assets may be similar, but how they are valued changes what the return series looks like, which is the point.",
+      ""
     ]
   },
   {
-    "id": "al-015",
-    "ref": "Hedge fund index biases",
+    "id": "al-016",
+    "ref": "Proof of stake consensus",
     "calc": false,
-    "stem": "Reported returns on a hedge fund index built from voluntary manager submissions are most likely to be overstated because of:",
+    "stem": "Compared with proof of work, a proof-of-stake consensus mechanism most likely selects the participants who validate new blocks according to:",
     "choices": [
-      "survivorship and backfill bias.",
-      "the inclusion of management and incentive fees.",
-      "the use of monthly rather than daily pricing."
+      "the amount of the asset they lock up as collateral.",
+      "the computing power they commit to solving a puzzle.",
+      "the number of transactions they have previously submitted to the network."
     ],
     "answer": 0,
-    "solution": "Managers who close after poor results drop out of the index, and those who join often bring a favourable history with them. Both effects push reported index returns above what an investor could have earned selecting managers in advance.",
+    "solution": "Proof of stake chooses validators in proportion to the holdings they commit as collateral, and a validator that approves invalid blocks risks losing that stake. Proof of work instead rewards the participant who first solves a computational puzzle, which is why it consumes far more energy.",
     "distractors": [
       "",
-      "Fees reduce reported returns rather than overstating them.",
-      "Monthly pricing affects measured volatility and the timing of reported returns rather than biasing the level upward."
+      "This describes proof of work, where miners compete on computing power rather than on committed holdings.",
+      "Past transaction activity is not the basis for selection in proof of stake, which uses committed stake, nor in proof of work, which uses computing power."
     ]
   }
 ]

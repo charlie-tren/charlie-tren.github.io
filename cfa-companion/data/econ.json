@@ -4,13 +4,20 @@
     "ref": "Cross rates",
     "calc": true,
     "stem": "A dealer quotes USD/AUD 0.6450 and JPY/USD 148.20, where each quote states the price currency first. The JPY/AUD cross rate is closest to:",
-    "choices": ["95.59", "229.77", "0.0044"],
-    "answer": 0,
-    "solution": "The USD cancels when the quotes are multiplied in the right order: JPY/AUD = JPY/USD multiplied by USD/AUD = 148.20 x 0.6450 = 95.59. One Australian dollar buys about 96 yen.",
+    "choices": [
+      "0.0105",
+      "95.59",
+      "229.77"
+    ],
+    "answer": 1,
+    "solution": [
+      "Chain the quotes so USD cancels: JPY/AUD = JPY/USD × USD/AUD.",
+      "Substitute: 148.20 × 0.6450 = 95.59 yen per Australian dollar."
+    ],
     "distractors": [
+      "This is the reciprocal, 1 / 95.59, which is Australian dollars per yen rather than yen per Australian dollar.",
       "",
-      "This divides rather than multiplies, 148.20 / 0.6450, which is the AUD/JPY relationship inverted and gives an implausible number of yen per Australian dollar.",
-      "This is the reciprocal, AUD per yen, which is the quote the question did not ask for."
+      "This divides rather than multiplies, 148.20 / 0.6450, which is the AUD/JPY relationship inverted and gives an implausible number of yen per Australian dollar."
     ]
   },
   {
@@ -18,7 +25,11 @@
     "ref": "Price elasticity and total revenue",
     "calc": false,
     "stem": "The own-price elasticity of demand for a product is estimated at -0.6. If the producer raises the price by 10%, total revenue will most likely:",
-    "choices": ["increase.", "decrease.", "remain unchanged."],
+    "choices": [
+      "increase, as the percentage fall in quantity is smaller.",
+      "decrease, as the percentage fall in quantity is larger.",
+      "remain unchanged, as the percentage changes offset."
+    ],
     "answer": 0,
     "solution": "An elasticity between zero and -1 means demand is inelastic: quantity falls proportionally less than the price rises, here about 6% against 10%. The price effect dominates the volume effect, so total revenue increases.",
     "distractors": [
@@ -28,99 +39,25 @@
     ]
   },
   {
-    "id": "ec-003",
-    "ref": "Relative purchasing power parity",
-    "calc": false,
-    "stem": "Over the long run and holding other influences constant, the currency of a country whose inflation rate is persistently higher than its trading partner's will most likely:",
-    "choices": [
-      "appreciate, because higher prices attract capital seeking higher nominal returns.",
-      "depreciate, by approximately the inflation differential.",
-      "remain stable, because relative prices adjust rather than the exchange rate."
-    ],
-    "answer": 1,
-    "solution": "Relative purchasing power parity holds that the change in a spot exchange rate approximates the difference in inflation rates. The higher-inflation currency loses purchasing power at home and so must fall against the lower-inflation currency to keep tradeable goods prices aligned.",
-    "distractors": [
-      "This confuses nominal with real returns. Higher inflation does not deliver a higher real return, and the Fisher relation predicts the nominal interest premium is offset by depreciation.",
-      "",
-      "Under purchasing power parity it is the nominal exchange rate that adjusts. A stable rate would leave the real exchange rate drifting indefinitely."
-    ]
-  },
-  {
     "id": "ec-004",
     "ref": "Covered interest rate parity",
     "calc": true,
     "stem": "The spot rate is USD0.6500 per AUD. One-year interest rates are 4.00% in Australian dollars and 1.50% in US dollars. The one-year forward rate consistent with covered interest rate parity is closest to:",
-    "choices": ["USD0.6344 per AUD", "USD0.6500 per AUD", "USD0.6659 per AUD"],
+    "choices": [
+      "USD0.6344 per AUD",
+      "USD0.6500 per AUD",
+      "USD0.6660 per AUD"
+    ],
     "answer": 0,
-    "solution": "The forward adjusts by the ratio of the two interest factors: 0.6500 x (1.015 / 1.04) = USD0.6344. The higher-yielding currency trades at a forward discount, which is exactly what removes the arbitrage from borrowing in the low-rate currency and lending in the high-rate one.",
+    "solution": [
+      "Covered interest parity ties the forward to the spot and the interest factors, with USD the price currency: F = S × (1 + i_USD) / (1 + i_AUD).",
+      "Substitute: F = 0.6500 × 1.015 / 1.04.",
+      "Compute: 0.6500 × 0.97596 = USD0.6344 per AUD, a forward discount because AUD carries the higher rate."
+    ],
     "distractors": [
       "",
       "The forward equals the spot only where the two interest rates are equal.",
-      "This applies the ratio the wrong way up, 0.6500 x (1.04 / 1.015), which would have the high-yielding currency at a forward premium and leave a riskless profit on the table."
-    ]
-  },
-  {
-    "id": "ec-005",
-    "ref": "GDP by the expenditure approach",
-    "calc": true,
-    "stem": "An economy reports consumption of 620, gross investment of 190, government spending on goods and services of 250, exports of 180 and imports of 210. GDP by the expenditure approach is closest to:",
-    "choices": ["1,030", "1,060", "1,450"],
-    "answer": 0,
-    "solution": "GDP is consumption plus investment plus government spending plus net exports: 620 + 190 + 250 + (180 - 210) = 1,030. Imports are deducted because they were produced elsewhere.",
-    "distractors": [
-      "",
-      "This adds net exports with the sign reversed, treating the trade deficit as an addition.",
-      "This adds imports to the other components rather than subtracting them."
-    ]
-  },
-  {
-    "id": "ec-006",
-    "ref": "The GDP deflator",
-    "calc": true,
-    "stem": "Nominal GDP is 550 and real GDP measured in base-year prices is 500. The GDP deflator is closest to:",
-    "choices": ["90.9", "110.0", "150.0"],
-    "answer": 1,
-    "solution": "The deflator is nominal GDP divided by real GDP, times 100: 550 / 500 x 100 = 110.0. Prices have risen 10% since the base year.",
-    "distractors": [
-      "This inverts the ratio, dividing real by nominal.",
-      "",
-      "This treats the difference between the two figures as the index level."
-    ]
-  },
-  {
-    "id": "ec-007",
-    "ref": "Labour market measurement",
-    "calc": false,
-    "stem": "A worker has given up looking for a job after a long unsuccessful search but would take one if offered. In official statistics this person is most likely counted as:",
-    "choices": [
-      "unemployed, because they want to work.",
-      "outside the labour force, so the unemployment rate does not capture them.",
-      "underemployed, and included in the unemployment rate at a partial weight."
-    ],
-    "answer": 1,
-    "solution": "The unemployment rate counts only those actively seeking work. A discouraged worker who has stopped searching drops out of the labour force entirely, which is why the headline rate can fall for reasons that are not good news.",
-    "distractors": [
-      "Wanting work is not sufficient. Active search is the test.",
-      "",
-      "Underemployment describes people working fewer hours or below their skill level. It is measured separately and not as a fraction of the unemployment rate."
-    ]
-  },
-  {
-    "id": "ec-008",
-    "ref": "Bias in consumer price indices",
-    "calc": false,
-    "stem": "A consumer price index measured against a fixed basket of goods will most likely overstate inflation because consumers:",
-    "choices": [
-      "substitute toward goods whose prices have risen less.",
-      "buy more of every good as incomes rise.",
-      "delay purchases when prices rise."
-    ],
-    "answer": 0,
-    "solution": "A fixed basket assumes buying patterns do not change, but households shift away from what has become relatively expensive. Ignoring that substitution overstates the cost of maintaining a given standard of living.",
-    "distractors": [
-      "",
-      "Rising incomes change the level of spending rather than creating the substitution bias in the index.",
-      "Deferring purchases affects the timing of demand, not the measured price of the fixed basket."
+      "This applies the ratio the wrong way up, 0.6500 × (1.04 / 1.015), which would have the high-yielding currency at a forward premium and leave a riskless profit on the table."
     ]
   },
   {
@@ -129,9 +66,9 @@
     "calc": false,
     "stem": "A central bank raises its policy rate to slow demand. The transmission channel that operates most directly on household spending is a rise in:",
     "choices": [
-      "the exchange rate, which lowers the cost of imports.",
+      "the exchange rate, which lowers import costs.",
       "borrowing costs on mortgages and consumer credit.",
-      "government bond issuance, which absorbs private savings."
+      "government bond issuance, which absorbs savings."
     ],
     "answer": 1,
     "solution": "Higher policy rates feed through to lending rates, which raises debt service and reduces the capacity and appetite to borrow. In heavily mortgaged economies this is the fastest and largest channel to household demand.",
@@ -147,15 +84,15 @@
     "calc": false,
     "stem": "During a recession, government tax receipts fall and unemployment benefit payments rise without any new legislation. These effects are best described as:",
     "choices": [
-      "discretionary fiscal stimulus.",
-      "automatic stabilisers.",
+      "automatic fiscal stabilisers.",
+      "discretionary stimulus.",
       "monetary accommodation."
     ],
-    "answer": 1,
+    "answer": 0,
     "solution": "Automatic stabilisers are features of the existing tax and transfer system that cushion demand as the cycle turns, with no decision required. They act faster than discretionary measures precisely because nothing has to be legislated.",
     "distractors": [
-      "Discretionary stimulus requires a deliberate new decision, which is what this scenario excludes.",
       "",
+      "Discretionary stimulus requires a deliberate new decision, which is what this scenario excludes.",
       "These are fiscal flows through the budget, not central bank actions."
     ]
   },
@@ -165,9 +102,9 @@
     "calc": false,
     "stem": "An analyst observes that the ratio of inventories to sales has risen sharply across manufacturers. This is most consistent with an economy:",
     "choices": [
-      "entering a downturn, as sales fall faster than production is cut.",
-      "entering an expansion, as firms build stock ahead of demand.",
-      "at trend, since the ratio is stable over the cycle."
+      "entering a downturn, as sales fall faster than production is cut back.",
+      "entering an expansion, as firms deliberately build stock ahead of demand.",
+      "at trend, since the inventory to sales ratio is stable over time."
     ],
     "answer": 0,
     "solution": "A rising inventory to sales ratio usually reflects unsold output rather than deliberate stockbuilding, because production plans lag a fall in demand. Firms then cut output to clear stock, which deepens the downturn.",
@@ -183,16 +120,16 @@
     "calc": false,
     "stem": "A firm faces a horizontal demand curve at the prevailing market price and sells an identical product to many others. Its long-run economic profit is most likely:",
     "choices": [
-      "positive, sustained by cost advantages.",
-      "zero, as entry drives price to the minimum of average total cost.",
-      "negative, because it has no pricing power."
+      "positive, sustained by cost advantages of established methods.",
+      "negative, because it has no pricing power in the market.",
+      "zero, as entry drives price to the minimum of average total cost."
     ],
-    "answer": 1,
+    "answer": 2,
     "solution": "A horizontal demand curve and an identical product describe perfect competition. Free entry means any economic profit attracts capacity until price equals minimum average total cost, leaving zero economic profit though the firm still earns its cost of capital.",
     "distractors": [
       "Sustained cost advantage would imply differentiation or a barrier, neither of which exists in this structure.",
-      "",
-      "Zero economic profit is not a loss. It means the firm earns exactly its opportunity cost of capital."
+      "Zero economic profit is not a loss. It means the firm earns exactly its opportunity cost of capital.",
+      ""
     ]
   },
   {
@@ -201,16 +138,109 @@
     "calc": false,
     "stem": "Country A can produce both wheat and cloth using fewer resources than Country B. According to the theory of comparative advantage, mutually beneficial trade between them is most likely:",
     "choices": [
-      "impossible, because Country A is more efficient at everything.",
-      "possible, provided their opportunity costs of the two goods differ.",
-      "possible only if Country B subsidises its producers."
+      "impossible, because Country A is more efficient at producing everything and gains nothing.",
+      "possible only if Country B subsidises its producers to offset the efficiency gap.",
+      "possible, provided their opportunity costs differ."
     ],
-    "answer": 1,
+    "answer": 2,
     "solution": "Absolute advantage in both goods does not preclude gains from trade. What matters is the ratio at which each country gives up one good to produce the other, and where those opportunity costs differ both countries gain by specialising in the good they sacrifice least to make.",
     "distractors": [
       "This is the absolute advantage argument the theory of comparative advantage displaced.",
+      "Subsidies distort the pattern of trade rather than creating the gains, which arise from differing opportunity costs.",
+      ""
+    ]
+  },
+  {
+    "id": "ec-014",
+    "ref": "Geopolitics and globalisation",
+    "calc": false,
+    "stem": "A government that puts strategic competition and self-sufficiency ahead of cooperation with other states will most likely:",
+    "choices": [
+      "negotiate lower tariffs through multilateral bodies, which deepens globalisation.",
+      "raise trade barriers and restrict foreign investment, which slows globalisation.",
+      "leave trade and capital flows broadly unchanged, because tariffs only move trade between sectors."
+    ],
+    "answer": 1,
+    "solution": "A competitive stance treats trade and investment as tools of national strength, so the state favours tariffs, export controls and domestic sourcing. Those measures reduce cross-border integration, which is the opposite of globalisation, a process that rests on cooperation and open markets.",
+    "distractors": [
+      "This is the outcome of a cooperative stance, in which states accept shared rules to open markets.",
       "",
-      "Subsidies distort the pattern of trade rather than creating the gains, which arise from differing opportunity costs."
+      "This ignores that state policy on trade and investment sets the pace of globalisation. Barriers and investment limits shrink cross-border flows, not just redirect them."
+    ]
+  },
+  {
+    "id": "ec-015",
+    "ref": "International trade organisations",
+    "calc": false,
+    "stem": "The primary function of the World Trade Organization is best described as:",
+    "choices": [
+      "lending to governments in balance-of-payments difficulty in return for policy conditions.",
+      "providing a forum to negotiate trade agreements and settle disputes between members.",
+      "financing development projects and poverty reduction in lower-income countries."
+    ],
+    "answer": 1,
+    "solution": "The World Trade Organization administers trade agreements, hosts negotiations on reducing trade barriers and settles disputes between member countries. Short-term balance-of-payments lending belongs to the International Monetary Fund, and development finance to the World Bank.",
+    "distractors": [
+      "This is the role of the International Monetary Fund, not the World Trade Organization.",
+      "",
+      "This is the role of the World Bank, not the World Trade Organization."
+    ]
+  },
+  {
+    "id": "ec-016",
+    "ref": "Real exchange rates",
+    "calc": false,
+    "stem": "Over a year the nominal exchange rate between the domestic currency and a foreign currency is unchanged. Domestic inflation is 4% and foreign inflation is 1%. The domestic currency's real exchange rate has most likely:",
+    "choices": [
+      "appreciated, as domestic goods are now relatively dearer than foreign goods.",
+      "depreciated, because the purchasing power of the domestic currency has eroded.",
+      "remained unchanged, because the nominal exchange rate has not moved over the year."
+    ],
+    "answer": 0,
+    "solution": "The real exchange rate adjusts the nominal rate for relative price levels. With the nominal rate fixed, higher domestic inflation makes domestic goods dearer relative to foreign goods, which is a real appreciation of the domestic currency.",
+    "distractors": [
+      "",
+      "This reads the loss of purchasing power at home as a loss of value abroad. At an unchanged nominal rate, domestic goods now cost more in foreign currency, so the domestic currency has gained in real terms.",
+      "This confuses the real rate with the nominal rate. Unequal inflation moves the real rate even when the nominal rate is flat."
+    ]
+  },
+  {
+    "id": "ec-017",
+    "ref": "Capital restrictions",
+    "calc": false,
+    "stem": "A government imposes a tax on foreign purchases of its short-term debt securities. This policy is most likely intended to:",
+    "choices": [
+      "attract additional foreign capital in order to strengthen the domestic currency.",
+      "shield domestic producers from competition from imported foreign goods and services.",
+      "limit volatile capital inflows that could push the currency up and destabilise markets."
+    ],
+    "answer": 2,
+    "solution": "A tax on foreign purchases of domestic securities discourages short-term capital inflows. Governments use such controls to dampen hot money, which can appreciate the currency, inflate asset prices and then reverse abruptly.",
+    "distractors": [
+      "This has the effect backwards: a tax on foreign purchases deters inflows rather than attracting them.",
+      "This describes a trade restriction such as a tariff or quota, which targets goods rather than capital.",
+      ""
+    ]
+  },
+  {
+    "id": "ec-018",
+    "ref": "Forward rate from forward points",
+    "calc": true,
+    "stem": "The spot rate is USD0.6520 per AUD. The one-year forward points are -68, where one point is USD0.0001. The one-year forward rate is closest to:",
+    "choices": [
+      "USD0.5840 per AUD",
+      "USD0.6452 per AUD",
+      "USD0.6588 per AUD"
+    ],
+    "answer": 1,
+    "solution": [
+      "Convert the points to a price, because one point is USD0.0001: -68 × 0.0001 = -0.0068.",
+      "Add the adjustment to spot, because forward = spot + points: 0.6520 - 0.0068 = USD0.6452 per AUD, a forward discount on the AUD."
+    ],
+    "distractors": [
+      "This reads one point as USD0.001, so the adjustment is -0.0680 rather than -0.0068.",
+      "",
+      "This applies the points with the wrong sign, 0.6520 + 0.0068, which treats a forward discount as a premium."
     ]
   }
 ]

@@ -4,13 +4,21 @@
     "ref": "Capital asset pricing model",
     "calc": true,
     "stem": "The risk-free rate is 3.5%, the equity risk premium is 5.0% and a share has a beta of 1.20. The required return on the share under the capital asset pricing model is closest to:",
-    "choices": ["8.50%", "9.50%", "10.40%"],
+    "choices": [
+      "8.50%",
+      "9.50%",
+      "10.20%"
+    ],
     "answer": 1,
-    "solution": "Required return is the risk-free rate plus beta multiplied by the equity risk premium: 3.5% + 1.20 x 5.0% = 3.5% + 6.0% = 9.50%.",
+    "solution": [
+      "CAPM: required return = risk-free rate + beta × equity risk premium.",
+      "Beta applies to the premium only: 1.20 × 5.0% = 6.0%.",
+      "Add the risk-free rate: 3.5% + 6.0% = 9.50%. The answer is 9.50%."
+    ],
     "distractors": [
       "This omits the beta adjustment, simply adding the premium to the risk-free rate.",
       "",
-      "This applies beta to the sum of the risk-free rate and the premium, 1.20 x 8.5%, rather than to the premium alone."
+      "This applies beta to the sum of the risk-free rate and the premium, 1.20 × 8.5%, rather than to the premium alone."
     ]
   },
   {
@@ -18,9 +26,20 @@
     "ref": "Two asset portfolio standard deviation",
     "calc": true,
     "stem": "A portfolio holds 60% in an asset with a standard deviation of 20% and 40% in an asset with a standard deviation of 10%. The correlation between them is 0.30. The portfolio standard deviation is closest to:",
-    "choices": ["12.65%", "13.74%", "16.00%"],
+    "choices": [
+      "12.65%",
+      "13.74%",
+      "16.00%"
+    ],
     "answer": 1,
-    "solution": "Variance is (0.6^2 x 400) + (0.4^2 x 100) + (2 x 0.6 x 0.4 x 0.30 x 20 x 10) = 144 + 16 + 28.8 = 188.8. The square root is 13.74%. It sits below the weighted average because correlation is less than one.",
+    "solution": [
+      "Portfolio variance = w1^2 s1^2 + w2^2 s2^2 + 2 w1 w2 rho s1 s2, because the correlation term captures the covariance.",
+      "Asset 1 term: 0.6^2 × 20^2 = 0.36 × 400 = 144.",
+      "Asset 2 term: 0.4^2 × 10^2 = 0.16 × 100 = 16.",
+      "Covariance term: 2 × 0.6 × 0.4 × 0.30 × 20 × 10 = 28.8.",
+      "Variance = 144 + 16 + 28.8 = 188.8.",
+      "Standard deviation = sqrt(188.8) = 13.74%. The answer is 13.74%."
+    ],
     "distractors": [
       "This assumes zero correlation, dropping the covariance term: the square root of 160.",
       "",
@@ -32,13 +51,17 @@
     "ref": "Investment policy statement",
     "calc": false,
     "stem": "In an investment policy statement, a client's liquidity requirement and time horizon are most appropriately classified as:",
-    "choices": ["objectives.", "constraints.", "measures of risk tolerance."],
-    "answer": 1,
+    "choices": [
+      "objectives.",
+      "measures of risk tolerance.",
+      "constraints."
+    ],
+    "answer": 2,
     "solution": "An investment policy statement separates objectives, which are return and risk, from constraints, which are liquidity, time horizon, tax, legal and regulatory factors, and any unique circumstances. Liquidity and time horizon belong to the second group.",
     "distractors": [
       "Objectives cover only risk and return. Liquidity and horizon shape what the portfolio may do, rather than what it aims to achieve.",
-      "",
-      "Time horizon and liquidity influence how much risk a client can bear, but they are recorded as constraints. Risk tolerance is captured within the risk objective."
+      "Time horizon and liquidity influence how much risk a client can bear, but they are recorded as constraints. Risk tolerance is captured within the risk objective.",
+      ""
     ]
   },
   {
@@ -46,9 +69,17 @@
     "ref": "Sharpe ratio",
     "calc": true,
     "stem": "A portfolio returns 12.0% with a standard deviation of 15.0%. The risk-free rate is 3.0%. Its Sharpe ratio is closest to:",
-    "choices": ["0.20", "0.60", "0.80"],
+    "choices": [
+      "0.20",
+      "0.60",
+      "0.80"
+    ],
     "answer": 1,
-    "solution": "The Sharpe ratio is excess return over total risk: (12.0 - 3.0) / 15.0 = 0.60. Using total risk rather than beta is what makes it the right measure for a portfolio that is not fully diversified.",
+    "solution": [
+      "Sharpe ratio = (portfolio return - risk-free rate) / portfolio standard deviation.",
+      "Excess return: 12.0% - 3.0% = 9.0%.",
+      "9.0 / 15.0 = 0.60. The answer is 0.60."
+    ],
     "distractors": [
       "This divides the risk-free rate by the standard deviation, or otherwise omits the portfolio return.",
       "",
@@ -60,9 +91,18 @@
     "ref": "Portfolio beta",
     "calc": true,
     "stem": "A portfolio holds 40% in a fund with a beta of 1.40 and 60% in a fund with a beta of 0.80. The portfolio beta is closest to:",
-    "choices": ["1.04", "1.10", "2.20"],
+    "choices": [
+      "1.04",
+      "1.10",
+      "2.20"
+    ],
     "answer": 0,
-    "solution": "Beta is additive in weights: 0.40 x 1.40 + 0.60 x 0.80 = 0.56 + 0.48 = 1.04. Unlike standard deviation, no correlation term is needed, because beta already measures only the systematic component.",
+    "solution": [
+      "Portfolio beta is the weighted average of the component betas, because beta is linear in weights and needs no correlation term.",
+      "Fund 1: 0.40 × 1.40 = 0.56.",
+      "Fund 2: 0.60 × 0.80 = 0.48.",
+      "Sum: 0.56 + 0.48 = 1.04. The answer is 1.04."
+    ],
     "distractors": [
       "",
       "This is the simple average of the two betas, which would apply only at equal weights.",
@@ -74,13 +114,21 @@
     "ref": "Treynor ratio",
     "calc": true,
     "stem": "A portfolio returns 12.0% and has a beta of 1.20. The risk-free rate is 3.0%. Its Treynor ratio is closest to:",
-    "choices": ["0.075", "0.100", "0.108"],
+    "choices": [
+      "0.075",
+      "0.100",
+      "0.108"
+    ],
     "answer": 0,
-    "solution": "The Treynor ratio divides excess return by beta: (0.12 - 0.03) / 1.20 = 0.075. It is the appropriate measure where the portfolio is one component of a larger diversified holding, since only systematic risk then matters.",
+    "solution": [
+      "Treynor ratio = (portfolio return - risk-free rate) / beta.",
+      "Excess return: 0.12 - 0.03 = 0.09.",
+      "0.09 / 1.20 = 0.075. The answer is 0.075."
+    ],
     "distractors": [
       "",
-      "This divides the excess return by 0.9, or otherwise misapplies the beta.",
-      "This divides the total return by beta rather than the excess return, 0.12 / 1.20 = 0.10, or multiplies instead of dividing."
+      "This divides the total return by beta, 0.12 / 1.20, rather than the excess return.",
+      "This multiplies the excess return by beta, 0.09 × 1.20, rather than dividing."
     ]
   },
   {
@@ -107,16 +155,16 @@
     "calc": false,
     "stem": "A share's expected return plots above the security market line. Assuming the model holds, the share is most likely:",
     "choices": [
-      "undervalued, because it offers more return than its beta requires.",
       "overvalued, because it carries more risk than the market will reward.",
-      "fairly valued, since the security market line describes an average rather than a boundary."
+      "fairly valued, since the line is an average relationship rather than a boundary.",
+      "undervalued, because it offers more expected return than its beta requires."
     ],
-    "answer": 0,
+    "answer": 2,
     "solution": "The security market line gives the return required for a given beta. A share expected to return more than that is cheap: buying pressure would lift its price and pull the expected return back down to the line.",
     "distractors": [
-      "",
       "Plotting above the line means better reward for the same beta, which is the definition of attractive rather than overvalued.",
-      "The line is the equilibrium relationship under the model, so a point off it is a mispricing rather than ordinary dispersion."
+      "The line is the equilibrium relationship under the model, so a point off it is a mispricing rather than ordinary dispersion.",
+      ""
     ]
   },
   {
@@ -124,13 +172,17 @@
     "ref": "Correlation and diversification",
     "calc": false,
     "stem": "Two assets have equal standard deviations and are combined in equal weights. The combination that produces the greatest reduction in portfolio standard deviation is most likely a correlation of:",
-    "choices": ["+1.0", "0.0", "-1.0"],
-    "answer": 2,
+    "choices": [
+      "-1.0",
+      "0.0",
+      "+1.0"
+    ],
+    "answer": 0,
     "solution": "The covariance term in portfolio variance falls as correlation falls, so the lower the correlation the greater the diversification benefit. At a correlation of negative one with equal standard deviations and equal weights, the two offset exactly and portfolio risk goes to zero.",
     "distractors": [
-      "At a correlation of one there is no diversification benefit at all: portfolio standard deviation is the weighted average.",
+      "",
       "Zero correlation reduces risk substantially but not as far as negative correlation does.",
-      ""
+      "At a correlation of one there is no diversification benefit at all: portfolio standard deviation is the weighted average."
     ]
   },
   {
@@ -138,12 +190,19 @@
     "ref": "The capital allocation line",
     "calc": true,
     "stem": "An investor puts 70% of her money in a risky portfolio with an expected return of 11.0% and a standard deviation of 18.0%, and 30% in the risk-free asset at 3.0%. The standard deviation of the combined holding is closest to:",
-    "choices": ["12.6%", "15.0%", "18.0%"],
-    "answer": 0,
-    "solution": "The risk-free asset has no volatility and no covariance with anything, so portfolio standard deviation is simply the risky weight times the risky standard deviation: 0.70 x 18.0% = 12.6%. That linearity is what makes the capital allocation line a straight line.",
+    "choices": [
+      "5.4%",
+      "12.6%",
+      "18.0%"
+    ],
+    "answer": 1,
+    "solution": [
+      "The risk-free asset has zero volatility and zero covariance with the risky portfolio, so portfolio standard deviation = risky weight × risky standard deviation.",
+      "Substitute: 0.70 × 18.0% = 12.6%. The answer is 12.6%."
+    ],
     "distractors": [
+      "This weights the risky portfolio at 30% rather than 70%, 0.30 × 18.0%.",
       "",
-      "This averages the two standard deviations in some fashion, but the risk-free asset contributes no risk at all.",
       "This is the standard deviation of the risky portfolio alone, ignoring the 30% held risk free."
     ]
   },
@@ -153,9 +212,9 @@
     "calc": false,
     "stem": "A client states that the portfolio must not fall in value by more than 8% in any twelve-month period. This is best described as:",
     "choices": [
-      "a relative risk objective.",
+      "a relative risk objective, framed against an index.",
       "an absolute risk objective.",
-      "a liquidity constraint."
+      "a liquidity constraint on withdrawals."
     ],
     "answer": 1,
     "solution": "An absolute risk objective is expressed in terms of the portfolio's own value, without reference to a benchmark. A relative objective would be framed as tracking error or as underperformance against an index.",
@@ -207,9 +266,9 @@
     "calc": false,
     "stem": "An investor holds a losing position well past the point at which the original thesis has broken, saying that he will sell once it returns to his purchase price. This behaviour is best described as:",
     "choices": [
-      "loss aversion, reinforced by anchoring on the purchase price.",
-      "overconfidence in his ability to forecast.",
-      "a rational tax-management decision."
+      "loss aversion combined with anchoring on purchase price.",
+      "overconfidence in his ability to forecast recovery.",
+      "a rational decision to defer realising a tax loss."
     ],
     "answer": 0,
     "solution": "Unwillingness to realise a loss, combined with treating the entry price as the reference point that determines when to act, is loss aversion working with anchoring. The purchase price is information about the past, not about the investment's prospects.",
@@ -225,9 +284,9 @@
     "calc": false,
     "stem": "Compared with an open-ended mutual fund tracking the same index, an exchange traded fund most likely offers:",
     "choices": [
-      "intraday dealing at prices set in the market.",
-      "dealing at the net asset value struck at the end of each day.",
-      "a guarantee that the market price equals net asset value."
+      "intraday dealing at prices set by trading in the market.",
+      "dealing only at the end-of-day net asset value.",
+      "a guarantee that price equals net asset value."
     ],
     "answer": 0,
     "solution": "An exchange traded fund trades on an exchange throughout the day at whatever price buyers and sellers agree, which may sit slightly away from net asset value. A mutual fund deals only at the daily valuation point.",
@@ -243,9 +302,9 @@
     "calc": false,
     "stem": "Within a risk management framework, deciding the level of risk the organisation is willing to accept in pursuit of its objectives is most appropriately the responsibility of:",
     "choices": [
-      "the risk management function, which measures and monitors exposures.",
-      "senior governance, because it is a decision about objectives rather than measurement.",
-      "the portfolio managers, who are closest to the positions."
+      "the risk management function, which measures and monitors exposures across the organisation.",
+      "senior governance, because it is a decision about objectives.",
+      "the portfolio managers, who are closest to the positions and the risks taken."
     ],
     "answer": 1,
     "solution": "Setting risk tolerance is a governance decision, because it trades off the chance of shortfall against the objectives the organisation exists to meet. The risk function then measures and reports against that tolerance, and managers operate inside it.",
@@ -256,32 +315,14 @@
     ]
   },
   {
-    "id": "pm-017",
-    "ref": "Value at risk",
-    "calc": false,
-    "stem": "A portfolio has a one-day 95% value at risk of USD2m. The most accurate interpretation is that:",
-    "choices": [
-      "the maximum the portfolio can lose in a day is USD2m.",
-      "on 5% of days the loss is expected to exceed USD2m.",
-      "the portfolio is expected to lose USD2m on 5% of days."
-    ],
-    "answer": 1,
-    "solution": "Value at risk is a threshold, not a worst case. A one-day 95% figure of USD2m says that on about one day in twenty the loss should be larger than that, and it is silent about how much larger.",
-    "distractors": [
-      "Value at risk says nothing about the size of losses beyond the threshold, which is its best known weakness.",
-      "",
-      "The figure is a floor for the worst 5% of days, not the expected loss on those days. That expected figure is conditional value at risk."
-    ]
-  },
-  {
     "id": "pm-018",
     "ref": "The efficient frontier",
     "calc": false,
     "stem": "A portfolio lies below the efficient frontier. This is most accurately described as meaning that:",
     "choices": [
       "another portfolio offers a higher expected return at the same level of risk.",
-      "the portfolio is riskier than any portfolio on the frontier.",
-      "the portfolio holds too few assets to be measured against the frontier."
+      "the portfolio is riskier than every portfolio on the frontier.",
+      "the portfolio holds too few assets for the frontier to apply."
     ],
     "answer": 0,
     "solution": "The frontier is the set of portfolios with the highest expected return for each level of risk. Sitting below it means the same risk is being taken for less return, or equivalently the same return is being earned for more risk.",
@@ -289,6 +330,24 @@
       "",
       "A portfolio below the frontier may have low risk. Its failing is the return it earns for that risk, not the risk level itself.",
       "The number of holdings is not what defines the comparison. Any portfolio can be plotted in risk and return space."
+    ]
+  },
+  {
+    "id": "pm-019",
+    "ref": "Choosing a risk modification method",
+    "calc": false,
+    "stem": "A manufacturer faces a rare event that would cause losses well beyond its capital. Insurance cover is available at a fair premium. The most appropriate way to modify the exposure is to:",
+    "choices": [
+      "transfer the risk to a third party through a contract.",
+      "accept the risk and hold extra capital against it.",
+      "avoid the risk by closing the affected business line."
+    ],
+    "answer": 0,
+    "solution": "Transferring a low-probability, high-severity loss that the firm could not absorb is the textbook use of insurance: a small known cost replaces a remote but ruinous one. Acceptance suits losses small enough to bear, and avoidance gives up the profitable activity when a fairer fix exists.",
+    "distractors": [
+      "",
+      "Acceptance is sensible for small, frequent losses. Here the loss is larger than the firm's capital, so retaining it leaves the firm exposed to failure.",
+      "Avoidance removes the risk entirely but also removes the earnings from the line. It is justified where the risk cannot be priced or controlled, which is not the case when fair cover is available."
     ]
   }
 ]

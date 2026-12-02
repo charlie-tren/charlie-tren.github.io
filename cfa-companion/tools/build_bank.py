@@ -30,7 +30,8 @@ def build():
     payload = {"index": index, "topics": topics}
     body = json.dumps(payload, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
     count = sum(len(v) for v in topics.values())
-    return HEADER + "window.BANK = " + body + ";\n", count
+    gens = "".join(f.read_text(encoding="utf-8") for f in sorted((ROOT / "gens").glob("*.js")))
+    return HEADER + "window.BANK = " + body + ";\n" + gens, count
 
 
 def main() -> int:

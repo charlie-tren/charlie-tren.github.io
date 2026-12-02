@@ -6,15 +6,15 @@
     "stem": "An analyst finalises a downgrade of a widely held stock from buy to hold. Before the note is released through her firm's normal distribution channels, she telephones the three largest institutional clients of the firm to alert them to the change, reasoning that they hold the biggest positions and will suffer most from a delay. Her conduct is best described as:",
     "choices": [
       "acceptable, because the largest holders have the greatest economic interest in the change.",
-      "a violation of the Standard on fair dealing.",
-      "a violation of the Standard on preservation of confidentiality."
+      "a violation of the Standard on preservation of confidentiality.",
+      "a violation of the Standard on fair dealing."
     ],
-    "answer": 1,
+    "answer": 2,
     "solution": "Fair dealing requires that a change in recommendation be communicated to all clients for whom it is suitable at substantially the same time. The size of a holding is not a permitted basis for giving some clients a head start. The correct approach is to distribute the change simultaneously and only then take orders.",
     "distractors": [
       "Fair dealing does not permit differential treatment by economic interest. It permits different levels of service that clients knowingly pay for, which is not the same thing.",
-      "",
-      "Confidentiality concerns information about clients, not the timing of the firm's own research distribution."
+      "Confidentiality concerns information about clients, not the timing of the firm's own research distribution.",
+      ""
     ]
   },
   {
@@ -23,9 +23,9 @@
     "calc": false,
     "stem": "An analyst builds an earnings estimate for a retailer by combining published industry footfall data, publicly filed accounts, her own store visits, and a conversation with a supplier who described its own shipment volumes without referring to the retailer. She reaches a conclusion materially different from consensus and publishes it. Her conduct is most likely:",
     "choices": [
-      "permissible, because the conclusion was assembled from public and non-material information.",
-      "a violation, because the supplier conversation was nonpublic.",
-      "a violation, because the conclusion itself is material and nonpublic until published."
+      "permissible, because it combines public and non-material information.",
+      "a violation, because the supplier's shipment figures were nonpublic information from a company outside the retailer.",
+      "a violation, because her conclusion is itself material and nonpublic until she has published it to the market."
     ],
     "answer": 0,
     "solution": "Assembling public information with pieces of nonpublic information that are individually non-material is the mosaic theory, and it is expressly permitted. The analyst's own conclusion is her work product; the value of original research is precisely that the market does not yet hold it.",
@@ -41,9 +41,9 @@
     "calc": false,
     "stem": "A member covering a mining company is invited to tour a remote mine site. The company offers to fly him there on its corporate aircraft and accommodate him at the camp, as no commercial service reaches the site. To comply with the Standard on independence and objectivity, the member should most appropriately:",
     "choices": [
-      "decline the visit, because accepting any travel from a covered company compromises independence.",
+      "decline the visit, because any company-paid travel compromises independence.",
       "accept the flight and accommodation, and disclose the arrangement to his employer and clients.",
-      "accept the flight and accommodation only if he first obtains written permission from the company."
+      "accept the flight and accommodation only with written permission from the company."
     ],
     "answer": 1,
     "solution": "Members should use commercial transport at their own expense where it is available. Where it genuinely is not, accepting the issuer's transport and modest on-site accommodation is acceptable, provided the arrangement is disclosed so that readers can judge for themselves whether independence was affected.",
@@ -77,34 +77,16 @@
     "calc": false,
     "stem": "A member becomes aware that a colleague is engaged in ongoing conduct that breaches the Standards. Having raised it with compliance without result, the member's minimum obligation is most appropriately to:",
     "choices": [
-      "report the colleague to the relevant regulator.",
-      "dissociate from the activity, which may mean removing his name from the work or resigning.",
-      "document his objection and continue, because responsibility now rests with compliance."
+      "report the colleague to the relevant regulator, since internal escalation has failed to stop the conduct.",
+      "document his objection and continue with the work, because responsibility now rests with compliance.",
+      "dissociate from the activity, which may mean leaving the work."
     ],
-    "answer": 1,
+    "answer": 2,
     "solution": "Members must not knowingly participate in a violation and must dissociate from it. Dissociation can mean refusing to sign off, asking to be removed from the assignment, or in the end leaving. Reporting to authorities is encouraged where the law requires it but is not itself the Standard's requirement.",
     "distractors": [
       "The Standards encourage this where local law demands it, but the requirement is dissociation. Making a regulatory report the test would misstate the obligation.",
-      "",
-      "Continuing to participate after raising the matter is still participation. Escalating internally does not discharge the duty on its own."
-    ]
-  },
-  {
-    "id": "eth-006",
-    "ref": "Standard I(B) Independence and Objectivity",
-    "calc": false,
-    "stem": "A portfolio manager's client offers her the use of a holiday villa for a fortnight if the portfolio beats its benchmark over the coming year. To comply with the Standards, the manager should most appropriately:",
-    "choices": [
-      "decline, because performance-linked benefits from clients are prohibited.",
-      "obtain written consent from all parties involved before accepting.",
-      "accept and record the arrangement in the client file."
-    ],
-    "answer": 1,
-    "solution": "An offer of additional compensation from a client that depends on future performance may create a conflict with the manager's duty to other clients. It is permitted only with written consent from all parties involved, which puts the employer and the affected clients on notice.",
-    "distractors": [
-      "There is no outright prohibition. The arrangement is permitted where it is consented to in writing by all parties.",
-      "",
-      "A note in the client file is not consent. The employer in particular must agree in writing."
+      "Continuing to participate after raising the matter is still participation. Escalating internally does not discharge the duty on its own.",
+      ""
     ]
   },
   {
@@ -113,9 +95,9 @@
     "calc": false,
     "stem": "A research firm is paid a flat fee by a small issuer to write and distribute coverage of it. The firm is not paid any bonus tied to the conclusion reached. To comply with the Standards, the report must most appropriately:",
     "choices": [
-      "disclose that the issuer paid for the research and describe the nature of the payment.",
-      "omit any recommendation, because issuer-paid research cannot support one.",
-      "carry no disclosure, because the fee was not contingent on the conclusion."
+      "disclose the issuer's payment and the nature of the arrangement.",
+      "omit any recommendation, because research paid for by the issuer cannot support a rating.",
+      "carry no disclosure, because a flat fee that is not contingent on the conclusion creates no conflict."
     ],
     "answer": 0,
     "solution": "Issuer-paid research is permitted, but the relationship is exactly the sort of conflict a reader needs to know about. The fee arrangement must be disclosed, including that it is flat rather than contingent, so the reader can weigh the independence of the conclusion.",
@@ -131,16 +113,16 @@
     "calc": false,
     "stem": "An analyst reproduces several paragraphs of another firm's published research in her own note, changing a few words, without naming the source. Her conduct is best described as:",
     "choices": [
-      "acceptable, because published research is in the public domain.",
-      "plagiarism, and a violation of the Standard on misrepresentation.",
-      "acceptable if she has independently verified the analysis."
+      "acceptable, because published research is in the public domain and may be reused freely.",
+      "acceptable if she has independently verified the analysis and still agrees with its conclusions.",
+      "plagiarism, a violation of the Standard on misrepresentation."
     ],
-    "answer": 1,
+    "answer": 2,
     "solution": "Using another party's work substantially as one's own, without attribution, is plagiarism and misrepresents the authorship of the analysis. Acknowledged excerpts with the source named are the remedy. Recognised statistical and economic series, and factual data from public bodies, may be used without attribution.",
     "distractors": [
       "Publication is not a waiver of authorship. The obligation is to attribute, not to avoid published sources.",
-      "",
-      "Verification does not cure the misattribution. It is a separate obligation to have a reasonable basis for the conclusion."
+      "Verification does not cure the misattribution. It is a separate obligation to have a reasonable basis for the conclusion.",
+      ""
     ]
   },
   {
@@ -149,16 +131,16 @@
     "calc": false,
     "stem": "A marketing document for an equity fund states that the strategy has never had a losing year and that the manager expects to continue delivering positive returns every year. The statement about future returns is most likely:",
     "choices": [
-      "acceptable, because it is described as an expectation rather than a promise.",
-      "a misrepresentation, because it implies a guarantee the manager cannot give.",
-      "acceptable if the past record is accurately stated."
+      "acceptable, because it is framed as an expectation of the manager rather than as a promise to investors.",
+      "acceptable provided the record of past calendar-year returns is accurately and fully stated.",
+      "a misrepresentation, because it implies a guarantee."
     ],
-    "answer": 1,
+    "answer": 2,
     "solution": "Members must not make any statement that misrepresents what an investment can be expected to deliver. Presenting an inherently uncertain equity return as something that will recur every year implies assurance the manager has no ability to provide, however it is worded.",
     "distractors": [
       "Softening the verb does not change what a reader takes from it. The test is the impression created, not the grammar.",
-      "",
-      "An accurate history does not license a forward assurance. The two claims are judged separately."
+      "An accurate history does not license a forward assurance. The two claims are judged separately.",
+      ""
     ]
   },
   {
@@ -177,24 +159,6 @@
       "Passive receipt is not a defence. Nothing in the Standard turns on whether the member sought the information out.",
       "",
       "A member cannot make information public on the issuer's behalf. Publishing overheard confidential information would compound the problem rather than cure it."
-    ]
-  },
-  {
-    "id": "eth-011",
-    "ref": "Standard II(A) Material Nonpublic Information",
-    "calc": false,
-    "stem": "An investment bank's advisory team is working on an unannounced acquisition while its asset management arm continues to trade the target's shares. The control most directly aimed at this risk is best described as:",
-    "choices": [
-      "a firewall separating the two units, supported by a restricted list.",
-      "a requirement that all employees pre-clear personal trades.",
-      "a policy of disclosing the conflict in research notes on the target."
-    ],
-    "answer": 0,
-    "solution": "An information barrier between the unit holding the confidential information and the unit trading is the primary control, with a restricted or watch list operating alongside it to catch the affected securities. The point is to prevent the information reaching the traders at all.",
-    "distractors": [
-      "",
-      "Pre-clearance addresses employees' own accounts. It does nothing about the firm trading client money on the back of leaked deal information.",
-      "Disclosure cannot cure this. Confidential deal information must be contained, and a note that hinted at it would itself be a breach."
     ]
   },
   {
@@ -240,8 +204,8 @@
     "stem": "A manager directs client trades to a broker that charges more than the cheapest available execution, in exchange for research the manager uses across all portfolios. This arrangement is most likely acceptable where:",
     "choices": [
       "the research benefits the clients whose brokerage paid for it.",
-      "the arrangement is approved in advance by the broker.",
-      "the additional cost is below a threshold set by the manager."
+      "the arrangement is approved in advance by the broker supplying the research.",
+      "the additional cost stays below a threshold the manager has set in its own policy."
     ],
     "answer": 0,
     "solution": "Client brokerage belongs to the client, so it may be used for research only where that research benefits the clients whose trades generated it, and best execution is still owed. Using client commissions to buy something the firm consumes for its own purposes is a breach.",
@@ -257,9 +221,9 @@
     "calc": false,
     "stem": "A firm receives an allocation in an oversubscribed new issue that is smaller than the total indications of interest from suitable client accounts. The most appropriate way to allocate it is:",
     "choices": [
-      "to the accounts that indicated interest first.",
+      "to the accounts that indicated interest earliest, until the allocation is exhausted.",
       "pro rata across all suitable accounts that indicated interest.",
-      "to the accounts paying the highest fees, disclosed in advance."
+      "to the accounts paying the highest fees, provided the priority is disclosed in advance."
     ],
     "answer": 1,
     "solution": "A pro rata allocation across suitable accounts on the basis of indicated interest treats clients fairly where supply is short. Allocating by order of arrival or by fee level advantages some clients on grounds unrelated to suitability.",
@@ -275,9 +239,9 @@
     "calc": false,
     "stem": "A client with a conservative investment policy statement telephones his adviser and instructs him to buy a speculative single stock, acknowledging that it sits outside the agreed policy. The adviser's most appropriate response is to:",
     "choices": [
-      "execute the trade, because an unsolicited instruction from the client overrides the policy statement.",
-      "refuse, because the trade is inconsistent with the investment policy statement.",
-      "discuss the conflict with the client and, if the trade proceeds, consider whether the policy statement needs updating."
+      "execute the trade at once, because an unsolicited and acknowledged client instruction overrides the policy statement.",
+      "refuse the instruction outright, because the trade is inconsistent with the investment policy statement the client signed.",
+      "discuss the fit with the client and, if it proceeds, revisit the policy statement."
     ],
     "answer": 2,
     "solution": "An unsolicited trade outside the policy calls for a conversation about how it fits the client's objectives. Where the trade is small enough not to disturb the portfolio's overall suitability it may proceed; where it would, the policy statement itself has to be revisited in writing.",
@@ -293,34 +257,16 @@
     "calc": false,
     "stem": "A manager runs a fund with a stated mandate to track a broad emerging market index. She becomes convinced that developed market equities offer better value and shifts a quarter of the fund into them. Her conduct is best described as:",
     "choices": [
-      "acceptable, because she acted on a reasonable basis in what she judged to be investors' interests.",
-      "a violation, because a pooled fund must be managed to its stated mandate rather than to the manager's view.",
-      "acceptable, provided the change is disclosed in the next quarterly report."
+      "acceptable, because she had a reasonable basis for the view and acted in what she judged to be investors' best interests.",
+      "acceptable, provided the change is disclosed to investors in the next quarterly report after the shift.",
+      "a violation, because a pooled fund must follow its stated mandate."
     ],
-    "answer": 1,
+    "answer": 2,
     "solution": "Where a member manages a pooled vehicle to a stated strategy, suitability is judged against that mandate rather than against individual investors' circumstances. Investors bought the stated exposure, and departing from it deprives them of what they selected.",
     "distractors": [
       "A well-founded view does not authorise a departure from the mandate. Investors chose the strategy, not the manager's discretion over asset classes.",
-      "",
-      "Reporting a breach after the fact does not authorise it. The mandate had to change first."
-    ]
-  },
-  {
-    "id": "eth-018",
-    "ref": "Standard III(D) Performance Presentation",
-    "calc": false,
-    "stem": "A firm presents a composite record for its equity strategy that includes only accounts still open at the presentation date. Accounts closed after poor results were removed. The presentation is most likely:",
-    "choices": [
-      "acceptable, because closed accounts are no longer managed by the firm.",
-      "misleading, because excluding terminated accounts overstates the record.",
-      "acceptable if the number of excluded accounts is disclosed."
-    ],
-    "answer": 1,
-    "solution": "Removing terminated accounts introduces survivorship bias and flatters the record. A composite must include every account that ran the strategy over the period, including those since closed.",
-    "distractors": [
-      "Whether the firm still manages the money has no bearing on whether it managed it during the period being shown.",
-      "",
-      "Counting the omissions does not repair the figures. The excluded accounts belong in the return itself."
+      "Reporting a breach after the fact does not authorise it. The mandate had to change first.",
+      ""
     ]
   },
   {
@@ -329,9 +275,9 @@
     "calc": false,
     "stem": "A member markets a new quantitative strategy using returns produced by applying the model to historical data, as no live track record yet exists. To comply with the Standards, the presentation must most appropriately:",
     "choices": [
-      "state clearly that the results are simulated and not achieved with client money.",
-      "avoid all reference to the historical results.",
-      "present the results net of an estimated fee, which makes the basis clear."
+      "state that the results are simulated, not achieved with client money.",
+      "avoid any reference to the model's historical results, because no live record exists.",
+      "present the results net of an estimated fee so the basis of calculation is clear to readers."
     ],
     "answer": 0,
     "solution": "Back-tested or model results may be shown, but the reader must be told plainly what they are. Presenting them in a way that could be read as an actual track record misrepresents performance.",
@@ -348,15 +294,15 @@
     "stem": "A former client's account was closed two years ago. A prospective client asks the member about the type of strategy that former client ran, naming him. The member's obligation of confidentiality is most accurately described as:",
     "choices": [
       "ended, because the client relationship has ended.",
-      "continuing, so the member should not discuss the former client's affairs.",
-      "continuing, unless the former client's information is already known in the market."
+      "continuing, unless the former client's information is already known in the market.",
+      "continuing, so the member should not discuss the former client's affairs."
     ],
-    "answer": 1,
+    "answer": 2,
     "solution": "The duty of confidentiality survives the end of the relationship. Information about a former client's holdings and strategy stays confidential unless disclosure is required by law, concerns illegal activities, or the client permits it.",
     "distractors": [
       "Termination of the mandate does not release the member. Treating it as an expiry date is the common error.",
-      "",
-      "Market rumour does not discharge the duty, and a member confirming it would be the source of the disclosure."
+      "Market rumour does not discharge the duty, and a member confirming it would be the source of the disclosure.",
+      ""
     ]
   },
   {
@@ -365,16 +311,16 @@
     "calc": false,
     "stem": "A member intends to resign and set up a competing firm. While still employed, and without his employer's knowledge, he copies the client contact list and begins soliciting those clients. His conduct is best described as:",
     "choices": [
-      "acceptable, because preparations to compete may be made before resignation.",
-      "a violation, because he used his employer's property and solicited its clients while still employed.",
-      "acceptable, because clients are free to choose their own adviser."
+      "acceptable, because preparations to compete may lawfully be made before resignation.",
+      "acceptable, because clients are free to choose and may follow him.",
+      "a violation, because he took the employer's client list and solicited its clients."
     ],
-    "answer": 1,
+    "answer": 2,
     "solution": "A member may take steps to prepare to compete, such as registering a company or arranging premises, so long as those steps do not breach the duty of loyalty. Taking the employer's client records and soliciting its clients while still employed crosses that line, because both the list and the client relationships belong to the employer.",
     "distractors": [
       "Preparation is permitted; misappropriation and solicitation are not. The distinction is what the member takes and when he approaches clients.",
-      "",
-      "Clients are free to move, but that freedom does not entitle the member to use his employer's records or to canvass them on the employer's time."
+      "Clients are free to move, but that freedom does not entitle the member to use his employer's records or to canvass them on the employer's time.",
+      ""
     ]
   },
   {
@@ -383,9 +329,9 @@
     "calc": false,
     "stem": "A member is offered a seat on the board of a private company, with a fee payable to him personally, in return for advice that overlaps with his day job. Before accepting, he must most appropriately:",
     "choices": [
-      "obtain written consent from all parties involved, including his employer.",
-      "disclose the arrangement to his clients only.",
-      "confirm that the fee is below his employer's materiality threshold."
+      "obtain written consent from all parties, including his employer.",
+      "disclose the arrangement in writing to his clients before accepting the seat.",
+      "confirm that the fee is below the materiality threshold in his employer's policy."
     ],
     "answer": 0,
     "solution": "An arrangement that may create a conflict with the employer's interests, or compete with it, requires written consent from all parties involved before it is accepted. Verbal notice or an informal mention does not meet the Standard.",
@@ -401,16 +347,16 @@
     "calc": false,
     "stem": "A supervisor delegates monitoring of trade allocations to a competent junior colleague, who fails to detect a pattern of favourable allocation to one account. The supervisor's position is most accurately described as:",
     "choices": [
-      "excused, because the task was delegated to a competent person.",
-      "still responsible, because delegation does not discharge supervisory responsibility.",
-      "excused, provided the delegation was documented in advance."
+      "excused, because the task went to a demonstrably competent delegate.",
+      "excused, provided the delegation was documented and accepted in advance.",
+      "still responsible, because delegation does not remove the supervisor's duty."
     ],
-    "answer": 1,
+    "answer": 2,
     "solution": "A supervisor may delegate tasks but remains responsible for ensuring that those to whom work is delegated have the necessary competence and that adequate procedures are in place and working. Delegation transfers the work, not the responsibility.",
     "distractors": [
       "Competence of the delegate is a requirement, not a defence. The supervisor still owes a duty to see the system functions.",
-      "",
-      "Documentation helps establish that a system exists. It does not remove the obligation to see that the system detects what it is meant to detect."
+      "Documentation helps establish that a system exists. It does not remove the obligation to see that the system detects what it is meant to detect.",
+      ""
     ]
   },
   {
@@ -419,16 +365,16 @@
     "calc": false,
     "stem": "A member recommends a structured product to clients on the strength of a third-party model whose assumptions and inputs he has not examined. His conduct is best described as:",
     "choices": [
-      "acceptable, because the model was supplied by a reputable provider.",
-      "a violation, because he has not established a reasonable and adequate basis for the recommendation.",
-      "acceptable if he discloses that the analysis came from a third party."
+      "acceptable, because the model came from a reputable, widely used provider.",
+      "acceptable if he tells clients the analysis came from a third party model.",
+      "a violation, because he has no reasonable and adequate basis for the recommendation."
     ],
-    "answer": 1,
+    "answer": 2,
     "solution": "Relying on outside research is permitted, but the member must make reasonable enquiries into the soundness of what he relies on. Recommending a product on the basis of a model whose assumptions he has never looked at leaves him without a reasonable basis.",
     "distractors": [
       "A provider's reputation is a starting point for due diligence, not a substitute for it.",
-      "",
-      "Disclosure tells the reader where the analysis came from. It does not supply the diligence the member owed."
+      "Disclosure tells the reader where the analysis came from. It does not supply the diligence the member owed.",
+      ""
     ]
   },
   {
@@ -437,9 +383,9 @@
     "calc": false,
     "stem": "A note recommending a stock rests on the analyst's forecast that a contested regulatory approval will be granted. To comply with the Standard on communication with clients, the note should most appropriately:",
     "choices": [
-      "present the approval as a fact, since the recommendation depends on it.",
-      "identify the approval as an assumption and describe the risk that it is refused.",
-      "omit the assumption, because forecasts are inherently uncertain."
+      "present the approval as a fact, since the whole recommendation depends on it.",
+      "identify the approval as an assumption and state the risk that it is refused or delayed.",
+      "omit the assumption, because all forecasts are inherently uncertain and clients know this."
     ],
     "answer": 1,
     "solution": "Members must distinguish fact from opinion and identify the important factors and risks on which a recommendation rests. An assumption that carries the whole conclusion is exactly what the reader needs flagged as an assumption.",
@@ -454,7 +400,11 @@
     "ref": "Standard V(C) Record Retention",
     "calc": false,
     "stem": "In the absence of any local regulatory requirement, the minimum period for which a member should retain the records supporting research and investment recommendations is most likely:",
-    "choices": ["three years.", "five years.", "seven years."],
+    "choices": [
+      "3 years",
+      "5 years",
+      "7 years"
+    ],
     "answer": 2,
     "solution": "Where no regulator or firm policy imposes a longer period, CFA Institute recommends retaining supporting records for at least seven years. Records developed in the course of employment belong to the employer.",
     "distractors": [
@@ -505,9 +455,9 @@
     "calc": false,
     "stem": "A member receives a fee from a tax adviser each time she introduces a client to him. To comply with the Standards she must most appropriately disclose the arrangement to:",
     "choices": [
-      "her employer only.",
-      "the referred client only.",
-      "her employer and the client, before the client engages the tax adviser."
+      "her employer only, before the client engages the tax adviser.",
+      "the referred client only, before the client engages the tax adviser.",
+      "her employer and the client before the client engages the adviser."
     ],
     "answer": 2,
     "solution": "Consideration received for a referral must be disclosed to the employer and to the client or prospective client, and the disclosure must come before the engagement so the client can assess whether the recommendation was influenced by the payment.",
@@ -533,6 +483,60 @@
       "",
       "There is no such thing as CFA Level II as a credential. Using the marks to describe progress implies a designation that does not exist.",
       "The designation belongs only to charterholders in good standing, and it is never qualified by a level."
+    ]
+  },
+  {
+    "id": "eth-031",
+    "ref": "Standard I(D) Misconduct",
+    "calc": false,
+    "stem": "A portfolio manager routinely inflates the mileage on expense claims for her private car and repays nothing. The sums are small and no client is affected. Her conduct is best described as:",
+    "choices": [
+      "not a violation, because no client assets were involved and the amounts claimed were small.",
+      "a violation, because dishonesty breaches the Standard even where no client is harmed.",
+      "a violation only if she is convicted of a crime or disciplined by her employer."
+    ],
+    "answer": 1,
+    "solution": "The Standard on misconduct prohibits dishonest, fraudulent or deceitful conduct, and it applies to a member's private and employment dealings alike. Neither the size of the sum, the absence of client loss, nor a conviction is required for a breach.",
+    "distractors": [
+      "Materiality and client harm are not tests under the Standard. Dishonesty on a small scale still reflects on the member's integrity.",
+      "",
+      "The Standard applies to the conduct itself. A conviction or an employer's disciplinary action is not a precondition."
+    ]
+  },
+  {
+    "id": "eth-032",
+    "ref": "Standard VII(A) Conduct as Participants in CFA Institute Programs",
+    "calc": false,
+    "stem": "After sitting an exam, a candidate writes out from memory the wording and answer options of three specific questions in a study-group chat, but does not say which options are correct. His conduct is most likely:",
+    "choices": [
+      "acceptable, because he is not revealing the correct answers.",
+      "a violation, because the content of specific exam questions is confidential.",
+      "a violation only if he also tells the group which options are correct."
+    ],
+    "answer": 1,
+    "solution": "Exam questions are confidential to CFA Institute. Describing specific questions undermines the integrity and validity of the exam for later candidates, whether or not answers are given and however the content was recalled. Discussing general topic areas is a different matter.",
+    "distractors": [
+      "Leaving out the answers does not help. The confidential material is the question content itself.",
+      "",
+      "Revealing the answers is not the trigger. The content of specific questions is itself confidential, however it was recalled."
+    ]
+  },
+  {
+    "id": "eth-033",
+    "ref": "GIPS who can claim compliance",
+    "calc": false,
+    "stem": "Claims of compliance with the Global Investment Performance Standards can most likely be made by:",
+    "choices": [
+      "the investment firm as a whole, on a firm-wide basis.",
+      "an individual portfolio manager, for her own record.",
+      "a single composite, for one strategy only."
+    ],
+    "answer": 0,
+    "solution": "The Standards are applied at the level of the firm, which must meet all the applicable requirements across the firm before claiming compliance. Individuals, single products and single composites cannot claim it on their own, and a firm cannot claim compliance with some requirements only.",
+    "distractors": [
+      "",
+      "Compliance belongs to the firm, not the person. A manager's record is the firm's record under the Standards, and individual claims are not available.",
+      "A firm cannot claim compliance for a single strategy while leaving other composites outside. The claim covers the firm's whole business."
     ]
   }
 ]

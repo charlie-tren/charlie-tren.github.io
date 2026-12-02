@@ -1,0 +1,230 @@
+(function () {
+  var G = CFA_GEN, fix = G.fix, pct = G.pct;
+
+  function tr(x, min, max) {
+    var p = x.toFixed(max).split("."), f = (p[1] || "").replace(/0+$/, "");
+    while (f.length < min) f += "0";
+    return f.length ? p[0] + "." + f : p[0];
+  }
+  function rd(x, dp) { return Number(x.toFixed(dp)); }
+  function done(stem, ch, di, ai, vals, sol) {
+    var o = G.order(ch, di, ai, function (i) { return vals[i]; });
+    return { stem: stem, choices: o.choices, answer: o.answer, distractors: o.distractors, solution: sol };
+  }
+
+  G.add("fi-001", {
+    base: { d: 7.2, bp: 25 },
+    draw: function (r) { return { d: r.step(4, 12, 0.2), bp: r.pick([15, 20, 25, 30, 35, 40, 50]) }; },
+    make: function (p) {
+      var dec = p.bp / 10000, fall = p.d * p.bp / 100, div = p.d / p.bp;
+      return done(
+        "A bond has a modified duration of " + fix(p.d, 2) + ". Its yield to maturity rises by " + p.bp +
+          " basis points. Ignoring convexity, the percentage change in the bond's price is closest to:",
+        [pct(-fall, 2), pct(-div, 2), "+" + pct(fall, 2)],
+        ["",
+         "This divides the duration by the " + p.bp + " bp move, " + fix(p.d, 2) + " / " + p.bp + ", rather than multiplying.",
+         "This has the sign the wrong way round. A rise in yield lowers price."],
+        0, [-fall, -div, fall],
+        ["Duration estimate: %change in price = -modified duration × change in yield.",
+         "Convert the yield rise to decimal: " + p.bp + " bp = " + fix(dec, 4) + ".",
+         "Substitute: -" + fix(p.d, 2) + " × " + fix(dec, 4) + " = " + fix(-p.d * dec, 4) + ".",
+         "A fall of " + pct(fall, 2) + " when convexity is ignored. The answer is " + pct(-fall, 2) + "."]);
+    }
+  });
+
+  G.add("fi-002", {
+    base: { m: 6.5, y: 4 },
+    draw: function (r) { return { m: r.step(4, 12, 0.25), y: r.step(2, 8, 0.5) }; },
+    make: function (p) {
+      var f = tr(1 + p.y / 100, 2, 3), ans = p.m / (1 + p.y / 100), up = p.m * (1 + p.y / 100);
+      return done(
+        "An annual-pay bond has a Macaulay duration of " + fix(p.m, 2) + " years and a yield to maturity of " +
+          fix(p.y, 1) + "%. Its modified duration is closest to:",
+        [fix(ans, 2), fix(p.m, 2), fix(up, 2)],
+        ["", "This is the Macaulay duration itself, undiscounted.",
+         "This multiplies by " + f + " instead of dividing, which moves in the wrong direction."],
+        0, [ans, p.m, up],
+        ["Modified duration = Macaulay duration / (1 + yield per period), because the bond pays annually and the period is one year.",
+         "Substitute: " + fix(p.m, 2) + " / " + f + ".",
+         fix(p.m, 2) + " / " + f + " = " + fix(ans, 2) + ". The answer is " + fix(ans, 2) + "."]);
+    }
+  });
+
+  G.add("fi-003", {
+    base: { s1: 3, s2: 4 },
+    draw: function (r) { var s1 = r.step(1, 5, 0.25); return { s1: s1, s2: s1 + r.step(0.5, 2, 0.25) }; },
+    make: function (p) {
+      var a = 1 + p.s1 / 100, b = 1 + p.s2 / 100, sq = b * b, ratio = sq / a, f = (ratio - 1) * 100;
+      var avg = (p.s1 + p.s2) / 2;
+      return done(
+        "The one-year spot rate is " + fix(p.s1, 2) + "% and the two-year spot rate is " + fix(p.s2, 2) +
+          "%, both annually compounded. The one-year rate implied one year forward is closest to:",
+        [pct(avg, 2), pct(p.s2, 2), pct(f, 2)],
+        ["This averages the two spot rates, which ignores compounding.",
+         "This takes the forward to equal the two-year spot. On an upward sloping curve the forward must exceed it.", ""],
+        2, [avg, p.s2, f],
+        ["No arbitrage: two years at the two-year spot must equal one year at the one-year spot then one year at the forward, so (1 + s2)^2 = (1 + s1)(1 + f).",
+         "Rearrange for the forward: f = (" + tr(b, 2, 4) + ")^2 / " + tr(a, 2, 4) + " - 1.",
+         "(" + tr(b, 2, 4) + ")^2 = " + tr(sq, 4, 8) + ".",
+         tr(sq, 4, 8) + " / " + tr(a, 2, 4) + " = " + fix(ratio, 5) + ", so f = " + pct(f, 2) + ". The answer is " + pct(f, 2) + "."]);
+    }
+  });
+
+  G.add("fi-004", {
+    base: { c: 5, y: 6 },
+    draw: function (r) { var c = r.step(3, 7, 0.5); return { c: c, y: c + r.step(0.5, 2, 0.5) }; },
+    make: function (p) {
+      var d = 1 + p.y / 100, d2 = d * d, d3 = d2 * d, c = tr(p.c, 0, 2), cf = tr(100 + p.c, 0, 2);
+      var t1 = rd(p.c / d, 3), t2 = rd(p.c / d2, 3), t3 = rd((100 + p.c) / d3, 3);
+      var ans = t1 + t2 + t3, m = 2 * p.c - p.y, dm = 1 + m / 100;
+      var wrong = p.c / dm + p.c / (dm * dm) + (100 + p.c) / (dm * dm * dm);
+      return done(
+        "A bond with three years to maturity pays an annual coupon of " + fix(p.c, 1) +
+          "% on a face value of 100 and is priced to yield " + fix(p.y, 1) + "%. Its price is closest to:",
+        [fix(ans, 2), "100.00", fix(wrong, 2)],
+        ["", "A bond prices at par only when its coupon equals its yield.",
+         "This discounts at " + fix(m, 1) + "%, moving the yield the wrong way from the coupon, which gives a premium price."],
+        0, [ans, 100, wrong],
+        ["Price is the present value of the cash flows at the yield: coupons of " + c + " in years 1 and 2, and " + cf +
+           " in year 3, discounted at " + fix(p.y, 1) + "%.",
+         "Year 1: " + c + " / " + tr(d, 2, 3) + " = " + fix(t1, 3) + ".",
+         "Year 2: " + c + " / " + tr(d, 2, 3) + "^2 = " + c + " / " + fix(d2, 4) + " = " + fix(t2, 3) + ".",
+         "Year 3: " + cf + " / " + tr(d, 2, 3) + "^3 = " + cf + " / " + fix(d3, 4) + " = " + fix(t3, 3) + ".",
+         "Sum: " + fix(t1, 3) + " + " + fix(t2, 3) + " + " + fix(t3, 3) + " = " + fix(ans, 2) + ". The answer is " + fix(ans, 2) + "."]);
+    }
+  });
+
+  G.add("fi-006", {
+    base: { y: 6 },
+    draw: function (r) { return { y: r.step(3, 9, 0.25) }; },
+    make: function (p) {
+      var a = tr(1 + p.y / 100, 2, 4), root = rd(Math.sqrt(1 + p.y / 100), 5), per = rd(root - 1, 5);
+      var ans = 2 * per * 100, wrong = (Math.pow(1 + p.y / 200, 2) - 1) * 100;
+      return done(
+        "A bond's yield to maturity is quoted as " + fix(p.y, 2) + "% on an annual-pay basis. Stated on a semiannual bond basis, the yield is closest to:",
+        [pct(ans, 2), pct(p.y, 2), pct(wrong, 2)],
+        ["", "This treats the two conventions as interchangeable, which they are not.",
+         "This compounds in the wrong direction, treating " + fix(p.y, 0) + "% as the semiannual bond basis figure and converting it to an annual effective rate."],
+        0, [ans, p.y, wrong],
+        ["The " + fix(p.y, 2) + "% is an effective annual rate, so find the semiannual periodic rate that compounds to it: (1 + r)^2 = " + a + ".",
+         "r = (" + a + ")^0.5 - 1 = " + fix(root, 5) + " - 1 = " + fix(per, 5) + ".",
+         "A semiannual bond basis yield is twice the periodic rate: 2 × " + fix(per, 5) + " = " + pct(ans, 2) + ". The answer is " + pct(ans, 2) + "."]);
+    }
+  });
+
+  G.add("fi-007", {
+    base: { d: 7, c: 60, bp: 100 },
+    draw: function (r) { return { d: r.step(4, 10, 0.1), c: r.step(20, 100, 10), bp: r.pick([100, 200]) }; },
+    make: function (p) {
+      var dy = p.bp / 10000, dur = rd(p.d * dy * 100, 2), cv = rd(0.5 * p.c * dy * dy * 100, 2), tot = -dur + cv;
+      return done(
+        "A bond has a modified duration of " + fix(p.d, 1) + " and an annual convexity of " + p.c + ". If its yield rises by " + p.bp +
+          " basis points, the estimated percentage change in price, including the convexity adjustment, is closest to:",
+        [pct(-dur - cv, 2), pct(-dur, 2), pct(tot, 2)],
+        ["This subtracts the convexity adjustment. For a positively convex bond the adjustment is added whichever way yields move.",
+         "This is the duration-only estimate, before any convexity adjustment.", ""],
+        2, [-dur - cv, -dur, tot],
+        ["Estimate = duration term + convexity term, where duration term = -ModDur × dy and convexity term = 0.5 × Convexity × dy^2.",
+         "Convert the yield rise: " + p.bp + " bp = " + tr(dy, 2, 4) + ".",
+         "Duration term: -" + fix(p.d, 1) + " × " + tr(dy, 2, 4) + " = " + pct(-dur, 2) + ".",
+         "Convexity term: 0.5 × " + p.c + " × (" + tr(dy, 2, 4) + ")^2 = 0.5 × " + p.c + " × " + tr(dy * dy, 4, 8) + " = +" + pct(cv, 2) +
+           ", added because convexity helps the holder.",
+         "Total: " + pct(-dur, 2) + " + " + pct(cv, 2) + " = " + pct(tot, 2) + ". The answer is " + pct(tot, 2) + "."]);
+    }
+  });
+
+  G.add("fi-008", {
+    base: { d: 6, mv: 9800000 },
+    draw: function (r) { return { d: r.step(3, 9, 0.5), mv: r.step(5000000, 20000000, 200000) }; },
+    make: function (p) {
+      var md = Math.round(p.d * p.mv), ans = md * 0.0001;
+      return done(
+        "A portfolio holds a bond position with a full market value of USD" + fix(p.mv, 0) + " and a modified duration of " + fix(p.d, 1) +
+          ". The price value of a basis point for the position is closest to:",
+        ["USD" + fix(ans / 10, 0), "USD" + fix(ans, 0), "USD" + fix(ans * 10, 0)],
+        ["This is the effect of a tenth of a basis point, or the money duration scaled by 0.00001.", "",
+         "This is the money duration times 0.001, which is the effect of ten basis points rather than one."],
+        1, [ans / 10, ans, ans * 10],
+        ["Money duration = modified duration × full market value, because it converts a percentage sensitivity into currency: " +
+           fix(p.d, 1) + " × " + fix(p.mv, 0) + " = " + fix(md, 0) + ".",
+         "Scale to one basis point, 0.0001: " + fix(md, 0) + " × 0.0001 = " + fix(ans, 0) + ".",
+         "The price value of a basis point is USD" + fix(ans, 0) + "."]);
+    }
+  });
+
+  G.add("fi-009", {
+    base: { s1: 3, c: 4 },
+    draw: function (r) { var s1 = r.step(2, 5, 0.25); return { s1: s1, c: s1 + r.step(0.5, 1.5, 0.25) }; },
+    make: function (p) {
+      var a = 1 + p.s1 / 100, c = tr(p.c, 0, 2), fv = tr(100 + p.c, 0, 2);
+      var c1 = rd(p.c / a, 3), rem = rd(100 - c1, 3), sq = rd((100 + p.c) / rem, 4), root = rd(Math.sqrt(sq), 4), s2 = (root - 1) * 100;
+      var mid = (p.s1 + p.c) / 2;
+      return done(
+        "The one-year spot rate is " + fix(p.s1, 2) + "%. A two-year bond paying an annual coupon of " + fix(p.c, 2) +
+          "% trades at par. The two-year spot rate is closest to:",
+        [pct(mid, 2), pct(p.c, 2), pct(s2, 2)],
+        ["This interpolates between the one-year spot and the par rate rather than solving for the spot.",
+         "This is the par rate, which equals the spot rate only for a single-cash-flow instrument.", ""],
+        2, [mid, p.c, s2],
+        ["Price the par bond off spot rates: 100 = " + c + " / (1 + s1) + " + fv + " / (1 + s2)^2, with s1 = " + fix(p.s1, 2) + "%.",
+         "First coupon: " + c + " / " + tr(a, 2, 4) + " = " + fix(c1, 3) + ".",
+         "Remaining value to be explained by the final cash flow: 100 - " + fix(c1, 3) + " = " + fix(rem, 3) + ".",
+         "(1 + s2)^2 = " + fv + " / " + fix(rem, 3) + " = " + fix(sq, 4) + ".",
+         "1 + s2 = sqrt(" + fix(sq, 4) + ") = " + fix(root, 4) + ", so s2 = " + pct(s2, 2) + ". The answer is " + pct(s2, 2) + "."]);
+    }
+  });
+
+  G.add("fi-013", {
+    base: { pd: 2, lgd: 40, e: 10 },
+    draw: function (r) { return { pd: r.step(1, 5, 0.5), lgd: r.step(30, 60, 5), e: r.step(5, 50, 5) }; },
+    make: function (p) {
+      var pd = p.pd / 100, lgd = p.lgd / 100, E = p.e * 1000000, ans = Math.round(pd * lgd * E), a = Math.round(pd * E), b = Math.round(lgd * E);
+      return done(
+        "An analyst estimates a " + fix(p.pd, 1) + "% probability of default over the next year on a USD" + p.e + "m exposure, with an expected loss given default of " +
+          fix(p.lgd, 0) + "%. The expected credit loss for the year is closest to:",
+        ["USD" + fix(ans, 0), "USD" + fix(a, 0), "USD" + fix(b, 0)],
+        ["", "This applies the probability of default to the full exposure and ignores recovery.",
+         "This applies loss given default to the exposure without weighting by the probability of default."],
+        0, [ans, a, b],
+        ["Expected credit loss = probability of default × loss given default × exposure.",
+         "Substitute: " + tr(pd, 2, 4) + " × " + tr(lgd, 2, 4) + " × " + fix(E, 0) + ".",
+         tr(pd, 2, 4) + " × " + tr(lgd, 2, 4) + " = " + tr(pd * lgd, 3, 8) + ", and " + tr(pd * lgd, 3, 8) + " × " + fix(E, 0) + " = " + fix(ans, 0) +
+           ". The answer is USD" + fix(ans, 0) + "."]);
+    }
+  });
+
+  G.add("fi-018", {
+    base: { c: 1.5, i: 3 },
+    draw: function (r) { return { c: r.step(1, 3, 0.5), i: r.int(1, 6) }; },
+    make: function (p) {
+      var P = 1000 + 10 * p.i, ans = P * p.c / 100, un = 1000 * p.c / 100, sum = (p.c + p.i) * 10;
+      return done(
+        "An inflation-linked bond has a par value of 1,000, indexed to a price index, and pays a real coupon of " + fix(p.c, 1) +
+          "% a year. Over the first year the index rises " + fix(p.i, 1) + "%. The coupon paid at the end of that year is closest to:",
+        [fix(un, 2), fix(ans, 2), fix(sum, 2)],
+        ["This applies the coupon to the unindexed par value, which is what a conventional bond would pay.", "",
+         "This adds the " + fix(p.i, 1) + "% inflation rate to the " + fix(p.c, 1) + "% real coupon rate and applies the sum to unindexed par, " +
+           fix(p.c + p.i, 1) + "% × 1,000."],
+        1, [un, ans, sum],
+        ["Index the principal first, because the real coupon rate applies to the inflation-adjusted principal: 1,000 × " + tr(1 + p.i / 100, 2, 3) + " = " + fix(P, 0) + ".",
+         "Apply the real coupon rate: " + fix(P, 0) + " × " + tr(p.c / 100, 3, 4) + " = " + fix(ans, 2) + ". The answer is " + fix(ans, 2) + "."]);
+    }
+  });
+
+  G.add("fi-021", {
+    base: { r: 4, days: 90 },
+    draw: function (r) { return { r: r.step(2, 6, 0.25), days: r.pick([30, 60, 90, 120, 180]) }; },
+    make: function (p) {
+      var disc = rd(p.r * p.days / 360, 2), ans = 100 - disc, full = 100 - p.r, up = 100 + disc;
+      return done(
+        "A " + p.days + "-day Treasury bill with a face value of 100 is quoted at a discount rate of " + fix(p.r, 2) + "% on a 360-day basis. Its purchase price is closest to:",
+        [fix(full, 2), fix(ans, 2), fix(up, 2)],
+        ["This applies the " + fix(p.r, 2) + "% for a full year rather than for the " + p.days + " days the bill runs.", "",
+         "This adds the discount to face rather than deducting it."],
+        1, [full, ans, up],
+        ["Bank discount basis: discount = face × discount rate × days / 360.",
+         "Substitute: 100 × " + tr(p.r / 100, 2, 4) + " × " + p.days + "/360 = " + fix(disc, 2) + ".",
+         "Price = face - discount = 100 - " + fix(disc, 2) + " = " + fix(ans, 2) + ". The answer is " + fix(ans, 2) + "."]);
+    }
+  });
+})();

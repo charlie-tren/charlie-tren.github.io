@@ -1,0 +1,97 @@
+(function () {
+  var G = CFA_GEN, fix = G.fix;
+
+  function tr(x, min, max) {
+    var p = x.toFixed(max).split("."), f = (p[1] || "").replace(/0+$/, "");
+    while (f.length < min) f += "0";
+    return f.length ? p[0] + "." + f : p[0];
+  }
+  function rd(x, dp) { return Number(x.toFixed(dp)); }
+  function done(stem, ch, di, ai, vals, sol) {
+    var o = G.order(ch, di, ai, function (i) { return vals[i]; });
+    return { stem: stem, choices: o.choices, answer: o.answer, distractors: o.distractors, solution: sol };
+  }
+
+  G.add("dv-001", {
+    base: { c: 8, x: 100, r: 4 },
+    draw: function (r) {
+      for (;;) {
+        var x = r.pick([50, 60, 80, 100, 120]), k = r.step(2, 6, 0.5), c = r.step(0.5, x * 0.12, 0.25);
+        if (c - x + rd(x / (1 + k / 100), 2) >= 0.5) return { c: c, x: x, r: k };
+      }
+    },
+    make: function (p) {
+      var pv = rd(p.x / (1 + p.r / 100), 2), ans = p.c - p.x + pv, up = p.c + p.x - pv, f = tr(1 + p.r / 100, 2, 3);
+      return done(
+        "A European call on a non-dividend-paying share with a strike of USD" + p.x + " and one year to expiry trades at USD" + fix(p.c, 2) +
+          ". The share trades at USD" + p.x + " and the one-year risk-free rate is " + fix(p.r, 1) + "%. The price of the European put with the same strike and expiry is closest to:",
+        [fix(ans, 2), fix(p.c, 2), fix(up, 2)],
+        ["", "This assumes the put and call must be equal at the money. They are equal only when the strike carries no time value of money, that is at a zero interest rate.",
+         "This adds the present value discount rather than subtracting it, " + fix(p.c, 2) + " + " + fix(p.x, 2) + " - " + fix(pv, 2) + "."],
+        0, [ans, p.c, up],
+        ["Put-call parity: C - P = S - X / (1 + r)^T, so P = C - S + X / (1 + r)^T.",
+         "Present value of the strike: " + p.x + " / " + f + " = " + fix(pv, 2) + ".",
+         "P = " + fix(p.c, 2) + " - " + fix(p.x, 2) + " + " + fix(pv, 2) + " = " + fix(ans, 2) + ". The answer is " + fix(ans, 2) + "."]);
+    }
+  });
+
+  G.add("dv-002", {
+    base: { s: 1500, r: 5 },
+    draw: function (r) { return { s: r.step(400, 3000, 200), r: r.step(2, 6, 0.5) }; },
+    make: function (p) {
+      var f = tr(1 + p.r / 100, 2, 3), ans = p.s * (1 + p.r / 100), low = p.s / (1 + p.r / 100);
+      return done(
+        "An asset with no storage cost, no convenience yield and no cash flows trades at USD" + fix(p.s, 0) + ". The one-year risk-free rate is " + fix(p.r, 1) +
+          "%. The no-arbitrage one-year forward price is closest to:",
+        [fix(low, 0), fix(p.s, 0), fix(ans, 0)],
+        ["This discounts the spot, " + fix(p.s, 0) + " / " + f + ", rather than compounding it.",
+         "The forward equals the spot only at a zero interest rate, or where a convenience yield exactly offsets the financing cost.", ""],
+        2, [low, p.s, ans],
+        ["With no carry costs or benefits, the no-arbitrage forward price = spot × (1 + r)^T.",
+         "Substitute: " + fix(p.s, 0) + " × " + f + ".",
+         fix(p.s, 0) + " × " + f + " = " + fix(ans, 0) + ". The answer is " + fix(ans, 0) + "."]);
+    }
+  });
+
+  G.add("dv-004", {
+    base: { k: 50, s: 56, prem: 8 },
+    draw: function (r) {
+      var k = r.step(20, 100, 5), iv = r.int(2, 12);
+      return { k: k, s: k + iv, prem: iv + r.step(0.5, iv - 0.5, 0.25) };
+    },
+    make: function (p) {
+      var iv = p.s - p.k, tv = p.prem - iv;
+      return done(
+        "A call option with a strike of USD" + p.k + " trades at a premium of USD" + fix(p.prem, 2) + " when the underlying share is at USD" + p.s +
+          ". The time value of the option is closest to:",
+        ["USD" + fix(tv, 2), "USD" + fix(iv, 2), "USD" + fix(p.prem, 2)],
+        ["", "This is the intrinsic value rather than the time value.",
+         "This is the whole premium, which would be time value only for an option with no intrinsic value."],
+        0, [tv, iv, p.prem],
+        ["Intrinsic value of a call = max(spot - strike, 0) = " + p.s + " - " + p.k + " = " + fix(iv, 2) + ".",
+         "Time value = premium - intrinsic value, because the premium has only those two components.",
+         fix(p.prem, 2) + " - " + fix(iv, 2) + " = " + fix(tv, 2) + ". The answer is USD" + fix(tv, 2) + "."]);
+    }
+  });
+
+  G.add("dv-005", {
+    base: { k: 40, prem: 3 },
+    draw: function (r) {
+      var k = r.step(20, 100, 5);
+      return { k: k, prem: r.step(1, Math.floor(k * 0.12 * 2) / 2, 0.5) };
+    },
+    make: function (p) {
+      var be = p.k - p.prem, up = p.k + p.prem;
+      return done(
+        "An investor buys a put with a strike of USD" + p.k + " for a premium of USD" + fix(p.prem, 2) +
+          ". Ignoring transaction costs, the share price at expiry at which the position breaks even is closest to:",
+        ["USD" + fix(be, 2), "USD" + fix(p.k, 2), "USD" + fix(up, 2)],
+        ["", "At the strike the put expires worthless and the investor has lost the full premium.",
+         "This adds the premium to the strike, which is the breakeven on a long call rather than a long put."],
+        0, [be, p.k, up],
+        ["A long put pays max(strike - spot at expiry, 0) and costs the premium, so profit = " + p.k + " - S - " + fix(p.prem, 2) + ".",
+         "Set profit to zero: " + p.k + " - S - " + fix(p.prem, 2) + " = 0.",
+         "S = " + p.k + " - " + fix(p.prem, 2) + " = " + fix(be, 2) + ". The answer is USD" + fix(be, 2) + "."]);
+    }
+  });
+})();
