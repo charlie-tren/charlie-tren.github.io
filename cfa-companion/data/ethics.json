@@ -72,42 +72,6 @@
     ]
   },
   {
-    "id": "eth-005",
-    "ref": "Standard I(A) Knowledge of the Law",
-    "calc": false,
-    "stem": "A member becomes aware that a colleague is engaged in ongoing conduct that breaches the Standards. Having raised it with compliance without result, the member's minimum obligation is most appropriately to:",
-    "choices": [
-      "report the colleague to the relevant regulator, since internal escalation has failed to stop the conduct.",
-      "document his objection and continue with the work, because responsibility now rests with compliance.",
-      "dissociate from the activity, which may mean leaving the work."
-    ],
-    "answer": 2,
-    "solution": "Members must not knowingly participate in a violation and must dissociate from it. Dissociation can mean refusing to sign off, asking to be removed from the assignment, or in the end leaving. Reporting to authorities is encouraged where the law requires it but is not itself the Standard's requirement.",
-    "distractors": [
-      "The Standards encourage this where local law demands it, but the requirement is dissociation. Making a regulatory report the test would misstate the obligation.",
-      "Continuing to participate after raising the matter is still participation. Escalating internally does not discharge the duty on its own.",
-      ""
-    ]
-  },
-  {
-    "id": "eth-007",
-    "ref": "Standard I(B) Independence and Objectivity",
-    "calc": false,
-    "stem": "A research firm is paid a flat fee by a small issuer to write and distribute coverage of it. The firm is not paid any bonus tied to the conclusion reached. To comply with the Standards, the report must most appropriately:",
-    "choices": [
-      "disclose the issuer's payment and the nature of the arrangement.",
-      "omit any recommendation, because research paid for by the issuer cannot support a rating.",
-      "carry no disclosure, because a flat fee that is not contingent on the conclusion creates no conflict."
-    ],
-    "answer": 0,
-    "solution": "Issuer-paid research is permitted, but the relationship is exactly the sort of conflict a reader needs to know about. The fee arrangement must be disclosed, including that it is flat rather than contingent, so the reader can weigh the independence of the conclusion.",
-    "distractors": [
-      "",
-      "A recommendation is permitted where there is a reasonable basis for it. The requirement is disclosure, not silence.",
-      "A flat fee removes the sharpest conflict, not the conflict. The commercial relationship still requires disclosure."
-    ]
-  },
-  {
     "id": "eth-008",
     "ref": "Standard I(C) Misrepresentation",
     "calc": false,
@@ -123,42 +87,6 @@
       "Publication is not a waiver of authorship. The obligation is to attribute, not to avoid published sources.",
       "Verification does not cure the misattribution. It is a separate obligation to have a reasonable basis for the conclusion.",
       ""
-    ]
-  },
-  {
-    "id": "eth-009",
-    "ref": "Standard I(C) Misrepresentation",
-    "calc": false,
-    "stem": "A marketing document for an equity fund states that the strategy has never had a losing year and that the manager expects to continue delivering positive returns every year. The statement about future returns is most likely:",
-    "choices": [
-      "acceptable, because it is framed as an expectation of the manager rather than as a promise to investors.",
-      "acceptable provided the record of past calendar-year returns is accurately and fully stated.",
-      "a misrepresentation, because it implies a guarantee."
-    ],
-    "answer": 2,
-    "solution": "Members must not make any statement that misrepresents what an investment can be expected to deliver. Presenting an inherently uncertain equity return as something that will recur every year implies assurance the manager has no ability to provide, however it is worded.",
-    "distractors": [
-      "Softening the verb does not change what a reader takes from it. The test is the impression created, not the grammar.",
-      "An accurate history does not license a forward assurance. The two claims are judged separately.",
-      ""
-    ]
-  },
-  {
-    "id": "eth-010",
-    "ref": "Standard II(A) Material Nonpublic Information",
-    "calc": false,
-    "stem": "On a flight, a member overhears two executives of a listed company discussing an unannounced takeover of a rival. He has no relationship with either company. His most appropriate course of action is to:",
-    "choices": [
-      "trade, because he obtained the information passively and owes no duty to the company.",
-      "refrain from trading and from passing the information on.",
-      "trade only after publishing a note describing what he heard, so that the market is informed."
-    ],
-    "answer": 1,
-    "solution": "The prohibition attaches to the information, not to how it was acquired. Overheard information about an unannounced takeover is both material and nonpublic, so the member must neither act on it nor pass it on until the market has it.",
-    "distractors": [
-      "Passive receipt is not a defence. Nothing in the Standard turns on whether the member sought the information out.",
-      "",
-      "A member cannot make information public on the issuer's behalf. Publishing overheard confidential information would compound the problem rather than cure it."
     ]
   },
   {
@@ -198,42 +126,6 @@
     ]
   },
   {
-    "id": "eth-014",
-    "ref": "Standard III(A) Loyalty, Prudence and Care",
-    "calc": false,
-    "stem": "A manager directs client trades to a broker that charges more than the cheapest available execution, in exchange for research the manager uses across all portfolios. This arrangement is most likely acceptable where:",
-    "choices": [
-      "the research benefits the clients whose brokerage paid for it.",
-      "the arrangement is approved in advance by the broker supplying the research.",
-      "the additional cost stays below a threshold the manager has set in its own policy."
-    ],
-    "answer": 0,
-    "solution": "Client brokerage belongs to the client, so it may be used for research only where that research benefits the clients whose trades generated it, and best execution is still owed. Using client commissions to buy something the firm consumes for its own purposes is a breach.",
-    "distractors": [
-      "",
-      "The broker's approval is irrelevant. The question is whose money is being spent and who benefits.",
-      "A self-set threshold does not make the spending legitimate. The test is benefit to the client, not size."
-    ]
-  },
-  {
-    "id": "eth-015",
-    "ref": "Standard III(B) Fair Dealing",
-    "calc": false,
-    "stem": "A firm receives an allocation in an oversubscribed new issue that is smaller than the total indications of interest from suitable client accounts. The most appropriate way to allocate it is:",
-    "choices": [
-      "to the accounts that indicated interest earliest, until the allocation is exhausted.",
-      "pro rata across all suitable accounts that indicated interest.",
-      "to the accounts paying the highest fees, provided the priority is disclosed in advance."
-    ],
-    "answer": 1,
-    "solution": "A pro rata allocation across suitable accounts on the basis of indicated interest treats clients fairly where supply is short. Allocating by order of arrival or by fee level advantages some clients on grounds unrelated to suitability.",
-    "distractors": [
-      "First come, first served rewards whoever happened to be contacted earliest, which usually reflects the firm's own calling order rather than anything about the client.",
-      "",
-      "Fee level is not a permitted basis for allocating a scarce security, and disclosing an unfair practice does not make it fair."
-    ]
-  },
-  {
     "id": "eth-016",
     "ref": "Standard III(C) Suitability",
     "calc": false,
@@ -248,24 +140,6 @@
     "distractors": [
       "Simply executing ignores the adviser's own suitability obligation, which does not disappear because the client asked.",
       "A flat refusal is not required either. The Standard contemplates the client being informed and the documentation being brought into line.",
-      ""
-    ]
-  },
-  {
-    "id": "eth-017",
-    "ref": "Standard III(C) Suitability",
-    "calc": false,
-    "stem": "A manager runs a fund with a stated mandate to track a broad emerging market index. She becomes convinced that developed market equities offer better value and shifts a quarter of the fund into them. Her conduct is best described as:",
-    "choices": [
-      "acceptable, because she had a reasonable basis for the view and acted in what she judged to be investors' best interests.",
-      "acceptable, provided the change is disclosed to investors in the next quarterly report after the shift.",
-      "a violation, because a pooled fund must follow its stated mandate."
-    ],
-    "answer": 2,
-    "solution": "Where a member manages a pooled vehicle to a stated strategy, suitability is judged against that mandate rather than against individual investors' circumstances. Investors bought the stated exposure, and departing from it deprives them of what they selected.",
-    "distractors": [
-      "A well-founded view does not authorise a departure from the mandate. Investors chose the strategy, not the manager's discretion over asset classes.",
-      "Reporting a breach after the fact does not authorise it. The mandate had to change first.",
       ""
     ]
   },

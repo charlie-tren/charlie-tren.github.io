@@ -14,18 +14,24 @@
 
   G.add("ci-001", {
     base: { wd: 40, kd: 6.5, ke: 11, t: 30 },
-    draw: function (r) { return { wd: r.step(20, 45, 5), kd: r.step(4, 8, 0.5), ke: r.step(9, 14, 0.5), t: r.pick([20, 30]) }; },
+    draw: function (r) {
+      for (;;) {
+        var p = { wd: r.step(20, 45, 5), kd: r.step(4, 8, 0.5), ke: r.step(9, 14, 0.5), t: r.pick([20, 30]) };
+        var c = G.all["ci-001"].make(p).choices;
+        if (new Set(c).size === 3) return p;
+      }
+    },
     make: function (p) {
       var ws = 100 - p.wd, w = p.wd / 100, v = ws / 100, kdA = rd(p.kd * (1 - p.t / 100), 2);
       var d = rd(w * kdA, 2), e = rd(v * p.ke, 2), ans = d + e;
-      var swap = v * kdA + w * p.ke, none = w * p.kd + v * p.ke;
+      var swap = v * kdA + w * p.ke, keA = p.ke * (1 - p.t / 100), both = w * kdA + v * keA;
       return done(
         "A company funds itself with " + p.wd + "% debt and " + ws + "% equity at market values. Its before-tax cost of debt is " + fix(p.kd, 1) +
           "%, its cost of equity is " + fix(p.ke, 1) + "%, and its marginal tax rate is " + p.t + "%. Its weighted average cost of capital is closest to:",
-        [pct(swap, 2), pct(ans, 2), pct(none, 2)],
+        [pct(swap, 2), pct(ans, 2), pct(both, 2)],
         ["This swaps the weights, " + fix(v, 2) + " × " + fix(kdA, 2) + "% + " + fix(w, 2) + " × " + fix(p.ke, 1) + "%.", "",
-         "This omits the tax shield entirely: " + fix(w, 2) + " × " + fix(p.kd, 1) + "% + " + fix(v, 2) + " × " + fix(p.ke, 1) + "% = " + pct(none, 2) + "."],
-        1, [swap, ans, none],
+         "This applies the tax shield to equity as well as debt: " + fix(w, 2) + " × " + fix(kdA, 2) + "% + " + fix(v, 2) + " × " + fix(keA, 2) + "% = " + pct(both, 2) + "."],
+        1, [swap, ans, both],
         ["Only debt earns a tax shield, because interest is deductible and dividends are not: after-tax cost of debt = " + fix(p.kd, 1) + "% × (1 - " +
            fix(p.t / 100, 2) + ") = " + fix(kdA, 2) + "%.",
          "Weight the debt component, because debt is " + p.wd + "% of capital: " + fix(w, 2) + " × " + fix(kdA, 2) + "% = " + pct(d, 2) + ".",

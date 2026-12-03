@@ -42,13 +42,13 @@
     draw: function (r) { var k = r.step(8, 12, 0.5); return { b: r.step(55, 75, 5), r: k, g: k - r.step(3, 6, 0.5) }; },
     make: function (p) {
       var pay = (100 - p.b) / 100, sp = rd((p.r - p.g) / 100, 6), num = pay * (1 + p.g / 100);
-      var ans = num / sp, lead = pay / sp, wrong = p.b / 100 * (1 + p.g / 100) / sp;
+      var ans = num / sp, lead = pay / sp, wrong = num / (p.r / 100);
       return done(
         "A company retains " + fix(p.b, 0) + "% of its earnings, has a required return on equity of " + fix(p.r, 1) +
           "%, and is expected to grow at " + fix(p.g, 1) + "% indefinitely. Its justified trailing price to earnings ratio is closest to:",
         [fix(lead, 2), fix(ans, 2), fix(wrong, 2)],
         ["This is the justified leading multiple, " + tr(pay, 2, 2) + " / " + tr(sp, 2, 3) + ", which applies to next year's earnings rather than the trailing figure.", "",
-         "This uses the retention ratio of " + tr(p.b / 100, 2, 2) + " in place of the payout ratio, " + tr(p.b / 100, 2, 2) + " × " + tr(1 + p.g / 100, 2, 3) + " / " + tr(sp, 2, 3) + "."],
+         "This divides by the required return alone, " + tr(num, 2, 6) + " / " + tr(p.r / 100, 2, 3) + ", rather than by its spread over growth."],
         1, [lead, ans, wrong],
         ["The payout ratio is one minus the retention ratio, because earnings are either retained or paid out: 1 - " + tr(p.b / 100, 2, 2) + " = " + tr(pay, 2, 2) + ".",
          "The justified trailing P/E is P0/E0 = payout × (1 + g) / (r - g), because the numerator is next year's dividend per unit of current earnings.",
@@ -79,18 +79,18 @@
     draw: function (r) {
       for (;;) {
         var k = r.int(8, 12), g = r.int(2, Math.min(5, k - 3)), roe = k + r.int(2, 6);
-        var a = Number(fix(roe / k, 1)), b = Number(fix((roe - g) / (k - g), 1)), c = Number(fix(roe / (k - g), 1));
-        if (a < b && b < c) return { roe: roe, g: g, r: k };
+        var a = Number(fix(roe / k, 1)), b = Number(fix((roe - g) / (k - g), 1)), c = Number(fix((roe - g) / k, 1));
+        if (c < a && a < b) return { roe: roe, g: g, r: k };
       }
     },
     make: function (p) {
-      var ans = (p.roe - p.g) / (p.r - p.g), a = p.roe / p.r, c = p.roe / (p.r - p.g), d = function (x) { return fix(x / 100, 2); };
+      var ans = (p.roe - p.g) / (p.r - p.g), a = p.roe / p.r, c = (p.roe - p.g) / p.r, d = function (x) { return fix(x / 100, 2); };
       return done(
         "A bank is expected to earn a sustainable return on equity of " + fix(p.roe, 1) + "%, grow at " + fix(p.g, 1) + "% indefinitely, and its investors require " +
           fix(p.r, 1) + "%. Its justified price to book ratio is closest to:",
         [fix(a, 1), fix(ans, 1), fix(c, 1)],
         ["This is return on equity divided by the required return, which ignores growth on both sides.", "",
-         "This divides return on equity by the spread between the required return and growth, mixing the two formulations."],
+         "This divides the growth-adjusted return, " + d(p.roe - p.g) + " / " + d(p.r) + ", by the required return alone rather than by its spread over growth."],
         1, [a, ans, c],
         ["The justified price to book is (ROE - g) / (r - g), because it is the present value of residual income per unit of book value.",
          "Numerator: " + d(p.roe) + " - " + d(p.g) + " = " + d(p.roe - p.g) + ". Denominator: " + d(p.r) + " - " + d(p.g) + " = " + d(p.r - p.g) + ".",
@@ -138,6 +138,32 @@
         ["Price return is the index change over the opening level: (" + fix(p.c, 0) + " - " + fix(p.o, 0) + ") / " + fix(p.o, 0) + " = " + pct(pr, 1) + ".",
          "The dividend yield is given as " + fix(p.d, 1) + "% of the opening level.",
          "Total return is price return plus dividend yield, because dividends are income earned on top of the price change: " + pct(pr, 1) + " + " + pct(p.d, 1) + " = " + pct(tot, 1) + "."]);
+    }
+  });
+
+  G.add("eq-028", {
+    base: { rv: 500, m: 12, g: 6, dm: 1 },
+    draw: function (r) {
+      var p, v;
+      do {
+        p = { rv: r.step(200, 2000, 50), m: r.step(5, 25, 0.5), g: r.step(2, 12, 0.5), dm: r.step(0.5, 3, 0.5) };
+        v = [p.rv * (1 + p.g / 100) * p.m / 100, p.rv * (p.m + p.dm) / 100].map(function (x) { return x.toFixed(1); });
+      } while (v[0] === v[1]);
+      return p;
+    },
+    make: function (p) {
+      var rev = p.rv * (1 + p.g / 100), nm = p.m + p.dm, ans = rev * nm / 100, old = rev * p.m / 100, flat = p.rv * nm / 100,
+        u = function (x) { return "USD" + fix(x, 1) + " million"; };
+      return done(
+        "A company's revenue this year is USD" + fix(p.rv, 0) + " million and its operating margin is " + fix(p.m, 1) + "%. An analyst forecasts revenue growth of " +
+          fix(p.g, 1) + "% next year and a " + fix(p.dm, 1) + " percentage point rise in the operating margin. Forecast operating profit next year is closest to:",
+        [u(old), u(flat), u(ans)],
+        ["This applies this year's " + fix(p.m, 1) + "% margin to next year's revenue, leaving out the margin expansion.",
+         "This applies the new " + fix(nm, 1) + "% margin to this year's revenue, leaving out the revenue growth.", ""],
+        2, [old, flat, ans],
+        ["Forecast revenue = " + fix(p.rv, 0) + " × " + fix(1 + p.g / 100, 3) + " = USD" + fix(rev, 1) + " million.",
+         "Forecast operating margin = " + fix(p.m, 1) + "% + " + fix(p.dm, 1) + "% = " + fix(nm, 1) + "%.",
+         "Forecast operating profit = " + fix(rev, 1) + " × " + fix(nm, 1) + "% = USD" + fix(ans, 1) + " million."]);
     }
   });
 })();

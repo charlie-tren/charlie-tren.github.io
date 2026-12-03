@@ -162,20 +162,20 @@
     "calc": true,
     "stem": "A company reports net income of USD500m, depreciation of USD100m, an increase in receivables of USD80m and an increase in payables of USD30m. Using the indirect method, cash flow from operations is closest to:",
     "choices": [
+      "USD450m",
       "USD490m",
-      "USD550m",
-      "USD710m"
+      "USD550m"
     ],
-    "answer": 1,
+    "answer": 2,
     "solution": [
       "Start from net income and add back the non-cash depreciation charge, because it reduced income without using cash: 500 + 100 = USD600m.",
       "An increase in receivables means sales not yet collected, so cash is lower: 600 - 80 = USD520m.",
       "An increase in payables means costs not yet paid, so cash is higher: 520 + 30 = USD550m."
     ],
     "distractors": [
+      "This omits the depreciation add-back, 500 - 80 + 30.",
       "This subtracts the payables increase as well as the receivables increase, 600 - 80 - 30.",
-      "",
-      "This adds both working capital movements rather than netting the cash consumed by receivables."
+      ""
     ]
   },
   {
@@ -421,6 +421,46 @@
       "Net income does differ, which is the whole reason the choice matters to reported results.",
       "Absent a tax effect, cash paid for inventory is the same under either assumption.",
       ""
+    ]
+  },
+  {
+    "id": "fs-023",
+    "ref": "Management commentary",
+    "calc": false,
+    "stem": "An analyst wants management's own view of known trends and uncertainties likely to affect the company's future results. This is most likely found in the:",
+    "choices": [
+      "management commentary.",
+      "independent auditor's report.",
+      "notes to the financial statements."
+    ],
+    "answer": 0,
+    "solution": "Management commentary (management's discussion and analysis) is where management discusses results, liquidity, and the trends, events and uncertainties it expects to affect the business. It is generally not audited.",
+    "distractors": [
+      "",
+      "The auditor's report gives an opinion on whether the statements are fairly presented. It does not set out management's view of the future.",
+      "The notes explain accounting policies and give detail behind the reported figures, rather than management's outlook."
+    ]
+  },
+  {
+    "id": "fs-024",
+    "ref": "Forecasting inventory from days",
+    "calc": true,
+    "stem": "An analyst forecasts revenue of USD1,000 million next year and cost of sales at 60% of revenue. The analyst assumes days of inventory on hand of 73, measured on cost of sales, using a 365-day year. Forecast inventory at year end is closest to:",
+    "choices": [
+      "USD80.0 million",
+      "USD120.0 million",
+      "USD200.0 million"
+    ],
+    "answer": 1,
+    "solution": [
+      "Inventory = cost of sales × days of inventory on hand / 365, because the days are measured on cost of sales.",
+      "Cost of sales = 60% × 1,000 = USD600.0 million.",
+      "Inventory = 600.0 × 73 / 365 = USD120.0 million."
+    ],
+    "distractors": [
+      "This applies the days to gross profit, 400.0 × 73 / 365, rather than to cost of sales.",
+      "",
+      "This applies the days to revenue, 1,000 × 73 / 365, though the days are measured on cost of sales."
     ]
   }
 ]

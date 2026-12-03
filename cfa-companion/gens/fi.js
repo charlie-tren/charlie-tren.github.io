@@ -227,4 +227,54 @@
          "Price = face - discount = 100 - " + fix(disc, 2) + " = " + fix(ans, 2) + ". The answer is " + fix(ans, 2) + "."]);
     }
   });
+
+  function dist(v) { return v.map(function (x) { return x.toFixed(1); }).filter(function (s, i, a) { return a.indexOf(s) === i; }).length === v.length; }
+
+  G.add("fi-026", {
+    base: { e: 90, da: 30, i: 15, pr: 15 },
+    draw: function (r) {
+      var p;
+      do {
+        p = { e: r.step(40, 400, 5), da: r.step(10, 120, 5), i: r.step(5, 60, 1), pr: r.step(5, 80, 5) };
+      } while (!(p.da < p.e * 0.6 && p.e / p.i >= 2 && p.e / p.i <= 15 && dist([p.e / (p.i + p.pr), (p.e - p.da) / p.i, p.e / p.i])));
+      return p;
+    },
+    make: function (p) {
+      var ans = p.e / p.i, ebit = p.e - p.da, eb = ebit / p.i, ds = p.e / (p.i + p.pr), x = function (v) { return fix(v, 1) + "x"; };
+      return done(
+        "An issuer reports EBITDA of USD" + p.e + " million, depreciation and amortisation of USD" + p.da + " million, interest expense of USD" + p.i +
+          " million and scheduled principal repayments of USD" + p.pr + " million. Its EBITDA interest coverage ratio is closest to:",
+        [x(ds), x(eb), x(ans)],
+        ["This divides EBITDA by interest plus principal, " + p.e + " / (" + p.i + " + " + p.pr + "), which is a debt service coverage measure rather than interest coverage.",
+         "This uses EBIT, " + p.e + " - " + p.da + " = " + ebit + ", so " + ebit + " / " + p.i + " = " + x(eb) + ", which is EBIT interest coverage.", ""],
+        2, [ds, eb, ans],
+        ["EBITDA interest coverage = EBITDA / interest expense.",
+         p.e + " / " + p.i + " = " + x(ans) + "."]);
+    }
+  });
+
+  G.add("fi-027", {
+    base: { s: 70, m: 20, b: 10, l: 15 },
+    draw: function (r) {
+      var p;
+      do {
+        var m = r.step(10, 30, 5), b = r.step(4, 15, 1);
+        p = { s: r.step(50, 85, 5), m: m, b: b, l: b + r.step(1, m, 1) };
+      } while (!(p.l <= p.m && dist([p.l / (p.s + p.m + p.b) * 100, (p.l - p.b) / p.m * 100, (p.l - p.b) / (p.s + p.m + p.b) * 100])));
+      return p;
+    },
+    make: function (p) {
+      var t = p.s + p.m + p.b, hit = p.l - p.b, ans = hit / p.m * 100, pro = p.l / t * 100, all = hit / t * 100;
+      return done(
+        "An asset-backed security has a senior tranche of USD" + p.s + " million, a mezzanine tranche of USD" + p.m + " million and a subordinated tranche of USD" + p.b +
+          " million. The collateral pool suffers losses of USD" + p.l + " million. The loss to the mezzanine tranche as a percentage of its par value is closest to:",
+        [pct(pro, 1), pct(ans, 1), pct(all, 1)],
+        ["This shares the losses pro rata across all tranches, " + p.l + " / " + t + ", which ignores subordination.", "",
+         "This measures the USD" + hit + " million mezzanine loss against the whole deal, " + hit + " / " + t + ", rather than against the mezzanine tranche."],
+        1, [pro, ans, all],
+        ["Losses are absorbed from the bottom of the structure up, so the subordinated tranche takes the first USD" + p.b + " million.",
+         "The remaining " + p.l + " - " + p.b + " = USD" + hit + " million falls on the mezzanine tranche.",
+         "Loss to the mezzanine tranche = " + hit + " / " + p.m + " = " + pct(ans, 1) + "."]);
+    }
+  });
 })();

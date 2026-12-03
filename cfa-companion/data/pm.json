@@ -5,20 +5,20 @@
     "calc": true,
     "stem": "The risk-free rate is 3.5%, the equity risk premium is 5.0% and a share has a beta of 1.20. The required return on the share under the capital asset pricing model is closest to:",
     "choices": [
+      "6.00%",
       "8.50%",
-      "9.50%",
-      "10.20%"
+      "9.50%"
     ],
-    "answer": 1,
+    "answer": 2,
     "solution": [
       "CAPM: required return = risk-free rate + beta × equity risk premium.",
       "Beta applies to the premium only: 1.20 × 5.0% = 6.0%.",
       "Add the risk-free rate: 3.5% + 6.0% = 9.50%. The answer is 9.50%."
     ],
     "distractors": [
+      "This omits the risk-free rate, leaving beta × premium alone, 1.20 × 5.0%.",
       "This omits the beta adjustment, simply adding the premium to the risk-free rate.",
-      "",
-      "This applies beta to the sum of the risk-free rate and the premium, 1.20 × 8.5%, rather than to the premium alone."
+      ""
     ]
   },
   {
@@ -192,18 +192,18 @@
     "stem": "An investor puts 70% of her money in a risky portfolio with an expected return of 11.0% and a standard deviation of 18.0%, and 30% in the risk-free asset at 3.0%. The standard deviation of the combined holding is closest to:",
     "choices": [
       "5.4%",
-      "12.6%",
-      "18.0%"
+      "8.8%",
+      "12.6%"
     ],
-    "answer": 1,
+    "answer": 2,
     "solution": [
       "The risk-free asset has zero volatility and zero covariance with the risky portfolio, so portfolio standard deviation = risky weight × risky standard deviation.",
       "Substitute: 0.70 × 18.0% = 12.6%. The answer is 12.6%."
     ],
     "distractors": [
       "This weights the risky portfolio at 30% rather than 70%, 0.30 × 18.0%.",
-      "",
-      "This is the standard deviation of the risky portfolio alone, ignoring the 30% held risk free."
+      "This squares the risky weight, 0.70^2 × 18.0%, as if the weighting applied to variance.",
+      ""
     ]
   },
   {

@@ -46,11 +46,11 @@
     "calc": true,
     "stem": "A company retains 60% of its earnings, has a required return on equity of 10.0%, and is expected to grow at 5.0% indefinitely. Its justified trailing price to earnings ratio is closest to:",
     "choices": [
+      "4.20",
       "8.00",
-      "8.40",
-      "12.60"
+      "8.40"
     ],
-    "answer": 1,
+    "answer": 2,
     "solution": [
       "The payout ratio is one minus the retention ratio, because earnings are either retained or paid out: 1 - 0.60 = 0.40.",
       "The justified trailing P/E is P0/E0 = payout × (1 + g) / (r - g), because the numerator is next year's dividend per unit of current earnings.",
@@ -58,9 +58,9 @@
       "P0/E0 = 8.40."
     ],
     "distractors": [
+      "This divides by the required return alone, 0.42 / 0.10, rather than by its spread over growth.",
       "This is the justified leading multiple, 0.40 / 0.05, which applies to next year's earnings rather than the trailing figure.",
-      "",
-      "This uses the retention ratio of 0.60 in place of the payout ratio, 0.60 × 1.05 / 0.05."
+      ""
     ]
   },
   {
@@ -90,20 +90,20 @@
     "calc": true,
     "stem": "A bank is expected to earn a sustainable return on equity of 14.0%, grow at 5.0% indefinitely, and its investors require 10.0%. Its justified price to book ratio is closest to:",
     "choices": [
+      "0.9",
       "1.4",
-      "1.8",
-      "2.8"
+      "1.8"
     ],
-    "answer": 1,
+    "answer": 2,
     "solution": [
       "The justified price to book is (ROE - g) / (r - g), because it is the present value of residual income per unit of book value.",
       "Numerator: 0.14 - 0.05 = 0.09. Denominator: 0.10 - 0.05 = 0.05.",
       "P/B = 0.09 / 0.05 = 1.8, which exceeds 1 because ROE of 14.0% is above the 10.0% required return."
     ],
     "distractors": [
+      "This divides the growth-adjusted return, 0.09 / 0.10, by the required return alone rather than by its spread over growth.",
       "This is return on equity divided by the required return, which ignores growth on both sides.",
-      "",
-      "This divides return on equity by the spread between the required return and growth, mixing the two formulations."
+      ""
     ]
   },
   {
@@ -418,6 +418,46 @@
       "",
       "A reverse split changes the number of shares and the price per share, not the value of the company.",
       "Every holding is consolidated in the same ratio, so each shareholder's share count falls by 90% but the proportion owned is unchanged."
+    ]
+  },
+  {
+    "id": "eq-027",
+    "ref": "Evidence of pricing power",
+    "calc": false,
+    "stem": "Which of the following is most likely evidence that a company has pricing power?",
+    "choices": [
+      "Its gross margin held steady in a year when input costs rose 15%.",
+      "Its revenue grew in line with unit volume growth across the industry.",
+      "Its sales volumes rose sharply after it cut prices by 10%."
+    ],
+    "answer": 0,
+    "solution": "Pricing power is the ability to raise prices without losing much volume. Holding the gross margin while input costs rose means the company passed the cost increase on to customers.",
+    "distractors": [
+      "",
+      "Growing with industry volumes shows the company kept its market share, not that it can set prices.",
+      "Volume responding strongly to a price cut shows price-sensitive demand, which is the opposite of pricing power."
+    ]
+  },
+  {
+    "id": "eq-028",
+    "ref": "Forecasting operating profit",
+    "calc": true,
+    "stem": "A company's revenue this year is USD500 million and its operating margin is 12.0%. An analyst forecasts revenue growth of 6.0% next year and a 1.0 percentage point rise in the operating margin. Forecast operating profit next year is closest to:",
+    "choices": [
+      "USD63.6 million",
+      "USD65.0 million",
+      "USD68.9 million"
+    ],
+    "answer": 2,
+    "solution": [
+      "Forecast revenue = 500 × 1.060 = USD530.0 million.",
+      "Forecast operating margin = 12.0% + 1.0% = 13.0%.",
+      "Forecast operating profit = 530.0 × 13.0% = USD68.9 million."
+    ],
+    "distractors": [
+      "This applies this year's 12.0% margin to next year's revenue, leaving out the margin expansion.",
+      "This applies the new 13.0% margin to this year's revenue, leaving out the revenue growth.",
+      ""
     ]
   }
 ]

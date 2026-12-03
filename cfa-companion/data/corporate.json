@@ -5,11 +5,11 @@
     "calc": true,
     "stem": "A company funds itself with 40% debt and 60% equity at market values. Its before-tax cost of debt is 6.5%, its cost of equity is 11.0%, and its marginal tax rate is 30%. Its weighted average cost of capital is closest to:",
     "choices": [
+      "6.44%",
       "7.13%",
-      "8.42%",
-      "9.20%"
+      "8.42%"
     ],
-    "answer": 1,
+    "answer": 2,
     "solution": [
       "Only debt earns a tax shield, because interest is deductible and dividends are not: after-tax cost of debt = 6.5% × (1 - 0.30) = 4.55%.",
       "Weight the debt component, because debt is 40% of capital: 0.40 × 4.55% = 1.82%.",
@@ -17,9 +17,9 @@
       "Sum the components, because WACC is the weighted total: 1.82% + 6.60% = 8.42%."
     ],
     "distractors": [
+      "This applies the tax shield to equity as well as debt: 0.40 × 4.55% + 0.60 × 7.70% = 6.44%.",
       "This swaps the weights, 0.60 × 4.55% + 0.40 × 11.0%.",
-      "",
-      "This omits the tax shield entirely: 0.40 × 6.5% + 0.60 × 11.0% = 9.20%."
+      ""
     ]
   },
   {

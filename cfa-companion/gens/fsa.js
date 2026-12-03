@@ -109,7 +109,7 @@
         "m and an increase in payables of USD" + p.ap + "m. Using the indirect method, cash flow from operations is closest to:",
         [["USD" + s3 + "m", ""],
          ["USD" + (s1 - p.ar - p.ap) + "m", "This subtracts the payables increase as well as the receivables increase, " + s1 + " - " + p.ar + " - " + p.ap + "."],
-         ["USD" + (s1 + p.ar + p.ap) + "m", "This adds both working capital movements rather than netting the cash consumed by receivables."]],
+         ["USD" + (p.ni - p.ar + p.ap) + "m", "This omits the depreciation add-back, " + p.ni + " - " + p.ar + " + " + p.ap + "."]],
         ["Start from net income and add back the non-cash depreciation charge, because it reduced income without using cash: " + p.ni + " + " + p.dep + " = USD" + s1 + "m.",
          "An increase in receivables means sales not yet collected, so cash is lower: " + s1 + " - " + p.ar + " = USD" + s2 + "m.",
          "An increase in payables means costs not yet paid, so cash is higher: " + s2 + " + " + p.ap + " = USD" + s3 + "m."]);
@@ -161,4 +161,21 @@
         ["Closing retained earnings = opening + net income - dividends, because profit adds to retained earnings and dividends distribute part of it away.",
          "Substitute: " + p.open + " + " + p.ni + " - " + p.div + " = USD" + (p.open + p.ni - p.div) + "m."]);
     });
+
+  /* fs-024 inventory from days on hand */
+  reg("fs-024", { rv: 1000, c: 60, d: 73 },
+    function (r) { return { rv: r.step(200, 5000, 100), c: r.step(30, 85, 5), d: r.step(20, 120, 1) }; },
+    function (p) {
+      var cs = p.rv * p.c / 100, gp = p.rv - cs, u = function (x) { return "USD" + fix(x, 1) + " million"; };
+      return build(
+        "An analyst forecasts revenue of USD" + fix(p.rv, 0) + " million next year and cost of sales at " + p.c + "% of revenue. The analyst assumes days of inventory on hand of " +
+          p.d + ", measured on cost of sales, using a 365-day year. Forecast inventory at year end is closest to:",
+        [[u(cs * p.d / 365), ""],
+         [u(gp * p.d / 365), "This applies the days to gross profit, " + fix(gp, 1) + " × " + p.d + " / 365, rather than to cost of sales."],
+         [u(p.rv * p.d / 365), "This applies the days to revenue, " + fix(p.rv, 0) + " × " + p.d + " / 365, though the days are measured on cost of sales."]],
+        ["Inventory = cost of sales × days of inventory on hand / 365, because the days are measured on cost of sales.",
+         "Cost of sales = " + p.c + "% × " + fix(p.rv, 0) + " = USD" + fix(cs, 1) + " million.",
+         "Inventory = " + fix(cs, 1) + " × " + p.d + " / 365 = " + u(cs * p.d / 365) + "."]);
+    },
+    function (p) { return p.c !== 50; });
 })();

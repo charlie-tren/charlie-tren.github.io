@@ -445,5 +445,84 @@
       "Extension risk appears when rates rise, because borrowers then hold on to their cheaper mortgages and prepay more slowly.",
       "Fixed coupons do not fix the timing of principal. Borrowers can prepay, so the average life moves with the level of rates."
     ]
+  },
+  {
+    "id": "fi-024",
+    "ref": "Shelf registration",
+    "calc": false,
+    "stem": "A listed company expects to borrow several times over the next two years as projects need funding, and wants to issue each tranche quickly without preparing a new full offering document each time. The issuance method most appropriate for this need is a:",
+    "choices": [
+      "shelf registration.",
+      "private placement.",
+      "best-efforts offering."
+    ],
+    "answer": 0,
+    "solution": "A shelf registration files one master offering document, and the issuer then sells bonds off the shelf in tranches over a set period as funds are needed. Each sale needs only a short supplement, so tranches can be issued quickly.",
+    "distractors": [
+      "",
+      "A private placement sells to a small group of qualified investors without public registration, and each placement is negotiated separately. It does not set up a program for repeated public tranches.",
+      "Best efforts describes how an intermediary sells a single offering, with no commitment to buy unsold bonds. It says nothing about issuing repeatedly from one document."
+    ]
+  },
+  {
+    "id": "fi-025",
+    "ref": "Sovereign local and foreign currency ratings",
+    "calc": false,
+    "stem": "A sovereign's debt issued in its own currency is rated A+. Compared with that rating, the sovereign's foreign currency debt rating is most likely:",
+    "choices": [
+      "lower, because the government cannot create the currency it must repay.",
+      "higher, because foreign currency bonds are held by international investors.",
+      "the same, because both are direct obligations of the same government."
+    ],
+    "answer": 0,
+    "solution": "A government can tax, or in the last resort create money, to repay debt in its own currency. Foreign currency debt must be serviced from export earnings and reserves the government cannot create, so rating agencies typically rate it the same or lower, usually lower.",
+    "distractors": [
+      "",
+      "Who holds the bonds does not improve the government's ability to obtain foreign currency, which is the binding constraint.",
+      "Being the same issuer is not enough: the government's capacity to pay differs by currency, so agencies assign separate ratings."
+    ]
+  },
+  {
+    "id": "fi-026",
+    "ref": "EBITDA interest coverage",
+    "calc": true,
+    "stem": "An issuer reports EBITDA of USD90 million, depreciation and amortisation of USD30 million, interest expense of USD15 million and scheduled principal repayments of USD15 million. Its EBITDA interest coverage ratio is closest to:",
+    "choices": [
+      "3.0x",
+      "4.0x",
+      "6.0x"
+    ],
+    "answer": 2,
+    "solution": [
+      "EBITDA interest coverage = EBITDA / interest expense.",
+      "90 / 15 = 6.0x."
+    ],
+    "distractors": [
+      "This divides EBITDA by interest plus principal, 90 / (15 + 15), which is a debt service coverage measure rather than interest coverage.",
+      "This uses EBIT, 90 - 30 = 60, so 60 / 15 = 4.0x, which is EBIT interest coverage.",
+      ""
+    ]
+  },
+  {
+    "id": "fi-027",
+    "ref": "Subordination in an ABS",
+    "calc": true,
+    "stem": "An asset-backed security has a senior tranche of USD70 million, a mezzanine tranche of USD20 million and a subordinated tranche of USD10 million. The collateral pool suffers losses of USD15 million. The loss to the mezzanine tranche as a percentage of its par value is closest to:",
+    "choices": [
+      "5.0%",
+      "15.0%",
+      "25.0%"
+    ],
+    "answer": 2,
+    "solution": [
+      "Losses are absorbed from the bottom of the structure up, so the subordinated tranche takes the first USD10 million.",
+      "The remaining 15 - 10 = USD5 million falls on the mezzanine tranche.",
+      "Loss to the mezzanine tranche = 5 / 20 = 25.0%."
+    ],
+    "distractors": [
+      "This measures the USD5 million mezzanine loss against the whole deal, 5 / 100, rather than against the mezzanine tranche.",
+      "This shares the losses pro rata across all tranches, 15 / 100, which ignores subordination.",
+      ""
+    ]
   }
 ]

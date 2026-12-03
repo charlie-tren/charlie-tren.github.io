@@ -83,12 +83,12 @@
   reg("qm-004", { r: 6.0, m: 4 },
     function (r) { return { r: r.step(4, 12, 0.5), m: r.pick([2, 4]) }; },
     function (p) {
-      var per = p.r / p.m, g = 1 + per / 100, pw = rd(Math.pow(g, p.m), 5), ear = Number((pw - 1).toFixed(5));
+      var alt = 6 - p.m, per = p.r / p.m, g = 1 + per / 100, pw = rd(Math.pow(g, p.m), 5), ear = Number((pw - 1).toFixed(5));
       return build(
         "A loan carries a stated annual rate of " + pct(p.r, 1) + " compounded " + COMP[p.m][0] + ". Its effective annual rate is closest to:",
         [[pct(ear * 100, 2), ""],
          [pct(p.r, 2), "This is the stated rate, which ignores compounding within the year."],
-         [pct((Math.exp(p.r / 100) - 1) * 100, 2), "This is the continuously compounded equivalent, exp(" + fix(p.r / 100, 2) + ") - 1, which is the limit as compounding frequency rises without bound rather than the " + COMP[p.m][1] + " figure."]],
+         [pct((Math.pow(1 + p.r / 100 / alt, alt) - 1) * 100, 2), "This compounds " + COMP[alt][0] + ", (1 + " + tr(p.r / 100 / alt, 3, 6) + ")^" + alt + " - 1, rather than " + COMP[p.m][0] + "."]],
         ["Periodic rate = stated rate / compounding periods = " + pct(p.r, 1) + " / " + p.m + " = " + tr(per, 1) + "%" + ".",
          "Effective annual rate = (1 + periodic rate)^periods - 1 = (" + tr(g, 3, 6) + ")^" + p.m + " - 1.",
          "(" + tr(g, 3, 6) + ")^" + p.m + " = " + fix(pw, 5) + ", so the rate is " + fix(ear, 5) + ", or " + pct(ear * 100, 2) + ". The answer is " + pct(ear * 100, 2) + "."]);
@@ -247,7 +247,7 @@
           "% of funds that go on to outperform and for " + p.b + "% of funds that do not. The fund's signal is positive. The updated probability that it outperforms is closest to:",
         [[pct(post, 1), ""],
          [pct(joint, 1), "This is the joint probability of outperforming and a positive signal, before dividing by the probability of a positive signal."],
-         [pct(p.a, 1), "This is the probability of a positive signal given outperformance, which reverses the conditioning."]],
+         [pct(sig, 1), "This is the unconditional probability of a positive signal, " + pct(sig, 1) + ", which is the denominator rather than the updated probability."]],
         ["Bayes' formula: P(outperform | positive) = P(positive | outperform) × P(outperform) / P(positive).",
          "P(positive) by total probability: " + p.a + "% × " + p.p + "% + " + p.b + "% × " + (100 - p.p) + "% = " + pct(joint, 1) + " + " + pct(other, 1) + " = " + pct(sig, 1) + ".",
          "P(outperform | positive) = " + pct(joint, 1) + " / " + pct(sig, 1) + " = " + pct(post, 1) + "."]);
@@ -283,7 +283,7 @@
           p.c + "% and the other two are unchanged. The return on the index is closest to:",
         [[pct(ret, 1), ""],
          [pct(p.c / 3, 1), "This is the equal-weighted return, averaging " + p.c + "%, 0% and 0%, rather than weighting by price."],
-         [pct(p.c, 1), "This is the return on the one share that moved, ignoring the two that did not."]],
+         [pct(up / (sum + up) * 100, 1), "This divides the rise by the closing sum of prices, " + fix(up, 1) + " / " + tr(sum + up, 0, 2) + ", rather than the opening sum."]],
         ["A price-weighted index moves with the sum of the share prices, so each share's weight is its price over the total.",
          "Sum of prices: " + p.p1 + " + " + p.p2 + " + " + p.p3 + " = " + sum + ". The USD" + p.p3 + " share rises by " + fix(up, 1) + ", to " + fix(p.p3 + up, 1) + ".",
          "Index return = " + fix(up, 1) + " / " + sum + " = " + pct(ret, 1) + "."]);

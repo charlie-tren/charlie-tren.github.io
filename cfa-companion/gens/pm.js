@@ -40,7 +40,7 @@
         ". The required return on the share under the capital asset pricing model is closest to:",
         [[pct(ans, 2), ""],
          [pct(sum, 2), "This omits the beta adjustment, simply adding the premium to the risk-free rate."],
-         [pct(p.beta * sum, 2), "This applies beta to the sum of the risk-free rate and the premium, " + fix(p.beta, 2) + " × " + fix(sum, 1) + "%, rather than to the premium alone."]],
+         [pct(prem, 2), "This omits the risk-free rate, leaving beta × premium alone, " + fix(p.beta, 2) + " × " + fix(p.erp, 1) + "%."]],
         ["CAPM: required return = risk-free rate + beta × equity risk premium.",
          "Beta applies to the premium only: " + fix(p.beta, 2) + " × " + fix(p.erp, 1) + "% = " + fix(prem, 1) + "%.",
          "Add the risk-free rate: " + fix(p.rf, 1) + "% + " + fix(prem, 1) + "% = " + pct(ans, 2) + ". The answer is " + pct(ans, 2) + "."]);
@@ -130,7 +130,7 @@
         ", and " + fix(wr * 100, 0) + "% in the risk-free asset at " + pct(p.rf, 1) + ". The standard deviation of the combined holding is closest to:",
         [[pct(p.w * p.sd, 1), ""],
          [pct(wr * p.sd, 1), "This weights the risky portfolio at " + fix(wr * 100, 0) + "% rather than " + fix(p.w * 100, 0) + "%, " + fix(wr, 2) + " × " + fix(p.sd, 1) + "%."],
-         [pct(p.sd, 1), "This is the standard deviation of the risky portfolio alone, ignoring the " + fix(wr * 100, 0) + "% held risk free."]],
+         [pct(p.w * p.w * p.sd, 1), "This squares the risky weight, " + fix(p.w, 2) + "^2 × " + fix(p.sd, 1) + "%, as if the weighting applied to variance."]],
         ["The risk-free asset has zero volatility and zero covariance with the risky portfolio, so portfolio standard deviation = risky weight × risky standard deviation.",
          "Substitute: " + fix(p.w, 2) + " × " + fix(p.sd, 1) + "% = " + pct(p.w * p.sd, 1) + ". The answer is " + pct(p.w * p.sd, 1) + "."]);
     },

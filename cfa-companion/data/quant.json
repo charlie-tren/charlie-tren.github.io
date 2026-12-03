@@ -70,10 +70,10 @@
     "stem": "A loan carries a stated annual rate of 6.0% compounded quarterly. Its effective annual rate is closest to:",
     "choices": [
       "6.00%",
-      "6.14%",
-      "6.18%"
+      "6.09%",
+      "6.14%"
     ],
-    "answer": 1,
+    "answer": 2,
     "solution": [
       "Periodic rate = stated rate / compounding periods = 6.0% / 4 = 1.5%.",
       "Effective annual rate = (1 + periodic rate)^periods - 1 = (1.015)^4 - 1.",
@@ -81,8 +81,8 @@
     ],
     "distractors": [
       "This is the stated rate, which ignores compounding within the year.",
-      "",
-      "This is the continuously compounded equivalent, exp(0.06) - 1, which is the limit as compounding frequency rises without bound rather than the quarterly figure."
+      "This compounds semiannually, (1 + 0.030)^2 - 1, rather than quarterly.",
+      ""
     ]
   },
   {
@@ -307,10 +307,10 @@
     "stem": "An analyst assigns a 40% prior probability that a fund will outperform its benchmark. A screening signal is positive for 80% of funds that go on to outperform and for 30% of funds that do not. The fund's signal is positive. The updated probability that it outperforms is closest to:",
     "choices": [
       "32.0%",
-      "64.0%",
-      "80.0%"
+      "50.0%",
+      "64.0%"
     ],
-    "answer": 1,
+    "answer": 2,
     "solution": [
       "Bayes' formula: P(outperform | positive) = P(positive | outperform) × P(outperform) / P(positive).",
       "P(positive) by total probability: 80% × 40% + 30% × 60% = 32.0% + 18.0% = 50.0%.",
@@ -318,8 +318,8 @@
     ],
     "distractors": [
       "This is the joint probability of outperforming and a positive signal, before dividing by the probability of a positive signal.",
-      "",
-      "This is the probability of a positive signal given outperformance, which reverses the conditioning."
+      "This is the unconditional probability of a positive signal, 50.0%, which is the denominator rather than the updated probability.",
+      ""
     ]
   },
   {
@@ -405,10 +405,10 @@
     "stem": "A price-weighted index holds three shares priced at USD20, USD40 and USD90. Over a day the USD90 share rises by 10% and the other two are unchanged. The return on the index is closest to:",
     "choices": [
       "3.3%",
-      "6.0%",
-      "10.0%"
+      "5.7%",
+      "6.0%"
     ],
-    "answer": 1,
+    "answer": 2,
     "solution": [
       "A price-weighted index moves with the sum of the share prices, so each share's weight is its price over the total.",
       "Sum of prices: 20 + 40 + 90 = 150. The USD90 share rises by 9.0, to 99.0.",
@@ -416,8 +416,8 @@
     ],
     "distractors": [
       "This is the equal-weighted return, averaging 10%, 0% and 0%, rather than weighting by price.",
-      "",
-      "This is the return on the one share that moved, ignoring the two that did not."
+      "This divides the rise by the closing sum of prices, 9.0 / 159, rather than the opening sum.",
+      ""
     ]
   },
   {

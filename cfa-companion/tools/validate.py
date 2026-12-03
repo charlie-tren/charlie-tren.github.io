@@ -31,8 +31,8 @@ LONG_DASHES = (chr(0x2014), chr(0x2013))
 # A choice that is just a number, with an optional currency and unit. The exam lists
 # these in ascending order, so their order is fixed and the letter follows the value.
 NUMERIC = re.compile(
-    r"(?:[A-Z]{0,3}[$]|[A-Z]{3} )?\s*(-?[0-9,]*[.]?[0-9]+)\s*"
-    r"(%|million|billion|years?|bps?|times|x)?[.]?"
+    r"(?:[A-Z]{0,3}[$]|[A-Z]{3} ?)?\s*(-?[0-9,]*[.]?[0-9]+)\s*"
+    r"(%|million|billion|m|years?|days|bps?|times|x)?[.]?"
 )
 
 # Giveaways a candidate learns without knowing the content. Chance is one in three,
