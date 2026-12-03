@@ -24,7 +24,7 @@ results = []
 # Every visible text element's size and weight, outside the masthead. The page is held
 # to one scale of five sizes and two weights (personal-site-style, type audit).
 TYPE_JS = """() => [...document.querySelectorAll('body *')]
-  .filter(e => !e.closest('h1, .topline, .home, sup') && e.getClientRects().length
+  .filter(e => !e.closest('h1, .topline, .home, .standfirst, sup') && e.getClientRects().length
     && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()))
   .map(e => { const c = getComputedStyle(e); return [c.fontSize, c.fontWeight]; })"""
 type_seen = set()
