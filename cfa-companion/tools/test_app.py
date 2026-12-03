@@ -314,7 +314,7 @@ def main() -> int:
             " return Object.keys(last).filter(k => last[k] === false); }"
         )
         weak_copy = page.inner_text("[data-mode='weak'] span")
-        want = f"{len(wrong_ids)} missed, then your weakest topic." if wrong_ids else "Questions you missed"
+        want = f"{len(wrong_ids)} missed, then your weakest topic." if wrong_ids else "Misses first"
         check("weak spots counts the misses", weak_copy.startswith(want), weak_copy)
         check("weak spots says nothing is due on the same day", "due" not in weak_copy or not wrong_ids, weak_copy)
         wp = browser.new_page()

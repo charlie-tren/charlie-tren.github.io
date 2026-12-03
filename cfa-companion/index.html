@@ -94,8 +94,8 @@
 
     <h2>Practice</h2>
     <ul class="modes" id="modes">
-      <li><button type="button" data-mode="free">Free Run<span>Keep answering. All topics or one.</span></button></li>
-      <li><button type="button" data-mode="weak">Weak Spots<span>Questions you missed, reviews due, then your weakest topic.</span></button></li>
+      <li><button type="button" data-mode="free">Free Run<span>One topic or all, untimed.</span></button></li>
+      <li><button type="button" data-mode="weak">Weak Spots<span>Misses first, then your weakest topic.</span></button></li>
       <li><button type="button" data-mode="custom">Custom Set<span>Choose topics, length and timing.</span></button></li>
     </ul>
 
@@ -118,7 +118,7 @@
         <label class="check"><input type="checkbox" id="b-timed"> Timed at 90 seconds a question</label>
       </div>
       <div class="brow">
-        <label class="check"><input type="checkbox" id="b-strict"> Exam conditions, no feedback until the end</label>
+        <label class="check"><input type="checkbox" id="b-strict"> No feedback until the end</label>
       </div>
       <div class="brow bactions">
         <button type="submit" class="primary">Start</button>
@@ -230,7 +230,6 @@
     <div class="setgroup">
     <div class="planrow">
       <button type="button" class="ghost small" id="wipe">Clear My History</button>
-      <span class="unit">Every answer and timing stored in this browser</span>
     </div>
     </div>
   </section>
@@ -247,8 +246,7 @@
     <h2 id="r-what" class="what"></h2>
     <div class="headline">
       <div class="score"><span id="r-pct"></span><span class="cap" id="r-count"></span></div>
-      <div class="verdict" id="r-verdict"></div>
-    </div>
+      </div>
     <figure class="chart">
       <figcaption>Accuracy by Topic</figcaption>
       <div id="r-topic"></div>
@@ -270,7 +268,7 @@
 </main>
 
 <footer class="wrap site">
-  <p class="tm">Every question is original. None is taken from the curriculum or a prep provider. CFA<sup>&reg;</sup> and Chartered Financial Analyst<sup>&reg;</sup> are registered trademarks of CFA Institute, which is not affiliated with this site and does not endorse it.</p>
+  <p class="tm">Every question is original. CFA<sup>&reg;</sup> and Chartered Financial Analyst<sup>&reg;</sup> are registered trademarks of CFA Institute, which is not affiliated with this site and does not endorse it.</p>
 </footer>
 
 <script src="bank.js"></script>

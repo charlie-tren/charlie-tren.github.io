@@ -26,7 +26,7 @@
    "t-choices", "t-feedback", "t-prev", "t-next", "t-hide", "t-lucky", "t-ovpanel", "ov-grid", "ov-close",
    "b-topics", "b-count", "b-timed", "b-strict", "b-cancel", "f-topics", "f-start",
    "f-cancel", "banksize", "loaderr", "cal", "cal-count", "calwrap",
-   "ring-hours", "ring-days", "dialmid", "br-count", "br-go", "r-what", "r-pct", "r-count", "r-verdict", "r-topic",
+   "ring-hours", "ring-days", "dialmid", "br-count", "br-go", "r-what", "r-pct", "r-count", "r-topic",
    "r-pace", "r-review", "r-done", "h-topic", "h-pace", "p-answered", "p-acc",
    "p-pace", "p-weak", "wipe", "plan", "pl-days", "pl-done", "pl-donecap",
    "pl-need", "pl-today", "pl-exam", "pl-target", "pl-extra",
@@ -1075,7 +1075,7 @@
     f.className = "feedback pane " + (ok ? "ok" : "no");
     f.textContent = "";
     f.appendChild(para("ref", q.ref));
-    f.appendChild(para("verd", ok ? "Correct." : "Not right. The answer is " + LETTERS[q.answer] + "."));
+    f.appendChild(para("verd", ok ? "Correct." : "Incorrect. The answer is " + LETTERS[q.answer] + "."));
     f.appendChild(solutionNode(q, null));
     if (!ok && q.distractors[picked]) {
       f.appendChild(para("why", q.distractors[picked], LETTERS[picked]));
@@ -1198,9 +1198,6 @@
     el["r-pct"].textContent = seen.length ? pct + "%" : "No answers";
     el["r-count"].textContent = right.length + " of " + seen.length + " correct" +
       (seen.length < pool.length ? ", " + (pool.length - seen.length) + " left blank" : "");
-    el["r-verdict"].textContent = seen.length
-      ? "CFA Institute does not publish a pass mark. The 70% line is the one its score reports draw."
-      : "No answers to score.";
 
     var acc = blankTally();
     pool.forEach(function (id) {
@@ -1377,7 +1374,7 @@
       if (q.distractors.filter(function (w) { return w; }).length) {
         var det = document.createElement("details");
         var sum = document.createElement("summary");
-        sum.textContent = "Why the Other Two Are Tempting";
+        sum.textContent = "Why the Others Are Wrong";
         det.appendChild(sum);
         q.distractors.forEach(function (why, i) {
           if (why) det.appendChild(para(null, why, LETTERS[i]));
@@ -1422,15 +1419,14 @@
     var due = dueIds().filter(function (id) { return wrong.indexOf(id) < 0; }).length;
     var total = allQuestions().length;
 
-    el.banksize.textContent = total + " questions in the bank, weighted to the "
-      + "exam's topic split.";
+    el.banksize.textContent = total + " questions in the bank.";
 
     var parts = [];
     if (wrong.length) parts.push(wrong.length + " missed");
     if (due) parts.push(due + " due for review");
     setMode("weak", store.attempts.length > 0, parts.length
       ? parts.join(", ") + (wrong.length + due < WEAK_MIN ? ", then your weakest topic." : ".")
-      : "Questions you missed, reviews due, then your weakest topic.");
+      : "Misses first, then your weakest topic.");
     setMode("session", total >= index.session_size,
       total >= index.session_size
         ? "90 questions, 2h15, no feedback until the end."
