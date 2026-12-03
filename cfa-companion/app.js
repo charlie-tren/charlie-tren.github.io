@@ -975,7 +975,11 @@
     el["t-pos"].textContent = run.mode === "free"
       ? "Question " + (run.idx + 1)
       : "Question " + (run.idx - r[0] + 1) + " of " + (r[1] - r[0] + 1) +
-        (run.sessions ? "   session " + (run.session + 1) + " of 2" : "");
+        (run.sessions ? " · session " + (run.session + 1) + " of 2" : "");
+    if (!run.strict) {
+      var done = reachable();
+      if (done.length) el["t-pos"].textContent += " · " + done.filter(firstRight).length + " of " + done.length + " right";
+    }
 
     el["t-topic"].textContent = topicMeta(q.topic).short;
 
@@ -1273,7 +1277,8 @@
   }
 
   function drawTopicChart(host, acc) {
-    var rows = index.topics.filter(function (t) { return acc[t.key].n > 0; });
+    var rows = index.topics.filter(function (t) { return acc[t.key].n > 0; })
+      .sort(function (x, y) { return acc[x.key].ok / acc[x.key].n - acc[y.key].ok / acc[y.key].n; });
     host.textContent = "";
     if (!rows.length) { note(host, "No answers yet."); return; }
     var bars = document.createElement("div");
@@ -1597,8 +1602,13 @@
     el.builder.hidden = true;
     el.topicpick.hidden = true;
 
-    if (mode === "custom") { el.builder.hidden = false; return; }
-    if (mode === "free") { el.topicpick.hidden = false; return; }
+    var panel = mode === "custom" ? el.builder : mode === "free" ? el.topicpick : null;
+    if (panel) {
+      var card = document.querySelector("[data-mode='" + mode + "']").parentNode;
+      card.appendChild(panel);
+      panel.hidden = false;
+      return;
+    }
 
     if (mode === "mock") {
       var items = weightedPick(index.mock_size);

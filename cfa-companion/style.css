@@ -606,8 +606,11 @@ footer.site sup { font-size: 0.7em; }
   .axis { grid-template-columns: 5.2rem 1fr 2.5rem; gap: 0.45rem; }
   .bar .lab { font-size: 0.8rem; }
   #r-pct { font-size: 2.4rem; }
-  .qnav { flex-wrap: wrap; }
+  .qnav { flex-wrap: wrap; position: sticky; bottom: 0; z-index: 2; margin: 1rem 0 0; padding: 0.6rem 0 0.8rem; background: var(--bg); border-top: 1px solid var(--rule); }
   .qnav button { min-width: 0; flex: 1 1 calc(50% - 0.25rem); }
+  .exhibit table { font-size: 0.82rem; }
+  .exhibit th, .exhibit td { padding: 0.3rem 0.55rem 0.3rem 0; }
+  .modes .builder { margin-top: 0.6rem; }
 }
 /* Phones: the back link gets a finger-sized hit area. */
 @media (pointer: coarse) {

@@ -250,6 +250,9 @@ def main() -> int:
 
         after_one = page.evaluate("() => window.CFA_COMPANION.peek().attempts")
         check("the attempt was recorded", after_one == 1, f"{after_one} attempts")
+        pos = page.inner_text("#t-pos")
+        want = ("1" if "ok" in cls else "0") + " of 1 right"
+        check("practice keeps a running score in the header", want.upper() in pos.upper(), pos)
 
         page.click("#t-next")
         page.wait_for_selector("#t-feedback", state="hidden")
@@ -269,6 +272,8 @@ def main() -> int:
         check("each topic bar carries its question count", len(counts) >= 1 and all(counts), str(counts))
         bars = page.evaluate("() => document.querySelectorAll('#r-topic .bar').length")
         check("report draws topic bars", bars >= 1, f"{bars} bars")
+        pcts = page.evaluate("() => Array.from(document.querySelectorAll('#r-topic .val')).map(e => parseInt(e.textContent))")
+        check("topic bars run weakest first", pcts == sorted(pcts), str(pcts))
         lines = page.evaluate("() => document.querySelectorAll('#r-topic .bar:first-child .refline').length")
         check("topic bars carry both reference lines", lines == 2, f"{lines} lines")
         hard = page.evaluate(
@@ -428,6 +433,7 @@ def main() -> int:
         pos = page.inner_text("#t-pos")
         check("the mock counts within the session, not the whole paper",
               "1 OF 90" in pos.upper() and "SESSION 1 OF 2" in pos.upper(), pos)
+        check("the mock shows no running score", "RIGHT" not in pos.upper(), pos)
         clock = page.inner_text("#t-clock")
         check("the session clock starts at 2h15", clock.startswith("2:1"), clock)
 
