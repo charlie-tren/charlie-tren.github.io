@@ -146,19 +146,60 @@
     "id": "eq-011",
     "ref": "Barriers to entry",
     "calc": false,
-    "stem": "An industry has high fixed costs, an entrenched distribution network and a regulatory licensing regime. All else equal, incumbents in this industry are most likely to sustain:",
+    "stem": "An analyst compares three industries in Exhibit 1. Based on Exhibit 1, incumbents in which industry are most likely to sustain returns above the cost of capital?",
     "choices": [
-      "higher returns on capital, because entry is difficult for rivals.",
-      "lower returns on capital, because fixed costs depress margins.",
-      "returns equal to their cost of capital, because competition erodes advantage."
+      "Software consulting, because its current excess return signals durable advantage.",
+      "Port operations, because licensing and scale restrict new entry.",
+      "Cafe chains, because low capital needs let incumbents expand freely."
     ],
-    "answer": 0,
-    "solution": "Barriers to entry protect incumbent economics by keeping new capacity out, so excess returns persist for longer than in a contestable industry. Fixed costs cut both ways, but combined with licensing they are a barrier rather than a burden.",
+    "answer": 1,
+    "solution": "The three industries earn similar excess returns today. What differs is contestability: port operations combine a licence, scarce access and heavy fixed costs, and have seen no new entrants, so incumbents' excess returns are most likely to persist. The other two have attracted dozens of entrants, which will compete returns toward the cost of capital.",
     "distractors": [
+      "Current excess returns are similar across all three. Without barriers, an entrant-rich industry cannot sustain them.",
       "",
-      "High fixed costs raise operating leverage, which magnifies both good and bad outcomes rather than reducing returns on average.",
-      "Competition drives returns to the cost of capital where entry is easy. Barriers are what interrupt that process."
-    ]
+      "Easy expansion is a feature of the same low barriers that invite rivals, which competes the excess return away."
+    ],
+    "exhibit": {
+      "title": "Exhibit 1: Industry characteristics",
+      "rows": [
+        [
+          "",
+          "Port operations",
+          "Cafe chains",
+          "Software consulting"
+        ],
+        [
+          "Fixed assets / revenue",
+          "3.4x",
+          "0.6x",
+          "0.1x"
+        ],
+        [
+          "Operating licence required",
+          "Yes",
+          "No",
+          "No"
+        ],
+        [
+          "Control of key distribution access",
+          "Yes",
+          "No",
+          "No"
+        ],
+        [
+          "New entrants in past decade",
+          "0",
+          "38",
+          "52"
+        ],
+        [
+          "Average ROIC less WACC",
+          "4.2%",
+          "3.9%",
+          "4.0%"
+        ]
+      ]
+    }
   },
   {
     "id": "eq-012",
@@ -182,19 +223,69 @@
     "id": "eq-013",
     "ref": "Enterprise value multiples",
     "calc": false,
-    "stem": "An analyst compares two companies with very different levels of debt. Compared with the price to earnings ratio, an enterprise value to EBITDA multiple is most likely preferable because it:",
+    "stem": "An analyst compares two companies using the data in Exhibit 1. Based on Exhibit 1, the analyst should most likely conclude that:",
     "choices": [
-      "reflects the cost of the debt each company carries.",
-      "adjusts for differences in depreciation policy across firms.",
-      "is less distorted by the differences in their capital structures."
+      "Company A is not meaningfully cheaper, as its lower P/E mainly reflects heavier debt.",
+      "Company A is meaningfully cheaper, because its P/E is lower than Company B's.",
+      "Company B is meaningfully cheaper, because it carries far less net debt."
     ],
-    "answer": 2,
-    "solution": "Enterprise value covers both debt and equity claims and EBITDA is struck before interest, so the multiple compares the whole business against the earnings available to all funders. A price to earnings ratio mixes an equity-only numerator with an after-interest denominator, which makes leveraged and unleveraged companies hard to compare.",
+    "answer": 0,
+    "solution": "EV/EBITDA is 2,000 / 250 = 8.0x for A and 1,900 / 240 = 7.9x for B, so the whole businesses are valued almost identically. A's lower P/E (1,200 / 100 = 12.0x against 1,800 / 100 = 18.0x) reflects equity valued after a much larger debt claim, not a cheaper business.",
     "distractors": [
-      "It does the opposite: it deliberately looks past the cost of debt so that the comparison is not distorted by it.",
-      "EBITDA excludes depreciation altogether rather than adjusting for differing policies, which is a related but separate advantage over earnings-based multiples.",
-      ""
-    ]
+      "",
+      "P/E compares equity value with after-interest earnings, so it is flattered by leverage and exaggerates A's apparent discount.",
+      "Low debt is not cheapness. On EV/EBITDA, which is neutral to capital structure, B is valued about the same as A."
+    ],
+    "exhibit": {
+      "title": "Exhibit 1: Valuation data (A$m unless stated)",
+      "rows": [
+        [
+          "",
+          "Company A",
+          "Company B"
+        ],
+        [
+          "Market capitalisation",
+          "1,200",
+          "1,800"
+        ],
+        [
+          "Net income",
+          "100",
+          "100"
+        ],
+        [
+          "Net debt",
+          "800",
+          "100"
+        ],
+        [
+          "EBITDA",
+          "250",
+          "240"
+        ],
+        [
+          "Enterprise value",
+          "2,000",
+          "1,900"
+        ],
+        [
+          "P/E",
+          "12.0x",
+          "18.0x"
+        ],
+        [
+          "EV/EBITDA",
+          "8.0x",
+          "7.9x"
+        ],
+        [
+          "Net debt / EBITDA",
+          "3.2x",
+          "0.4x"
+        ]
+      ]
+    }
   },
   {
     "id": "eq-014",

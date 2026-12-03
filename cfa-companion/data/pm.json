@@ -153,19 +153,42 @@
     "id": "pm-008",
     "ref": "The security market line",
     "calc": false,
-    "stem": "A share's expected return plots above the security market line. Assuming the model holds, the share is most likely:",
+    "stem": "Assume the capital asset pricing model holds, the risk-free rate is 3.0% and the expected market return is 8.0%. Based on Exhibit 1, which share is most likely undervalued?",
     "choices": [
-      "overvalued, because it carries more risk than the market will reward.",
-      "fairly valued, since the line is an average relationship rather than a boundary.",
-      "undervalued, because it offers more expected return than its beta requires."
+      "Share S, because it offers the highest forecast return of the three shares.",
+      "Share Q, because its forecast return exceeds the return its beta requires.",
+      "Share R, because it has the lowest beta and therefore the least risk."
     ],
-    "answer": 2,
-    "solution": "The security market line gives the return required for a given beta. A share expected to return more than that is cheap: buying pressure would lift its price and pull the expected return back down to the line.",
+    "answer": 1,
+    "solution": "Required return = 3.0% + beta x 5.0%. Q: 3.0% + 1.2 x 5.0% = 9.0%, forecast 9.6%, above the line. R: 3.0% + 0.8 x 5.0% = 7.0%, forecast 7.0%, on the line. S: 3.0% + 1.5 x 5.0% = 10.5%, forecast 10.2%, below the line. Only Q offers more than its risk requires.",
     "distractors": [
-      "Plotting above the line means better reward for the same beta, which is the definition of attractive rather than overvalued.",
-      "The line is the equilibrium relationship under the model, so a point off it is a mispricing rather than ordinary dispersion.",
-      ""
-    ]
+      "S has the highest forecast return but also the highest beta. Its 10.2% is below the 10.5% required, so it plots below the line and is overvalued.",
+      "",
+      "Low beta does not make a share cheap. R's forecast return equals the 7.0% its beta requires, so it plots on the line and is fairly valued."
+    ],
+    "exhibit": {
+      "title": "Exhibit 1: Share data",
+      "rows": [
+        [
+          "",
+          "Share Q",
+          "Share R",
+          "Share S"
+        ],
+        [
+          "Beta",
+          "1.2",
+          "0.8",
+          "1.5"
+        ],
+        [
+          "Forecast return",
+          "9.6%",
+          "7.0%",
+          "10.2%"
+        ]
+      ]
+    }
   },
   {
     "id": "pm-009",

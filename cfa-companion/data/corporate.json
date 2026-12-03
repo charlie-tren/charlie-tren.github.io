@@ -142,19 +142,60 @@
     "id": "ci-012",
     "ref": "Corporate governance",
     "calc": false,
-    "stem": "A board is composed almost entirely of executives, with the chief executive also serving as chair. The governance concern this most likely raises is that:",
+    "stem": "A governance analyst reviews the boards in Exhibit 1. Based on Exhibit 1, which company's board most likely lacks the independence to challenge management?",
     "choices": [
-      "the board lacks the independence to challenge management.",
-      "the board will lack the operational knowledge needed to make informed strategic decisions.",
-      "executive remuneration will be set too low to retain and motivate senior talent."
+      "Kestrel, because it has the largest board and so the weakest oversight.",
+      "Tern, because a small board has the least capacity to challenge management.",
+      "Marlow, because executives dominate the board and the chief executive also chairs it."
     ],
-    "answer": 0,
-    "solution": "The board's central function is to hold management to account. A board drawn from management, chaired by the chief executive, is being asked to supervise itself, which is why codes call for a majority of independent directors and separation of the chair and chief executive roles.",
+    "answer": 2,
+    "solution": "Marlow has 6 of 9 directors from management, one independent and a chief executive who is also chair, so the board is largely supervising itself. Tern has a majority of independents (5 of 8) and a separate chair. Kestrel is mixed, with equal executives and independents (4 each) and a separate chair.",
     "distractors": [
-      "",
-      "Operational knowledge is the one thing such a board would have in abundance. Independence is what it lacks.",
-      "The risk runs the other way: a board dominated by executives is more likely to approve generous pay."
-    ]
+      "Board size is not independence. Kestrel has as many independents as executives and a separate chair, which gives more challenge than Marlow's structure.",
+      "Tern has a clear majority of independent directors and a separate chair, so its small size does not weaken its ability to challenge management.",
+      ""
+    ],
+    "exhibit": {
+      "title": "Exhibit 1: Board composition",
+      "rows": [
+        [
+          "",
+          "Marlow",
+          "Tern",
+          "Kestrel"
+        ],
+        [
+          "Total directors",
+          "9",
+          "8",
+          "10"
+        ],
+        [
+          "Executive directors",
+          "6",
+          "2",
+          "4"
+        ],
+        [
+          "Independent non-executive directors",
+          "1",
+          "5",
+          "4"
+        ],
+        [
+          "Non-executive directors linked to founding family",
+          "2",
+          "1",
+          "2"
+        ],
+        [
+          "Chief executive also chair",
+          "Yes",
+          "No",
+          "No"
+        ]
+      ]
+    }
   },
   {
     "id": "ci-013",

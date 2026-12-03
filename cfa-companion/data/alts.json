@@ -258,19 +258,49 @@
     "id": "al-014",
     "ref": "Appraisal-based valuation",
     "calc": false,
-    "stem": "Returns for an unlisted property fund are calculated from periodic independent appraisals rather than transaction prices. Compared with a listed equivalent, the reported return series will most likely show:",
+    "stem": "An investor compares an unlisted property fund, valued by periodic appraisals, with a listed property trust that holds similar assets. Based on Exhibit 1, the unlisted fund's reported figures most likely indicate that:",
     "choices": [
-      "higher volatility and higher correlation with equities.",
-      "similar volatility, since the underlying assets are alike.",
-      "lower measured volatility and lower correlation with equities."
+      "its volatility and equity correlation are understated by appraisal smoothing.",
+      "it genuinely offers a lower-risk and better diversifying route to property.",
+      "its high autocorrelation shows it is more volatile than the listed trust."
     ],
-    "answer": 2,
-    "solution": "Appraisals are infrequent and lag the market, which smooths the series and understates both volatility and correlation with traded assets. The diversification such a fund appears to offer is therefore partly a measurement artefact.",
+    "answer": 0,
+    "solution": "Similar assets and near-identical returns, yet under a third of the volatility and a much lower equity correlation, are not credible economically. The high autocorrelation of 0.62 is the signature of smoothed, lagged appraisal values. Measured risk and diversification benefit are therefore understated.",
     "distractors": [
-      "The smoothing works the other way: it dampens the reported swings rather than amplifying them.",
-      "The underlying assets may be similar, but how they are valued changes what the return series looks like, which is the point.",
-      ""
-    ]
+      "",
+      "The gap in risk is too large for similar assets to explain. It is a feature of how the fund is valued, not of the property itself.",
+      "Autocorrelation here reflects smoothing, which hides volatility. It does not show the fund to be more volatile than the listed trust."
+    ],
+    "exhibit": {
+      "title": "Exhibit 1: Five-year return statistics",
+      "rows": [
+        [
+          "",
+          "Listed property trust",
+          "Unlisted fund"
+        ],
+        [
+          "Annualised return",
+          "7.4%",
+          "7.1%"
+        ],
+        [
+          "Annualised standard deviation",
+          "17.8%",
+          "5.2%"
+        ],
+        [
+          "Correlation with equity index",
+          "0.78",
+          "0.21"
+        ],
+        [
+          "First-order autocorrelation of returns",
+          "0.05",
+          "0.62"
+        ]
+      ]
+    }
   },
   {
     "id": "al-016",

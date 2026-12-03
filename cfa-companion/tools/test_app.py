@@ -587,11 +587,22 @@ def main() -> int:
         sp.wait_for_selector("#t-choices .choice")
         bank = sp.evaluate("() => Object.fromEntries(Object.values(window.BANK.topics).flat().map(q => [q.id, q]))")
         gens = set(sp.evaluate("() => Object.keys(window.CFA_GEN.all)"))
-        moved = kept = fresh = 0
-        wrong = []
-        for _ in range(60):
+        moved = kept = fresh = other = tables = 0
+        wrong, bad_tables, stale_tables = [], [], []
+        for _ in range(120):
             cur = sp.evaluate("() => window.CFA_COMPANION.peek().current")
             q = bank[cur["id"]]
+            if q.get("variants"):
+                shown = [v for v in [q, *q["variants"]] if v["stem"] == cur["stem"]]
+                other += cur["stem"] != q["stem"]
+                q = {**q, **shown[0]} if shown else q
+            if cur.get("exhibit"):
+                cells = sp.locator("#t-exhibit table tr").count()
+                tables += 1
+                if cells != len(cur["exhibit"]["rows"]):
+                    bad_tables.append(cur["id"])
+            elif sp.locator("#t-exhibit").is_visible():
+                stale_tables.append(cur["id"])
             if cur["id"] in gens:
                 fresh += cur["stem"] != q["stem"]
             elif not all(any(ch.isdigit() for ch in c) for c in q["choices"]):
@@ -606,6 +617,10 @@ def main() -> int:
         check("a shuffle keeps the right answer right", not wrong, str(wrong))
         check("worded choices are shuffled", moved > kept, f"{moved} moved, {kept} in bank order")
         check("a calculation met before shows fresh numbers", fresh > 0 or not gens, f"{fresh} fresh")
+        has_variants = any(q.get("variants") for q in bank.values())
+        check("a question met before can show another situation", other > 0 or not has_variants, f"{other} shown")
+        check("a case prints its exhibit as a table", tables > 0 and not bad_tables, f"{tables} shown, wrong: {bad_tables}")
+        check("a question without an exhibit shows no table", not stale_tables, str(stale_tables))
         sp.close()
 
         # Every block sits in the same column. A margin shorthand on the footer

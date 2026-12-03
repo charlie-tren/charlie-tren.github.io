@@ -100,19 +100,52 @@
     "id": "ec-011",
     "ref": "Business cycle indicators",
     "calc": false,
-    "stem": "An analyst observes that the ratio of inventories to sales has risen sharply across manufacturers. This is most consistent with an economy:",
+    "stem": "An analyst tracks manufacturers' inventories and sales in Exhibit 1. Based on Exhibit 1, the economy is most likely:",
     "choices": [
-      "entering a downturn, as sales fall faster than production is cut back.",
       "entering an expansion, as firms deliberately build stock ahead of demand.",
-      "at trend, since the inventory to sales ratio is stable over time."
+      "at trend, since the rise in inventories offsets the decline in sales.",
+      "entering a downturn, as sales are falling faster than output is being cut."
     ],
-    "answer": 0,
-    "solution": "A rising inventory to sales ratio usually reflects unsold output rather than deliberate stockbuilding, because production plans lag a fall in demand. Firms then cut output to clear stock, which deepens the downturn.",
+    "answer": 2,
+    "solution": "Inventories / sales rose from 1.40 to 1.85 because sales fell from 150 to 132 while production kept adding stock. That is unsold output, a typical pattern as an economy turns down, with production cuts to follow.",
     "distractors": [
-      "",
-      "Deliberate stockbuilding does happen, but at a turning point the ratio rises because the denominator has fallen, which is the more common reading.",
-      "The ratio is distinctly cyclical, which is why it is watched."
-    ]
+      "Deliberate stockbuilding in an expansion comes with rising sales. Here sales are falling, so the stock is unintended.",
+      "The two do not offset: a rising ratio is a deterioration in balance, and the ratio is cyclical rather than stable.",
+      ""
+    ],
+    "exhibit": {
+      "title": "Exhibit 1: Manufacturing sector (A$bn)",
+      "rows": [
+        [
+          "",
+          "Q1",
+          "Q2",
+          "Q3",
+          "Q4"
+        ],
+        [
+          "Inventories",
+          "210",
+          "218",
+          "231",
+          "244"
+        ],
+        [
+          "Sales",
+          "150",
+          "148",
+          "141",
+          "132"
+        ],
+        [
+          "Inventories / sales",
+          "1.40",
+          "1.47",
+          "1.64",
+          "1.85"
+        ]
+      ]
+    }
   },
   {
     "id": "ec-012",

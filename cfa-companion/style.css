@@ -364,6 +364,14 @@ body.failed .history { display: none; }
 .stem { font-size: 1.06rem; line-height: 1.62; }
 .stem mark { background: rgba(226, 197, 96, 0.45); color: inherit; }
 
+.exhibit { margin: 0 0 1rem; overflow-x: auto; }
+.exhibit figcaption { font-size: 0.85rem; font-weight: 600; color: var(--ink-2); margin-bottom: 0.4rem; }
+.exhibit table { border-collapse: collapse; font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+.exhibit th, .exhibit td { padding: 0.35rem 0.9rem 0.35rem 0; border-bottom: 1px solid var(--rule); text-align: right; }
+.exhibit tr:first-child th { color: var(--ink-2); font-weight: 600; border-bottom-color: var(--rule-2); }
+.exhibit th[scope="row"], .exhibit tr:first-child th:first-child { text-align: left; font-weight: 400; color: var(--ink-2); }
+.exhibit td { color: var(--ink); }
+
 .choices { list-style: none; margin: 1.2rem 0 0; padding: 0; display: grid; gap: 0.45rem; }
 .choices li { display: flex; align-items: stretch; gap: 0.4rem; }
 .choice {

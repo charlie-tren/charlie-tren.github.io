@@ -362,19 +362,60 @@
     "id": "qm-018",
     "ref": "Parametric and non-parametric tests",
     "calc": false,
-    "stem": "A non-parametric test is most appropriate when the:",
+    "stem": "An analyst plans hypothesis tests on the three datasets in Exhibit 1. Based on Exhibit 1, a non-parametric test is most appropriate for the:",
     "choices": [
-      "data are ranks or contain extreme outliers.",
-      "sample is large and drawn from a normal population.",
-      "test concerns a mean whose population variance is known."
+      "manager rankings, because the data are ordinal ranks rather than measurements.",
+      "monthly fund returns, because a large sample makes parametric tests unreliable.",
+      "plant output readings, because a modest sample is too small for a parametric test."
     ],
     "answer": 0,
-    "solution": "Non-parametric tests make few assumptions about the population distribution, so they suit ranked data and data whose distributional assumptions fail, such as heavy outliers. Where a parametric test's assumptions hold, the parametric test is preferred because it is more powerful.",
+    "solution": "Ranks carry order but not magnitude, so tests that rely on means and variances do not apply and a rank-based test is needed. The fund returns are large, continuous and close to normal, and the plant readings are near normal with a known variance, so parametric tests are valid and more powerful for both.",
     "distractors": [
       "",
-      "A large sample from a normal population meets the assumptions of a parametric test, which is then the more powerful choice.",
-      "A hypothesis about a mean with known variance is the textbook case for a parametric z-test."
-    ]
+      "A large, near-normal continuous sample is where parametric tests perform best. Size helps them rather than hurting.",
+      "With near-normal readings and a known population variance, a parametric z-test is appropriate and more powerful than a non-parametric alternative."
+    ],
+    "exhibit": {
+      "title": "Exhibit 1: Dataset characteristics",
+      "rows": [
+        [
+          "",
+          "Monthly fund returns",
+          "Manager rankings",
+          "Plant output readings"
+        ],
+        [
+          "Observations",
+          "240",
+          "30",
+          "36"
+        ],
+        [
+          "Data type",
+          "Continuous",
+          "Ordinal ranks",
+          "Continuous"
+        ],
+        [
+          "Skewness",
+          "0.1",
+          "n/a",
+          "0.2"
+        ],
+        [
+          "Excess kurtosis",
+          "0.3",
+          "n/a",
+          "-0.1"
+        ],
+        [
+          "Population variance",
+          "Unknown",
+          "n/a",
+          "Known"
+        ]
+      ]
+    }
   },
   {
     "id": "qm-019",

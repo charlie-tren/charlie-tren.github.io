@@ -316,19 +316,54 @@
     "id": "fs-017",
     "ref": "Quality of earnings",
     "calc": false,
-    "stem": "Over three years a company reports steadily rising net income while cash flow from operations falls and receivables grow much faster than revenue. This combination is best described as:",
+    "stem": "An analyst screens two companies for earnings quality using the figures in Exhibit 1. Based on Exhibit 1, which conclusion is most likely correct?",
     "choices": [
-      "a normal consequence of growth, since receivables rise with sales.",
-      "evidence of conservative accounting, because revenue is recognised before cash is collected.",
-      "a warning sign, because earnings are increasingly supported by accruals rather than cash."
+      "Alder's earnings are lower quality, as profit is increasingly supported by accruals.",
+      "Brandt's earnings are lower quality, because its operating cash flow exceeds net income.",
+      "The two have similar earnings quality, because reported net income is close."
     ],
-    "answer": 2,
-    "solution": "A widening gap between accounting earnings and operating cash flow means a growing share of profit sits in accruals. Receivables outrunning revenue points to either weakening collection or revenue recognised on terms that may not convert, and both reduce the reliability of reported earnings.",
+    "answer": 0,
+    "solution": "Cash flow from operations / net income: Alder 74 / 120 = 62%, Brandt 121 / 115 = 105%. Alder's profit is only partly backed by cash, and its receivables grew 31% against revenue growth of 9%, so collection or recognition quality is deteriorating. Brandt's cash conversion above 100% with receivables in line with revenue points to high-quality earnings.",
     "distractors": [
-      "Receivables rising in line with revenue would be unremarkable. Rising much faster, while operating cash flow falls, is the opposite of unremarkable.",
-      "Recognising revenue ahead of collection is aggressive rather than conservative, and it is what produces the accrual build in the first place.",
-      ""
-    ]
+      "",
+      "Cash flow above net income is a sign of strong, cash-backed earnings, not weak ones.",
+      "Similar net income says nothing about how much of it is backed by cash. The cash conversion and receivables lines are what separate them."
+    ],
+    "exhibit": {
+      "title": "Exhibit 1: Latest-year figures (A$m)",
+      "rows": [
+        [
+          "",
+          "Alder",
+          "Brandt"
+        ],
+        [
+          "Net income",
+          "120",
+          "115"
+        ],
+        [
+          "Cash flow from operations",
+          "74",
+          "121"
+        ],
+        [
+          "Cash flow from operations / net income",
+          "62%",
+          "105%"
+        ],
+        [
+          "Revenue growth",
+          "9%",
+          "8%"
+        ],
+        [
+          "Receivables growth",
+          "31%",
+          "7%"
+        ]
+      ]
+    }
   },
   {
     "id": "fs-018",

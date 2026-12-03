@@ -22,7 +22,7 @@
 
   var el = {};
   ["home", "test", "break", "report", "settings", "to-settings", "from-settings", "progress", "history", "builder", "topicpick",
-   "modenote", "t-pos", "t-topic", "t-clock", "t-flag", "t-hl", "t-overview", "t-end", "t-stem",
+   "modenote", "t-pos", "t-topic", "t-clock", "t-flag", "t-hl", "t-overview", "t-end", "t-exhibit", "t-stem",
    "t-choices", "t-feedback", "t-prev", "t-next", "t-hide", "t-lucky", "t-ovpanel", "ov-grid", "ov-close",
    "b-topics", "b-count", "b-timed", "b-strict", "b-cancel", "f-topics", "f-start",
    "f-cancel", "banksize", "loaderr", "cal", "cal-count", "calwrap",
@@ -819,25 +819,37 @@
   function current() { return viewAt(run.idx); }
 
   /* What a slot shows, fixed once made so Previous returns to the same thing.
-     Worded choices are shuffled. A calculation met before gets fresh numbers. */
+     Worded choices are shuffled. A question met before gets fresh numbers, or
+     another of its situations, never the one this run just showed. */
   function viewAt(slot) {
     if (!run.views[slot]) run.views[slot] = makeView(byId[run.items[slot]], slot);
     return run.views[slot];
   }
 
+  var VIEW_FIELDS = ["stem", "choices", "answer", "distractors", "solution", "exhibit"];
+
   function makeView(q, slot) {
     var v = Object.assign({}, q);
     var g = window.CFA_GEN && window.CFA_GEN.all[q.id];
-    if (g && (run.again[slot] || run.met[q.id])) {
-      var fresh = g.make(g.draw(window.CFA_GEN.rng()));
-      ["stem", "choices", "answer", "distractors", "solution"].forEach(function (k) { v[k] = fresh[k]; });
+    var met = run.again[slot] || run.met[q.id];
+    var alt = null;
+    if (g && met) alt = g.make(g.draw(window.CFA_GEN.rng()));
+    else if (q.variants && met) {
+      var last = null;
+      for (var s = slot - 1; s >= 0 && last === null; s--) {
+        if (run.items[s] === q.id && run.views[s]) last = run.views[s].stem;
+      }
+      var pool = [q].concat(q.variants).filter(function (p) { return p.stem !== last; });
+      alt = pool[Math.floor(Math.random() * pool.length)];
     }
+    if (alt) VIEW_FIELDS.forEach(function (k) { v[k] = alt[k]; });
     var figures = v.choices.every(function (c) { return /[0-9]/.test(c); });
     if (!figures) {
-      var order = shuffle(v.choices.map(function (_, i) { return i; }));
-      v.choices = order.map(function (i) { return q.choices[i]; });
-      v.distractors = order.map(function (i) { return q.distractors[i]; });
-      v.answer = order.indexOf(q.answer);
+      var src = { choices: v.choices, distractors: v.distractors, answer: v.answer };
+      var order = shuffle(src.choices.map(function (_, i) { return i; }));
+      v.choices = order.map(function (i) { return src.choices[i]; });
+      v.distractors = order.map(function (i) { return src.distractors[i]; });
+      v.answer = order.indexOf(src.answer);
     }
     return v;
   }
@@ -911,7 +923,36 @@
     shown = 0;
   }
 
+  /* A case's data table, as the exam prints its exhibits: first row is the header. */
+  function exhibitNode(x) {
+    var fig = document.createElement("figure");
+    fig.className = "exhibit";
+    if (x.title) {
+      var cap = document.createElement("figcaption");
+      cap.textContent = x.title;
+      fig.appendChild(cap);
+    }
+    var t = document.createElement("table");
+    x.rows.forEach(function (row, r) {
+      var tr = document.createElement("tr");
+      row.forEach(function (cell, c) {
+        var td = document.createElement(r === 0 || c === 0 ? "th" : "td");
+        if (r === 0 && c > 0) td.scope = "col";
+        else if (c === 0 && r > 0) td.scope = "row";
+        td.textContent = cell;
+        tr.appendChild(td);
+      });
+      t.appendChild(tr);
+    });
+    fig.appendChild(t);
+    return fig;
+  }
+
   function renderStem(q) {
+    var ex = el["t-exhibit"];
+    ex.textContent = "";
+    ex.hidden = !q.exhibit;
+    if (q.exhibit) ex.appendChild(exhibitNode(q.exhibit));
     var host = el["t-stem"];
     host.textContent = "";
     var ranges = run.marks[q.id] || [];
@@ -1312,6 +1353,7 @@
       head.appendChild(tm);
       d.appendChild(head);
 
+      if (q.exhibit) d.appendChild(exhibitNode(q.exhibit));
       d.appendChild(para("rstem", q.stem));
 
       var ans = document.createElement("p");
@@ -1702,7 +1744,7 @@
         snooze: store.snooze,
         current: run && !run.done ? {
           id: current().id, answer: current().answer, steps: Array.isArray(current().solution),
-          stem: current().stem, choices: current().choices
+          stem: current().stem, choices: current().choices, exhibit: current().exhibit || null
         } : null,
         last: store.attempts[store.attempts.length - 1] || null,
         attempts: store.attempts.length

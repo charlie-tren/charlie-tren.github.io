@@ -15,6 +15,23 @@
       "Fair dealing does not permit differential treatment by economic interest. It permits different levels of service that clients knowingly pay for, which is not the same thing.",
       "Confidentiality concerns information about clients, not the timing of the firm's own research distribution.",
       ""
+    ],
+    "variants": [
+      {
+        "stem": "A fund firm sells two research subscriptions. The premium tier delivers changes in recommendation by electronic alert and the basic tier by a weekly bulletin. Both tiers, their prices and their delivery terms are disclosed to every client, and any client may move between them. The firm's practice is most likely:",
+        "choices": [
+          "consistent with fair dealing, because the service levels are disclosed and open to all clients.",
+          "a violation of fair dealing, because some clients receive changes before others.",
+          "a violation of the Standard on suitability, because basic-tier clients receive stale advice."
+        ],
+        "answer": 0,
+        "distractors": [
+          "",
+          "Differences in timing alone are not the test. Fair dealing permits different service levels where they are disclosed and available to all clients.",
+          "Suitability concerns whether a recommendation fits a client's circumstances. It does not address how quickly research is delivered."
+        ],
+        "solution": "Fair dealing does not require identical service for every client. Differential levels of service are acceptable when they are disclosed and any client may choose the higher level, so no group is disadvantaged by concealment or favouritism."
+      }
     ]
   },
   {
@@ -33,6 +50,23 @@
       "",
       "Nonpublic alone is not the test. Information must be both material and nonpublic before the prohibition bites, and a supplier's own volumes that do not identify the retailer are not material to the retailer.",
       "An analyst's own conclusion is not inside information. If it were, no original research could ever be acted on."
+    ],
+    "variants": [
+      {
+        "stem": "An analyst has lunch with a senior executive of a listed packaging company, who mentions that its largest customer will not renew its contract. The company has not announced this. Acting on the comment, the analyst reduces client holdings in the stock. The analyst's conduct is most likely:",
+        "choices": [
+          "a violation, because the information was material and nonpublic and was acted on.",
+          "permissible, because the executive volunteered the comment without being asked.",
+          "permissible, because the analyst gained nothing personally from the client trades."
+        ],
+        "answer": 0,
+        "distractors": [
+          "",
+          "How the information arrived is irrelevant. Once the analyst knows it is material and nonpublic, trading on it is prohibited.",
+          "The prohibition covers trading for clients as well as for oneself. Personal gain is not an element of the breach."
+        ],
+        "solution": "Material nonpublic information must not be acted on or passed on. Loss of the largest customer is material, and a private remark from an insider does not make it public. The analyst should have refrained from trading and encouraged the company to disclose."
+      }
     ]
   },
   {
@@ -51,6 +85,23 @@
       "A blanket refusal is stricter than the Standard requires and would prevent legitimate site work. The obligation is to prefer arm's length arrangements where they exist, and to disclose where they do not.",
       "",
       "Permission from the company being analysed is irrelevant. Disclosure runs to the member's employer and to clients, not to the subject of the research."
+    ],
+    "variants": [
+      {
+        "stem": "An analyst is invited to tour a manufacturer's plant in a city with regular commercial flights and hotels. The manufacturer offers to pay for the analyst's flights and a hotel. To preserve independence and objectivity, the analyst should most appropriately:",
+        "choices": [
+          "accept the offer and disclose the arrangement in the published report.",
+          "pay for the travel and hotel personally or through the employer.",
+          "accept the offer, because the visit serves a genuine research purpose."
+        ],
+        "answer": 1,
+        "distractors": [
+          "Disclosure is the remedy only where no arm's length option exists. Here commercial travel is available, so accepting the company's payment is avoidable.",
+          "",
+          "A research purpose does not remove the appearance of dependence. Where commercial options exist, the analyst should use them."
+        ],
+        "solution": "Members should use commercial transport and accommodation at their own or their employer's expense when it is available. Issuer-paid travel is tolerable only where no practical alternative exists, so disclosure alone does not rescue an avoidable arrangement."
+      }
     ]
   },
   {
@@ -69,6 +120,23 @@
       "Complying with local law is necessary but not sufficient. Membership carries an obligation that local permissiveness cannot dilute.",
       "",
       "Disclosure does not create a licence. The stricter requirement applies whether or not anyone is told."
+    ],
+    "variants": [
+      {
+        "stem": "A member works in a country whose law bars personal trading in a security in the days around a client's trade, a rule stricter than the Code and Standards on priority of transactions. The member's obligation is most accurately described as a duty to:",
+        "choices": [
+          "comply with the stricter requirement, which here is the local law.",
+          "follow the Standards only, because the member belongs to CFA Institute.",
+          "follow whichever rule the member's employer prefers to apply."
+        ],
+        "answer": 0,
+        "distractors": [
+          "",
+          "The Standards do not displace a stricter local law. Where law is stricter, the law governs.",
+          "An employer's preference cannot lower the obligation or choose between the two. The stricter requirement applies."
+        ],
+        "solution": "Where applicable law and the Code and Standards differ, members must comply with the stricter. A stricter local law raises the obligation, just as a stricter Standard overrides a more permissive law."
+      }
     ]
   },
   {
@@ -87,6 +155,23 @@
       "Publication is not a waiver of authorship. The obligation is to attribute, not to avoid published sources.",
       "Verification does not cure the misattribution. It is a separate obligation to have a reasonable basis for the conclusion.",
       ""
+    ],
+    "variants": [
+      {
+        "stem": "An analyst includes in a client report a national statistics office's published inflation series and a central bank's published policy rate history, without naming either as the source. The analyst's conduct is most likely:",
+        "choices": [
+          "acceptable, because recognised public statistical series may be used without attribution.",
+          "plagiarism, because every figure borrowed from another body must be attributed.",
+          "a breach of the Standard on diligence, because the series were not verified."
+        ],
+        "answer": 0,
+        "distractors": [
+          "",
+          "Attribution is required for another party's analysis and opinions. Recognised public economic series are factual data and may be used without it.",
+          "Diligence concerns having a reasonable basis for conclusions. Using recognised official series raises no verification issue."
+        ],
+        "solution": "Plagiarism concerns copying another's work, analysis or opinions as one's own. Factual data from recognised statistical and economic sources do not carry that authorship, so omitting the citation is not a misrepresentation."
+      }
     ]
   },
   {
@@ -105,6 +190,23 @@
       "Executing at market prices does not help. The deception lies in manufacturing apparent liquidity that does not exist.",
       "Information-based manipulation involves spreading false or misleading information. Here the misleading signal is created by the trades themselves.",
       ""
+    ],
+    "variants": [
+      {
+        "stem": "A portfolio manager with a genuine positive view builds a large position in an illiquid stock over several days using ordinary orders, and the price rises as a result. The manager has no intention of misleading other market participants. The manager's conduct is most likely:",
+        "choices": [
+          "permissible, because the trades had a genuine investment purpose.",
+          "transaction-based manipulation, because the trades moved the price.",
+          "information-based manipulation, because the rising price signalled demand."
+        ],
+        "answer": 0,
+        "distractors": [
+          "",
+          "A price effect alone is not manipulation. The Standard requires an intent to mislead or distort, which is absent here.",
+          "Information-based manipulation requires false or misleading information to be spread. Ordinary trading with real intent does not do that."
+        ],
+        "solution": "Manipulation requires conduct designed to distort prices or mislead participants. Large trades that move an illiquid stock are legitimate when made for genuine investment reasons without any intent to create a false impression."
+      }
     ]
   },
   {
@@ -123,6 +225,23 @@
       "The sponsor signs the mandate but is not the client for the purpose of this duty. Confusing the two is the trap the Standard exists to prevent.",
       "",
       "An individual's authority to instruct does not transfer the duty. The beneficiaries' interests still come first."
+    ],
+    "variants": [
+      {
+        "stem": "A member manages a retirement fund for the members of a trade union. Union officials ask the member to vote the fund's proxies for their preferred board candidates, which the member believes would harm the fund's returns. The member's duty of loyalty runs most directly to:",
+        "choices": [
+          "the union officials who appointed the member to the role.",
+          "the members whose retirement savings the fund holds.",
+          "the investment committee that approved the mandate."
+        ],
+        "answer": 1,
+        "distractors": [
+          "Appointing the manager does not make officials the client. Their wishes cannot displace the beneficiaries' interests.",
+          "",
+          "The committee approved the mandate but does not stand in for those whose savings are at stake."
+        ],
+        "solution": "In a plan or trust relationship the client is the beneficiaries, not those who appointed or instruct the manager. Proxies must be voted in the beneficiaries' interests, so the officials' request should be declined."
+      }
     ]
   },
   {
@@ -133,7 +252,7 @@
     "choices": [
       "execute the trade at once, because an unsolicited and acknowledged client instruction overrides the policy statement.",
       "refuse the instruction outright, because the trade is inconsistent with the investment policy statement the client signed.",
-      "discuss the fit with the client and, if it proceeds, revisit the policy statement."
+      "discuss the fit with the client and, if the trade would materially change the portfolio's risk, revise the policy statement."
     ],
     "answer": 2,
     "solution": "An unsolicited trade outside the policy calls for a conversation about how it fits the client's objectives. Where the trade is small enough not to disturb the portfolio's overall suitability it may proceed; where it would, the policy statement itself has to be revisited in writing.",
@@ -141,6 +260,23 @@
       "Simply executing ignores the adviser's own suitability obligation, which does not disappear because the client asked.",
       "A flat refusal is not required either. The Standard contemplates the client being informed and the documentation being brought into line.",
       ""
+    ],
+    "variants": [
+      {
+        "stem": "A client's policy statement allows a stated share of the portfolio to be held in speculative stocks. The client asks the adviser to buy a speculative stock that would keep the portfolio within that limit. The adviser's most appropriate response is to:",
+        "choices": [
+          "refuse, because speculative stocks are unsuitable for any client.",
+          "execute the trade, having confirmed it stays within the policy limit.",
+          "require a revised policy statement before executing the trade."
+        ],
+        "answer": 1,
+        "distractors": [
+          "The Standard judges suitability against the client's own objectives and constraints. Speculative holdings are not barred where the client's policy allows them.",
+          "",
+          "A new policy statement is needed only when a trade falls outside the existing one. This trade sits inside it."
+        ],
+        "solution": "Suitability is assessed against the client's policy statement. A trade that fits the limits the client has set needs no change to the documentation, provided the adviser confirms it stays within them."
+      }
     ]
   },
   {
@@ -159,6 +295,23 @@
       "",
       "There is no prohibition on showing model results. The requirement is that their nature is disclosed.",
       "Deducting a fee does not tell the reader that no client money was at risk, which is the material point."
+    ],
+    "variants": [
+      {
+        "stem": "A firm presents a composite return that includes only the managed accounts that outperformed the benchmark and omits the discretionary accounts that lagged. To comply with the Standards, the firm should most appropriately:",
+        "choices": [
+          "continue, because each included account's return was accurately calculated.",
+          "describe the composite as showing the firm's best results only.",
+          "include all actual, fee-paying, discretionary portfolios in the composite."
+        ],
+        "answer": 2,
+        "distractors": [
+          "Accurate arithmetic does not cure a selective sample. The composite must be fair and complete.",
+          "Labelling does not repair the omission. A reader would still be given a misleading picture of the firm's record.",
+          ""
+        ],
+        "solution": "Performance must be presented fairly, accurately and completely. Excluding portfolios that lagged overstates the record, so a composite should include all actual, fee-paying, discretionary portfolios following the firm's strategy."
+      }
     ]
   },
   {
@@ -177,6 +330,23 @@
       "Termination of the mandate does not release the member. Treating it as an expiry date is the common error.",
       "Market rumour does not discharge the duty, and a member confirming it would be the source of the disclosure.",
       ""
+    ],
+    "variants": [
+      {
+        "stem": "During an annual review, a member learns that a client has been using the account to launder the proceeds of crime. The member's most appropriate course of action is to:",
+        "choices": [
+          "stay silent unless the client consents to disclosure.",
+          "report the activity to the appropriate authorities.",
+          "keep managing the account and note the concern in the file."
+        ],
+        "answer": 1,
+        "distractors": [
+          "The duty of confidentiality does not extend to illegal activity. Waiting for the client's consent would let the conduct continue.",
+          "",
+          "Noting a concern internally does not meet the member's obligation when the client's conduct is illegal."
+        ],
+        "solution": "Confidentiality gives way where the information concerns illegal activity, or where disclosure is required by law. The member may report the conduct to the appropriate authorities and should take advice from compliance or legal counsel."
+      }
     ]
   },
   {
@@ -195,6 +365,23 @@
       "Preparation is permitted; misappropriation and solicitation are not. The distinction is what the member takes and when he approaches clients.",
       "Clients are free to move, but that freedom does not entitle the member to use his employer's records or to canvass them on the employer's time.",
       ""
+    ],
+    "variants": [
+      {
+        "stem": "A member plans to leave and start a competing firm. While still employed, and in personal time, the member registers a company name and leases premises. The member uses no employer records and approaches none of the employer's clients until after resigning. The member's conduct is most likely:",
+        "choices": [
+          "a violation, because the member must tell the employer of the plan at once.",
+          "acceptable, because these are permitted preparations that do not breach loyalty.",
+          "a violation, because leasing premises while still employed is a conflict of interest."
+        ],
+        "answer": 1,
+        "distractors": [
+          "There is no duty to announce the plan in advance. Duty is breached by misusing the employer's resources or soliciting its clients, not by planning.",
+          "",
+          "Arranging premises is a recognised preparation step. It becomes a problem only if it involves the employer's property or clients."
+        ],
+        "solution": "Members may prepare to compete, for example by registering a company or arranging premises, provided they do not use the employer's time, records or client relationships. None of those lines was crossed."
+      }
     ]
   },
   {
@@ -213,6 +400,23 @@
       "",
       "Clients are not the only party with an interest. The employer's consent is the requirement here.",
       "Size is not the test. Consent is required whether the fee is large or small."
+    ],
+    "variants": [
+      {
+        "stem": "A member is offered an unpaid seat on the board of a local sports club. The role is unrelated to the member's employer, work and clients, and carries no payment or benefit. Under the Standard on additional compensation arrangements, the member most likely:",
+        "choices": [
+          "must obtain the employer's written consent, because outside roles require it.",
+          "must disclose the role in writing to clients before accepting it.",
+          "need not seek consent, because there is no compensation and no competing interest."
+        ],
+        "answer": 2,
+        "distractors": [
+          "The Standard addresses compensation or benefits that may conflict with the employer's interests. Not every outside role triggers it.",
+          "Clients have no stake in an unrelated, unpaid role, so there is nothing to disclose to them under this Standard.",
+          ""
+        ],
+        "solution": "Written consent is required for compensation or benefits that may create a conflict with the employer's interests. An unpaid, unrelated role involves neither, so the Standard imposes no consent requirement."
+      }
     ]
   },
   {
@@ -231,6 +435,23 @@
       "Competence of the delegate is a requirement, not a defence. The supervisor still owes a duty to see the system functions.",
       "Documentation helps establish that a system exists. It does not remove the obligation to see that the system detects what it is meant to detect.",
       ""
+    ],
+    "variants": [
+      {
+        "stem": "A supervisor at an asset manager puts in place reasonable and effective compliance procedures, trains staff, and reviews exception reports weekly. An employee conceals a violation by falsifying records, and it goes undetected. The supervisor's position is most likely:",
+        "choices": [
+          "not a violation, because reasonable procedures and supervision were in place.",
+          "a violation, because a supervisor is strictly liable for what subordinates do.",
+          "a violation, because the supervisor did not inspect every transaction."
+        ],
+        "answer": 0,
+        "distractors": [
+          "",
+          "Supervisors are not guarantors of staff conduct. The Standard asks for reasonable procedures and reasonable efforts to detect breaches.",
+          "Reviewing every transaction is not required. Reasonable supervision does not mean exhaustive supervision."
+        ],
+        "solution": "A supervisor who has adopted reasonable procedures and made reasonable efforts to see that they work is not in breach when a subordinate conceals misconduct. The test is reasonableness, not a guarantee of detection."
+      }
     ]
   },
   {
@@ -249,6 +470,23 @@
       "A provider's reputation is a starting point for due diligence, not a substitute for it.",
       "Disclosure tells the reader where the analysis came from. It does not supply the diligence the member owed.",
       ""
+    ],
+    "variants": [
+      {
+        "stem": "A member recommends a bond to clients using a rating agency's analysis. Before relying on it, the member reviews the agency's methodology and assumptions and compares its key inputs with the issuer's filings, finding them consistent. The member's conduct is most likely:",
+        "choices": [
+          "a violation, because a member must build every model in-house.",
+          "acceptable, because the member made reasonable enquiries.",
+          "a violation, because reliance on external analysis is never permitted."
+        ],
+        "answer": 1,
+        "distractors": [
+          "Nothing requires members to rebuild everything themselves. They may rely on outside work after reasonable enquiry.",
+          "",
+          "External research may be used, provided the member checks that it is sound. That check is exactly what was done here."
+        ],
+        "solution": "Members may rely on third-party analysis if they make reasonable and diligent enquiries into its soundness. Reviewing the methodology and checking inputs against primary filings gives the member a reasonable basis."
+      }
     ]
   },
   {
@@ -267,6 +505,23 @@
       "Stating a contested forecast as a fact is the misrepresentation the Standard is aimed at.",
       "",
       "Uncertainty is a reason to disclose the assumption, not to hide it."
+    ],
+    "variants": [
+      {
+        "stem": "A manager adds a new screening factor to the process used to select stocks, and the change materially alters the stocks held in client portfolios. To comply with the Standard on communication with clients, the manager should most appropriately:",
+        "choices": [
+          "wait until results show whether the change was beneficial.",
+          "tell clients about the change at the next annual review.",
+          "tell clients promptly that the process has changed."
+        ],
+        "answer": 2,
+        "distractors": [
+          "Results do not decide whether clients are told. A significant change in process must be communicated.",
+          "Delaying notice to a scheduled review leaves clients holding a portfolio built on a process they were never told had changed.",
+          ""
+        ],
+        "solution": "Members must disclose to clients any significant limitations or changes in the investment process. Clients should hear promptly, so they can judge whether the strategy they are paying for is still the one they chose."
+      }
     ]
   },
   {
@@ -285,6 +540,23 @@
       "Shorter than the recommendation, and shorter than most regulatory regimes require.",
       "A common statutory period in some jurisdictions, but not the recommendation in the Standards.",
       ""
+    ],
+    "variants": [
+      {
+        "stem": "An analyst leaves a firm and asks to take the supporting files for research written there. Absent any contrary agreement, the records most appropriately belong to:",
+        "choices": [
+          "the analyst, because the analyst personally wrote the research.",
+          "the clients who received the recommendations from the firm.",
+          "the employer, because the records arose in the course of employment."
+        ],
+        "answer": 2,
+        "distractors": [
+          "Authorship does not confer ownership. Work done in the course of employment belongs to the employer.",
+          "Clients receive the recommendations, not the underlying files. The firm keeps the records so it can support its recommendations later.",
+          ""
+        ],
+        "solution": "Records created as part of a member's employment are the property of the employer. The member should leave them with the firm rather than take copies without permission."
+      }
     ]
   },
   {
@@ -303,6 +575,23 @@
       "Divestment is not required by the Standard, and a firm may impose its own stricter policy. The obligation in the Standards is to disclose.",
       "",
       "Whether the analysis is sound is a separate question. The reader is entitled to know about the interest and judge for themselves."
+    ],
+    "variants": [
+      {
+        "stem": "A member's employer is the lead underwriter of a bond issue by a company the member covers. The member is about to publish a positive report on the company. The member's most appropriate course of action is to:",
+        "choices": [
+          "disclose the underwriting role prominently in the report.",
+          "withhold the report until the offering has been completed.",
+          "publish without disclosure, because the analysis is independent."
+        ],
+        "answer": 0,
+        "distractors": [
+          "",
+          "Delay is not required by the Standard. Disclosure is how readers learn of the conflict.",
+          "Independence of the analysis does not remove the reader's right to know about the relationship and weigh it."
+        ],
+        "solution": "Members must disclose matters, including the employer's relationships with covered companies, that could reasonably be expected to impair objectivity. Prominent disclosure lets readers weigh the recommendation for themselves."
+      }
     ]
   },
   {
@@ -321,6 +610,23 @@
       "Sharing an average price still gives the personal account a share of a scarce opportunity that belonged to clients first.",
       "",
       "Immateriality to the manager is not the test. Priority runs to the client regardless of the personal order's size."
+    ],
+    "variants": [
+      {
+        "stem": "A manager wants to buy for a personal account a large-cap stock that clients also hold. All client orders in the stock have been completed, and the firm's pre-clearance process approves the personal trade. The manager's conduct is most likely:",
+        "choices": [
+          "a violation, because a manager may never own a security held by clients.",
+          "a violation, because personal trades must wait a fixed period after any client trade.",
+          "permissible, because client transactions came first and the personal trade followed."
+        ],
+        "answer": 2,
+        "distractors": [
+          "The Standard does not prohibit ownership of the same securities. It prohibits putting personal interests ahead of clients'.",
+          "No fixed waiting period is set by the Standards. What matters is that clients' trades come first and the firm's procedures are followed.",
+          ""
+        ],
+        "solution": "Client transactions must take precedence over personal ones. A personal trade placed after the clients' orders are complete, and approved under the firm's pre-clearance process, does not disadvantage clients."
+      }
     ]
   },
   {
@@ -339,6 +645,23 @@
       "The employer needs to know, but so does the person whose choice of adviser is being steered.",
       "The client needs to know, but the employer's interest in referral arrangements is also engaged.",
       ""
+    ],
+    "variants": [
+      {
+        "stem": "A member recommends a tax adviser to a client. The member receives no payment, benefit or other consideration from the adviser in connection with the referral. Under the Standard on referral fees, the member most likely:",
+        "choices": [
+          "must disclose to the employer and client whenever any referral is made.",
+          "must disclose to the client alone before the client engages the adviser.",
+          "has no disclosure obligation, because no consideration was received."
+        ],
+        "answer": 2,
+        "distractors": [
+          "The disclosure duty attaches to consideration received or paid for a referral, not to the referral itself.",
+          "Without any consideration there is nothing for a client to weigh, so the duty is not triggered for either party.",
+          ""
+        ],
+        "solution": "The Standard requires disclosure of any compensation, consideration or benefit received or paid for the referral of clients. Where none exists, no disclosure obligation arises."
+      }
     ]
   },
   {
@@ -357,6 +680,23 @@
       "",
       "There is no such thing as CFA Level II as a credential. Using the marks to describe progress implies a designation that does not exist.",
       "The designation belongs only to charterholders in good standing, and it is never qualified by a level."
+    ],
+    "variants": [
+      {
+        "stem": "A candidate has passed all three levels of the CFA Program but has not yet met the work experience requirement or been awarded the charter. The most appropriate description of their status is that they:",
+        "choices": [
+          "are a CFA charterholder, because all of the exams have been passed.",
+          "have passed all three levels of the CFA Program but are not a charterholder.",
+          "hold a designation called CFA Level III, having passed the final exam."
+        ],
+        "answer": 1,
+        "distractors": [
+          "The charter requires more than exam results, including work experience and membership. Passing the exams alone does not confer it.",
+          "",
+          "There is no designation called CFA Level III. Level numbers describe progress through the program, not a credential."
+        ],
+        "solution": "Only those who have met every requirement may use the CFA designation. A person who has passed all exams may truthfully say so, but must not imply that they hold the charter."
+      }
     ]
   },
   {
@@ -375,6 +715,23 @@
       "Materiality and client harm are not tests under the Standard. Dishonesty on a small scale still reflects on the member's integrity.",
       "",
       "The Standard applies to the conduct itself. A conviction or an employer's disciplinary action is not a precondition."
+    ],
+    "variants": [
+      {
+        "stem": "A member is fined for exceeding the speed limit on a public road. No dishonesty is involved and the offence has no connection with the member's professional activities. Under the Standard on misconduct, the member's conduct is most likely:",
+        "choices": [
+          "a violation, because any fine reflects on the member's integrity.",
+          "a violation, because the member must disclose the fine to clients.",
+          "not a violation, because it involves no dishonesty."
+        ],
+        "answer": 2,
+        "distractors": [
+          "The Standard targets dishonest, fraudulent or deceitful conduct and conduct reflecting on professional competence. It does not reach every legal infraction.",
+          "Clients have no claim on information about an unrelated minor offence, and the Standard imposes no such disclosure.",
+          ""
+        ],
+        "solution": "The Standard prohibits conduct involving dishonesty, fraud or deceit, or that reflects adversely on integrity or professional competence. A minor traffic offence with none of these features falls outside it."
+      }
     ]
   },
   {
@@ -388,11 +745,28 @@
       "a violation only if he also tells the group which options are correct."
     ],
     "answer": 1,
-    "solution": "Exam questions are confidential to CFA Institute. Describing specific questions undermines the integrity and validity of the exam for later candidates, whether or not answers are given and however the content was recalled. Discussing general topic areas is a different matter.",
+    "solution": "Exam questions are confidential to CFA Institute. Describing specific questions undermines the integrity and validity of the exam for later candidates, whether or not answers are given and however the content was recalled. Commenting on the exam's length or difficulty is a different matter.",
     "distractors": [
       "Leaving out the answers does not help. The confidential material is the question content itself.",
       "",
       "Revealing the answers is not the trigger. The content of specific questions is itself confidential, however it was recalled."
+    ],
+    "variants": [
+      {
+        "stem": "After sitting an exam, a candidate tells a study group that the exam felt long and the time pressure was intense, without describing any question or topic. The candidate's conduct is most likely:",
+        "choices": [
+          "a violation, because any discussion of the exam is prohibited.",
+          "permissible, because general impressions of difficulty or pace are not confidential content.",
+          "a violation, because candidates may discuss only their own personal results."
+        ],
+        "answer": 1,
+        "distractors": [
+          "The restriction covers specific exam content and topics tested, not every comment.",
+          "",
+          "No rule limits candidates to their own results. The confidentiality obligation attaches to the content of questions."
+        ],
+        "solution": "Specific questions, answer options and topics tested are confidential to CFA Institute. A general remark about length or pace reveals none of them."
+      }
     ]
   }
 ]

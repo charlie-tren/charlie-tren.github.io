@@ -65,6 +65,15 @@ def main() -> int:
         counts[key] = len(questions)
         for q in questions:
             check(q, key, seen_ids)
+            for n, v in enumerate(q.get("variants", []), 1):
+                alt = {**q, **v, "id": f"{q.get('id')}~{n}"}
+                alt.pop("variants")
+                if "exhibit" not in v:
+                    alt.pop("exhibit", None)
+                check(alt, key, seen_ids)
+                if v["stem"] == q["stem"]:
+                    errors.append(f"{key}/{alt['id']}: variant repeats the stem")
+                everything.append(alt)
         everything.extend(q for q in questions if "choices" in q and "answer" in q)
 
     bank_checks(everything)
@@ -168,8 +177,21 @@ def check(q, key, seen_ids) -> None:
     if not q["stem"].rstrip().endswith(":") and "?" not in q["stem"]:
         warnings.append(f"{where}: stem is neither a question nor a lead-in ending in a colon")
 
+    cells = []
+    if "exhibit" in q:
+        rows = q["exhibit"].get("rows") if isinstance(q["exhibit"], dict) else None
+        if not rows or len(rows) < 2 or len({len(r) for r in rows}) != 1 or len(rows[0]) < 2:
+            errors.append(f"{where}: an exhibit needs a header row and data rows of equal width")
+        else:
+            cells = [c for r in rows for c in r] + [q["exhibit"].get("title", "")]
+            if not all(isinstance(c, str) for c in cells):
+                errors.append(f"{where}: exhibit cells must be strings")
+                cells = []
+            elif "exhibit" not in stem:
+                errors.append(f"{where}: the stem never points to its exhibit")
+
     steps = q["solution"] if isinstance(q["solution"], list) else [q["solution"]]
-    for text in [q["stem"], *steps, *q["choices"], *q["distractors"]]:
+    for text in [q["stem"], *steps, *q["choices"], *q["distractors"], *cells]:
         if any(d in text for d in LONG_DASHES):
             errors.append(f"{where}: contains an em or en dash")
 

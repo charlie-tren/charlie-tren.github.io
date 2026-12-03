@@ -281,19 +281,48 @@
     "id": "fi-014",
     "ref": "Seniority and recovery",
     "calc": false,
-    "stem": "Ranking the following claims on the same issuer from highest to lowest expected recovery in a default, the correct order is most likely:",
+    "stem": "A credit analyst reviews three claims in the Halden group, summarised in Exhibit 1. Based on Exhibit 1, the order of expected recovery in a default, from highest to lowest, is most likely:",
     "choices": [
-      "senior secured, senior unsecured, subordinated.",
-      "senior unsecured, secured, subordinated.",
-      "subordinated, secured, senior unsecured."
+      "Holdings notes, Operations term loan, Operations notes.",
+      "Operations term loan, Holdings notes, Operations notes.",
+      "Operations term loan, Operations notes, Holdings notes."
     ],
-    "answer": 0,
-    "solution": "Secured claims rank first because they have recourse to specific collateral, then senior unsecured, then subordinated debt, which is paid only once the more senior classes are satisfied. Recovery rates in practice follow that order.",
+    "answer": 2,
+    "solution": "The term loan has first recourse to specific collateral. The Operations notes are unsecured but are claims on the operating entity itself, so they are paid from its assets before any value reaches its shareholder. The Holdings notes are structurally subordinated: Holdings can only recover what is left of Operations after Operations' own creditors are paid.",
     "distractors": [
-      "",
-      "Collateral is what puts secured above unsecured, so this reverses the top two.",
-      "Subordinated debt ranks last, not first. Its higher yield is compensation for exactly that."
-    ]
+      "Both sets of notes carry the same contractual ranking, but the Holdings notes are a claim on the parent, which sits behind all of the subsidiary's creditors. Collateral also puts the term loan first.",
+      "The two unsecured notes share a ranking label, but that does not put them level. Holdings is paid only from what remains in Operations after its creditors, so its notes rank last.",
+      ""
+    ],
+    "exhibit": {
+      "title": "Exhibit 1: Halden group debt claims",
+      "rows": [
+        [
+          "Claim",
+          "Issuer",
+          "Security",
+          "Ranking"
+        ],
+        [
+          "Term loan",
+          "Halden Operations Pty Ltd",
+          "First lien over plant and receivables",
+          "Senior secured"
+        ],
+        [
+          "Notes",
+          "Halden Operations Pty Ltd",
+          "None",
+          "Senior unsecured"
+        ],
+        [
+          "Notes",
+          "Halden Holdings Ltd",
+          "None; sole asset is its shares in Halden Operations",
+          "Senior unsecured"
+        ]
+      ]
+    }
   },
   {
     "id": "fi-016",

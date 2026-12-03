@@ -181,19 +181,48 @@
     "id": "dv-011",
     "ref": "Credit default swaps",
     "calc": false,
-    "stem": "An investor buys protection on a corporate issuer through a credit default swap. The position will most likely gain in value if:",
+    "stem": "An investor bought five-year credit protection some time ago on three issuers, each with the same notional and remaining maturity. Based on Exhibit 1, which position will most likely show the largest mark-to-market gain?",
     "choices": [
-      "the issuer's credit improves and spreads tighten.",
-      "risk-free rates rise while spreads are unchanged.",
-      "the issuer's credit quality deteriorates and its spreads widen."
+      "Issuer C, because its spread has been the most stable and so the cheapest to hold.",
+      "Issuer A, because its credit spread has widened by the most since inception.",
+      "Issuer B, because its spread is the highest and it is the riskiest credit."
     ],
-    "answer": 2,
-    "solution": "The protection buyer pays a periodic premium and receives a payout on a credit event, so the position behaves like a short position in the issuer's credit. Widening spreads mean the protection now costs more than the buyer is paying, which is a gain.",
+    "answer": 1,
+    "solution": "A protection buyer gains when the spread widens above the premium locked in. A has widened by 65bp, the largest move. B has tightened by 30bp, so protection is now cheaper than the premium paid, a loss. C has barely moved, so its gain is small.",
     "distractors": [
-      "Tightening spreads make the protection worth less than the premium being paid, which is a loss to the buyer.",
-      "A credit default swap is designed to isolate credit risk from interest rate risk, so a move in risk-free rates alone has little effect.",
-      ""
-    ]
+      "Stability means a roughly flat value. C widened by only 5bp, so the gain is much smaller than A's.",
+      "",
+      "A high spread level is not a gain. B's spread has tightened since inception, so the protection bought is now worth less than its cost."
+    ],
+    "exhibit": {
+      "title": "Exhibit 1: CDS spreads for the position's remaining maturity (bp)",
+      "rows": [
+        [
+          "",
+          "Issuer A",
+          "Issuer B",
+          "Issuer C"
+        ],
+        [
+          "Spread at inception",
+          "120",
+          "240",
+          "95"
+        ],
+        [
+          "Spread now",
+          "185",
+          "210",
+          "100"
+        ],
+        [
+          "Change",
+          "+65",
+          "-30",
+          "+5"
+        ]
+      ]
+    }
   },
   {
     "id": "dv-012",
