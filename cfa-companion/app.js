@@ -138,9 +138,8 @@
     var proto = window.location.protocol;
     if (proto !== "http:" && proto !== "https:") {
       el.loaderr.appendChild(para(null,
-        "This page was opened over " + proto + ", and browsers only allow it to read "
-        + "its questions over http or https. Open it at "
-        + "charlietrenorden.com/cfa-companion instead, or serve this folder."));
+        "The questions only load over http or https. Open it at "
+        + "charlietrenorden.com/cfa-companion, or serve this folder."));
       return;
     }
     el.loaderr.appendChild(para(null, "The question bank did not load: " + String(err)));
@@ -150,7 +149,7 @@
     var again = document.createElement("button");
     again.type = "button";
     again.className = "primary";
-    again.textContent = "Try again";
+    again.textContent = "Try Again";
     again.addEventListener("click", function () {
       document.body.classList.remove("failed");
       el.loaderr.hidden = true;
@@ -251,13 +250,13 @@
     // Without this the copy button was inert in exactly the states it has something
     // to say: with no key set, the first branch printed "not syncing" over it.
     if (detail && state !== "busy") text = detail;
-    else if (!store.key) text = "not syncing";
-    else if (state === "busy") text = "syncing";
-    else if (state === "bad") text = detail || "sync failed";
+    else if (!store.key) text = "Not syncing";
+    else if (state === "busy") text = "Syncing";
+    else if (state === "bad") text = detail || "Sync failed";
     else {
       var ago = store.syncedAt ? Math.round((Date.now() - store.syncedAt) / 60000) : null;
-      text = ago === null ? "not synced yet"
-        : ago < 1 ? "synced just now" : "synced " + ago + "m ago";
+      text = ago === null ? "Not synced yet"
+        : ago < 1 ? "Synced just now" : "Synced " + ago + "m ago";
     }
     Array.prototype.forEach.call(document.querySelectorAll(".syncstate"), function (e) {
       e.className = cls;
@@ -296,7 +295,7 @@
       })
       .catch(function (err) {
         syncing = false;
-        paintSync("bad", "sync failed, will retry");
+        paintSync("bad", "Sync failed. Retrying.");
         if (window.console) window.console.warn("sync:", err.message);
       });
   }
@@ -327,7 +326,7 @@
     el["pl-keysave"].addEventListener("click", function () {
       var v = el["pl-key"].value.trim();
       if (v && (v.length < 16 || v.length > 128)) {
-        paintSync("bad", "a key needs 16 characters or more");
+        paintSync("bad", "A key needs 16 characters or more");
         return;
       }
       store.key = v || null;
@@ -342,18 +341,18 @@
     // and selecting it out of a text field by hand is how it does not get done.
     el["pl-keycopy"].addEventListener("click", function () {
       var v = el["pl-key"].value.trim();
-      if (!v) { paintSync("bad", "no key to copy yet"); return; }
-      function done() { paintSync("ok", "key copied"); }
+      if (!v) { paintSync("bad", "No key to copy yet"); return; }
+      function done() { paintSync("ok", "Key copied"); }
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(v).then(done, function () {
-            el["pl-key"].select(); paintSync("ok", "key selected - press Ctrl+C");
+            el["pl-key"].select(); paintSync("ok", "Key selected. Press Ctrl+C.");
           });
           return;
         }
       } catch (e) { /* falls through to the select */ }
       el["pl-key"].select();
-      paintSync("ok", "key selected - press Ctrl+C");
+      paintSync("ok", "Key selected. Press Ctrl+C.");
     });
 
     el["pl-keynew"].addEventListener("click", function () {
@@ -525,13 +524,13 @@
     ring("ring-hours", RING_HOURS, done / target);
 
     if (left === null) {
-      el["pl-days"].textContent = "set a date";
-      el["pl-need"].textContent = "set a date";
+      el["pl-days"].textContent = "Set a date";
+      el["pl-need"].textContent = "-";
       el.dialmid.classList.add("small");
       ring("ring-days", RING_DAYS, 0);
     } else if (left < 0) {
-      el["pl-days"].textContent = "passed";
-      el["pl-need"].textContent = "done";
+      el["pl-days"].textContent = "Passed";
+      el["pl-need"].textContent = "Done";
       el.dialmid.classList.add("small");
       ring("ring-days", RING_DAYS, 1);
     } else {
@@ -1037,7 +1036,7 @@
 
     el["t-prev"].disabled = run.idx <= r[0];
     el["t-next"].textContent = run.idx >= r[1]
-      ? (run.sessions && run.session === 0 ? "End session" : "Finish")
+      ? (run.sessions && run.session === 0 ? "End Session" : "Finish")
       : "Next";
     window.scrollTo(0, 0);
   }
@@ -1183,9 +1182,8 @@
   }
 
   var MODE_NAMES = {
-    free: "Free run", drill: "Weak-topic drill", mistakes: "My mistakes",
-    review: "Due for review", custom: "Custom set", session: "Single session",
-    mock: "Full mock"
+    free: "Free Run", weak: "Weak Spots", custom: "Custom Set",
+    session: "Single Session", mock: "Full Mock"
   };
 
   function report() {
@@ -1197,12 +1195,12 @@
     var right = seen.filter(firstRight);
     var pct = seen.length ? Math.round(100 * right.length / seen.length) : 0;
 
-    el["r-pct"].textContent = seen.length ? pct + "%" : "no answers";
+    el["r-pct"].textContent = seen.length ? pct + "%" : "No answers";
     el["r-count"].textContent = right.length + " of " + seen.length + " correct" +
       (seen.length < pool.length ? ", " + (pool.length - seen.length) + " left blank" : "");
     el["r-verdict"].textContent = seen.length
-      ? "The minimum passing score is not published. The line at 70% is the reference the official score report draws, not a pass mark."
-      : "Nothing was answered, so there is nothing to score.";
+      ? "CFA Institute does not publish a pass mark. The 70% line is the one its score reports draw."
+      : "No answers to score.";
 
     var acc = blankTally();
     pool.forEach(function (id) {
@@ -1379,7 +1377,7 @@
       if (q.distractors.filter(function (w) { return w; }).length) {
         var det = document.createElement("details");
         var sum = document.createElement("summary");
-        sum.textContent = "Why the other two are tempting";
+        sum.textContent = "Why the Other Two Are Tempting";
         det.appendChild(sum);
         q.distractors.forEach(function (why, i) {
           if (why) det.appendChild(para(null, why, LETTERS[i]));
@@ -1412,25 +1410,27 @@
         .filter(function (m) { return m > 0; }));
       el["p-answered"].textContent = String(n);
       el["p-acc"].textContent = Math.round(100 * ok / n) + "%";
-      el["p-pace"].textContent = med ? Math.round(med / 1000) + "s" : "not timed";
+      el["p-pace"].textContent = med ? Math.round(med / 1000) + "s" : "Not timed";
       var w = weakestTopicForDisplay();
-      el["p-weak"].textContent = w ? topicMeta(w).short : "all level";
+      el["p-weak"].textContent = w ? topicMeta(w).short : "All level";
       var acc = statsByTopic();
       drawTopicChart(el["h-topic"], acc);
       drawPaceChart(el["h-pace"], acc);
     }
 
-    var wrong = wrongIds().length;
-    var due = dueIds().length;
+    var wrong = wrongIds();
+    var due = dueIds().filter(function (id) { return wrong.indexOf(id) < 0; }).length;
     var total = allQuestions().length;
 
     el.banksize.textContent = total + " questions in the bank, weighted to the "
       + "exam's topic split.";
 
-    setMode("mistakes", wrong > 0,
-      wrong ? wrong + " to revisit." : "Only questions you last got wrong.");
-    setMode("review", due > 0,
-      due ? due + " due today." : "Spaced repetition on what you have seen.");
+    var parts = [];
+    if (wrong.length) parts.push(wrong.length + " missed");
+    if (due) parts.push(due + " due for review");
+    setMode("weak", store.attempts.length > 0, parts.length
+      ? parts.join(", ") + (wrong.length + due < WEAK_MIN ? ", then your weakest topic." : ".")
+      : "Questions you missed, reviews due, then your weakest topic.");
     setMode("session", total >= index.session_size,
       total >= index.session_size
         ? "90 questions, 2h15, no feedback until the end."
@@ -1630,36 +1630,26 @@
       });
       return;
     }
-    if (mode === "drill") {
-      startRun({
-        mode: "drill",
-        items: (function () {
-          var all = allQuestions([weakestTopic()]);
-          var up = awake(all);
-          return preferUnseen(up.length ? up : all).slice(0, 10);
-        })(),
-        strict: false,
-        minutes: 0
-      });
-      return;
-    }
-    if (mode === "mistakes") {
-      startRun({
-        mode: "mistakes",
-        items: shuffle(wrongIds().map(function (id) { return byId[id]; })),
-        strict: false,
-        minutes: 0
-      });
-      return;
-    }
-    if (mode === "review") {
-      startRun({
-        mode: "review",
-        items: shuffle(dueIds().map(function (id) { return byId[id]; })),
-        strict: false,
-        minutes: 0
+    if (mode === "weak") startRun({ mode: "weak", items: weakSpots(), strict: false, minutes: 0 });
+  }
+
+  /* Last answered wrong, then due for review, then the weakest topic until there
+     are WEAK_MIN. Capped at WEAK_MAX. */
+  var WEAK_MIN = 10, WEAK_MAX = 20;
+  function weakSpots() {
+    var out = [], taken = {};
+    function add(list, cap) {
+      list.forEach(function (q) {
+        if (out.length < cap && !taken[q.id]) { taken[q.id] = true; out.push(q); }
       });
     }
+    function qs(ids) { return shuffle(ids.map(function (id) { return byId[id]; })); }
+    add(qs(wrongIds()), WEAK_MAX);
+    add(qs(dueIds()), WEAK_MAX);
+    var all = allQuestions([weakestTopic()]);
+    var up = awake(all);
+    add(preferUnseen(up.length ? up : all), WEAK_MIN);
+    return out;
   }
 
   function drawOverview(filter) {

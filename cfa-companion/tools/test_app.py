@@ -267,7 +267,7 @@ def main() -> int:
         page.wait_for_selector("#report:not([hidden])")
         check("report renders", page.locator("#report").is_visible())
         what = page.text_content("#r-what")
-        check("the report says what was sat", what == "Free run, 3 questions", what)
+        check("the report says what was sat", what == "Free Run, 3 questions", what)
         counts = page.evaluate("() => Array.from(document.querySelectorAll('#r-topic .nq')).map(e => e.textContent)")
         check("each topic bar carries its question count", len(counts) >= 1 and all(counts), str(counts))
         bars = page.evaluate("() => document.querySelectorAll('#r-topic .bar').length")
@@ -307,17 +307,31 @@ def main() -> int:
         check("history survives a reload", page.inner_text("#p-answered") == "3",
               page.inner_text("#p-answered"))
 
-        # --- mistakes and review modes gate on having something to show ---------
-        mistakes_enabled = page.evaluate("() => !document.querySelector(\"[data-mode='mistakes']\").disabled")
-        wrong_stored = page.evaluate(
+        # --- weak spots: misses first, then the weakest topic up to ten ---------
+        wrong_ids = page.evaluate(
             "() => { const s = JSON.parse(localStorage.getItem('cfa-companion.v1'));"
             " const last = {}; s.attempts.forEach(a => last[a.q] = a.ok);"
-            " return Object.values(last).filter(v => v === false).length; }"
+            " return Object.keys(last).filter(k => last[k] === false); }"
         )
-        check("mistakes mode matches the stored wrong answers",
-              mistakes_enabled == (wrong_stored > 0), f"{wrong_stored} wrong, enabled={mistakes_enabled}")
-        review_enabled = page.evaluate("() => !document.querySelector(\"[data-mode='review']\").disabled")
-        check("nothing is due for review on the same day", not review_enabled)
+        weak_copy = page.inner_text("[data-mode='weak'] span")
+        want = f"{len(wrong_ids)} missed, then your weakest topic." if wrong_ids else "Questions you missed"
+        check("weak spots counts the misses", weak_copy.startswith(want), weak_copy)
+        check("weak spots says nothing is due on the same day", "due" not in weak_copy or not wrong_ids, weak_copy)
+        wp = browser.new_page()
+        wp.goto(url, wait_until="networkidle")
+        fresh_off = wp.evaluate("() => document.querySelector(\"[data-mode='weak']\").disabled")
+        check("weak spots is off before any answers", fresh_off)
+        wp.close()
+        page.click("[data-mode='weak']")
+        page.wait_for_selector("#test:not([hidden])")
+        ids = page.evaluate("() => window.CFA_COMPANION.peek().ids")
+        check("weak spots puts the misses first", sorted(ids[:len(wrong_ids)]) == sorted(wrong_ids), f"{ids[:5]} vs {wrong_ids}")
+        check("weak spots fills to ten", len(ids) == max(10, len(wrong_ids)), str(len(ids)))
+        check("weak spots has no repeats", len(set(ids)) == len(ids))
+        page.click("#t-end")
+        page.wait_for_selector("#report:not([hidden])")
+        page.click("#r-done")
+        page.wait_for_selector("#home:not([hidden])")
 
         # --- strict mode --------------------------------------------------------
         page.click("[data-mode='custom']")
@@ -480,7 +494,7 @@ def main() -> int:
         # A perfect mock leaves every topic at 100%, so naming one of them the
         # weakest would invent a weakness the answers do not show.
         check("no weakest topic is named when every topic is level",
-              page.inner_text("#p-weak") == "all level", page.inner_text("#p-weak"))
+              page.inner_text("#p-weak") == "All level", page.inner_text("#p-weak"))
 
         check("still no console errors", not errors, "; ".join(errors[:3]))
 

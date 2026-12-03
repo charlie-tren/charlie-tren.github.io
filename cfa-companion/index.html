@@ -64,13 +64,13 @@
               stroke-linecap="round" id="ring-days" stroke-dasharray="452" stroke-dashoffset="452"></circle>
           </svg>
           <div class="dialmid" id="dialmid">
-            <b id="pl-days">set a date</b><span>days to go</span>
+            <b id="pl-days">Set a date</b><span>days to go</span>
           </div>
         </div>
         <div class="planright">
           <div class="planstats">
             <div class="stat"><span class="figure" id="pl-done">0h</span><span class="cap"><i class="dot hours"></i><span id="pl-donecap">of 300 hours</span></span></div>
-            <div class="stat"><span class="figure" id="pl-need">set a date</span><span class="cap">hours a day needed</span></div>
+            <div class="stat"><span class="figure" id="pl-need">-</span><span class="cap">hours a day needed</span></div>
             <div class="stat"><span class="figure" id="pl-today">0m</span><span class="cap">today</span></div>
           </div>
           <div class="calwrap" id="calwrap" hidden>
@@ -80,7 +80,7 @@
         </div>
       </div>
       <div class="planfoot">
-        <span class="syncstate" id="pl-sync">not syncing</span>
+        <span class="syncstate" id="pl-sync">Not syncing</span>
         <button type="button" class="chip" id="to-settings">Settings</button>
       </div>
     </section>
@@ -89,28 +89,26 @@
       <div class="stat"><span class="figure" id="p-answered">0</span><span class="cap">answered</span></div>
       <div class="stat"><span class="figure" id="p-acc">0%</span><span class="cap">correct</span></div>
       <div class="stat"><span class="figure" id="p-pace">0s</span><span class="cap">median pace</span></div>
-      <div class="stat"><span class="figure" id="p-weak">none yet</span><span class="cap">weakest topic</span></div>
+      <div class="stat"><span class="figure" id="p-weak">None yet</span><span class="cap">weakest topic</span></div>
     </div>
 
     <h2>Practice</h2>
     <ul class="modes" id="modes">
-      <li><button type="button" data-mode="free">Free run<span>Keep answering. All topics or one.</span></button></li>
-      <li><button type="button" data-mode="drill">Weak-topic drill<span>Ten questions where you score lowest.</span></button></li>
-      <li><button type="button" data-mode="mistakes">My mistakes<span>Only questions you last got wrong.</span></button></li>
-      <li><button type="button" data-mode="review">Due for review<span>Spaced repetition on what you have seen.</span></button></li>
-      <li><button type="button" data-mode="custom">Custom set<span>Choose topics, length and timing.</span></button></li>
+      <li><button type="button" data-mode="free">Free Run<span>Keep answering. All topics or one.</span></button></li>
+      <li><button type="button" data-mode="weak">Weak Spots<span>Questions you missed, reviews due, then your weakest topic.</span></button></li>
+      <li><button type="button" data-mode="custom">Custom Set<span>Choose topics, length and timing.</span></button></li>
     </ul>
 
     <h2>Exam Conditions</h2>
     <ul class="modes" id="strictmodes">
-      <li><button type="button" data-mode="session">Single session<span>90 questions, 2h15, no feedback until the end.</span></button></li>
-      <li><button type="button" data-mode="mock">Full mock<span>180 questions in two timed sessions, weighted like the exam.</span></button></li>
+      <li><button type="button" data-mode="session">Single Session<span>90 questions, 2h15, no feedback until the end.</span></button></li>
+      <li><button type="button" data-mode="mock">Full Mock<span>180 questions in two timed sessions, weighted like the exam.</span></button></li>
     </ul>
 
     <p class="banksize" id="banksize"></p>
 
     <form id="builder" class="builder" hidden>
-      <h3>Custom set</h3>
+      <h3>Custom Set</h3>
       <fieldset class="topics" id="b-topics"><legend>Topics</legend></fieldset>
       <div class="brow">
         <label for="b-count">Questions</label>
@@ -129,7 +127,7 @@
     </form>
 
     <div id="topicpick" class="builder" hidden>
-      <h3>Free run</h3>
+      <h3>Free Run</h3>
       <fieldset class="topics one" id="f-topics"><legend>Topic</legend></fieldset>
       <div class="brow bactions">
         <button type="button" class="primary" id="f-start">Start</button>
@@ -141,8 +139,8 @@
 
     <section id="history" class="history" hidden>
       <h2>Where You Stand</h2>
-      <figure class="chart"><figcaption>Accuracy by topic, all attempts</figcaption><div id="h-topic"></div></figure>
-      <figure class="chart"><figcaption>Median seconds a question, against the 90 second budget</figcaption><div id="h-pace"></div></figure>
+      <figure class="chart"><figcaption>Accuracy by Topic</figcaption><div id="h-topic"></div></figure>
+      <figure class="chart"><figcaption>Median Seconds per Question</figcaption><div id="h-pace"></div></figure>
     </section>
   </section>
 
@@ -181,7 +179,7 @@
 
     <aside class="overview" id="t-ovpanel" hidden>
       <div class="ovhead">
-        <strong>Section overview</strong>
+        <strong>Section Overview</strong>
         <button type="button" class="chip" id="ov-close">Close</button>
       </div>
       <div class="ovfilters" role="group" aria-label="Filter questions">
@@ -202,40 +200,46 @@
     </div>
 
     <h2>Your Exam</h2>
+    <div class="setgroup">
     <div class="planrow">
       <label for="pl-exam">Exam date</label>
       <input type="date" id="pl-exam">
+    </div>
+    <div class="planrow">
       <label for="pl-target">Target</label>
       <input type="number" id="pl-target" min="1" max="2000" step="10" value="300">
       <span class="unit">hours</span>
     </div>
     <div class="planrow">
       <label for="pl-key">Sync key</label>
-      <input type="text" id="pl-key" autocomplete="off" spellcheck="false" placeholder="paste the key from your other device">
+      <input type="text" id="pl-key" autocomplete="off" spellcheck="false" placeholder="From your other device">
       <button type="button" class="ghost small" id="pl-keycopy">Copy</button>
       <button type="button" class="ghost small" id="pl-keysave">Use</button>
-      <button type="button" class="ghost small" id="pl-keynew">New key</button>
-      <span class="syncstate">not syncing</span>
+      <button type="button" class="ghost small" id="pl-keynew">New Key</button>
+      <span class="syncstate">Not syncing</span>
     </div>
     <div class="planrow">
       <label for="pl-extra">Hours studied off the site</label>
       <input type="number" id="pl-extra" min="0" max="24" step="0.25" placeholder="1.5">
       <button type="button" class="ghost small" id="pl-addbtn">Add</button>
-      <button type="button" class="ghost small" id="pl-resetbtn">Reset the clock</button>
+      <button type="button" class="ghost small" id="pl-resetbtn">Reset the Clock</button>
+    </div>
     </div>
 
     <h2>Answers</h2>
+    <div class="setgroup">
     <div class="planrow">
-      <button type="button" class="ghost small" id="wipe">Clear my history</button>
-      <span class="unit">every answer and timing stored in this browser</span>
+      <button type="button" class="ghost small" id="wipe">Clear My History</button>
+      <span class="unit">Every answer and timing stored in this browser</span>
+    </div>
     </div>
   </section>
 
   <!-- Break between mock sessions -->
   <section id="break" class="screen" hidden>
     <h2>End of the First Session</h2>
-    <p>You answered <strong id="br-count"></strong>. On the day there is an optional break here, and once the second session starts the first cannot be revisited.</p>
-    <p><button type="button" class="primary" id="br-go">Start the second session</button></p>
+    <p>You answered <strong id="br-count"></strong>. The exam has an optional break here. Once the second session starts, you cannot go back to the first.</p>
+    <p><button type="button" class="primary" id="br-go">Start the Second Session</button></p>
   </section>
 
   <!-- Report -->
@@ -246,27 +250,27 @@
       <div class="verdict" id="r-verdict"></div>
     </div>
     <figure class="chart">
-      <figcaption>By topic, against the 70% reference line</figcaption>
+      <figcaption>Accuracy by Topic</figcaption>
       <div id="r-topic"></div>
     </figure>
     <figure class="chart">
-      <figcaption>Median seconds a question, against the 90 second budget</figcaption>
+      <figcaption>Median Seconds per Question</figcaption>
       <div id="r-pace"></div>
     </figure>
     <h2>Every Question</h2>
     <div class="rfilters" role="group" aria-label="Filter the review">
       <button type="button" class="chip on" data-rfilter="all">All</button>
       <button type="button" class="chip" data-rfilter="wrong">Wrong</button>
-      <button type="button" class="chip" data-rfilter="slow">Over 90 seconds</button>
+      <button type="button" class="chip" data-rfilter="slow">Over 90 Seconds</button>
     </div>
     <div class="review" id="r-review"></div>
-    <p><button type="button" class="primary" id="r-done">Back to the start</button></p>
+    <p><button type="button" class="primary" id="r-done">Back to the Start</button></p>
   </section>
 
 </main>
 
 <footer class="wrap site">
-  <p class="tm">Every question is written from scratch, nothing reproduced from the curriculum or any prep provider. CFA<sup>&reg;</sup> and Chartered Financial Analyst<sup>&reg;</sup> are registered trademarks of CFA Institute, which is not affiliated with this site and does not endorse it.</p>
+  <p class="tm">Every question is original. None is taken from the curriculum or a prep provider. CFA<sup>&reg;</sup> and Chartered Financial Analyst<sup>&reg;</sup> are registered trademarks of CFA Institute, which is not affiliated with this site and does not endorse it.</p>
 </footer>
 
 <script src="bank.js"></script>
