@@ -1073,7 +1073,7 @@
     var picked = pickAt();
     var ok = picked === q.answer;
     var f = el["t-feedback"];
-    f.className = "feedback " + (ok ? "ok" : "no");
+    f.className = "feedback pane " + (ok ? "ok" : "no");
     f.textContent = "";
     f.appendChild(para("ref", q.ref));
     f.appendChild(para("verd", ok ? "Correct." : "Not right. The answer is " + LETTERS[q.answer] + "."));

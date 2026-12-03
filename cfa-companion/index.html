@@ -160,20 +160,24 @@
       </span>
     </div>
 
-    <article class="q">
-      <div id="t-exhibit" hidden></div>
-      <div class="stem" id="t-stem"></div>
-      <ol class="choices" id="t-choices"></ol>
-    </article>
+    <div class="qgrid">
+      <article class="q pane">
+        <div id="t-exhibit" hidden></div>
+        <div class="stem" id="t-stem"></div>
+        <ol class="choices" id="t-choices"></ol>
+      </article>
 
-    <div class="feedback" id="t-feedback" hidden></div>
+      <div class="qside">
+        <div class="feedback pane" id="t-feedback" hidden></div>
 
-    <nav class="qnav">
-      <button type="button" id="t-prev" class="ghost">Previous</button>
-      <button type="button" id="t-hide" class="ghost" hidden>Hide For Now</button>
-      <button type="button" id="t-lucky" class="ghost" hidden>Lucky Guess</button>
-      <button type="button" id="t-next" class="primary">Next</button>
-    </nav>
+        <nav class="qnav">
+          <button type="button" id="t-prev" class="ghost">Previous</button>
+          <button type="button" id="t-hide" class="ghost" hidden>Hide For Now</button>
+          <button type="button" id="t-lucky" class="ghost" hidden>Lucky Guess</button>
+          <button type="button" id="t-next" class="primary">Next</button>
+        </nav>
+      </div>
+    </div>
 
     <aside class="overview" id="t-ovpanel" hidden>
       <div class="ovhead">

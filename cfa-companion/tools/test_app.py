@@ -629,6 +629,31 @@ def main() -> int:
         check("a question without an exhibit shows no table", not stale_tables, str(stale_tables))
         sp.close()
 
+        # Desktop: question pane left, solution pane right, all on one screen.
+        # Phone: the same answered question keeps Next pinned to the bottom.
+        lp = browser.new_page(viewport={"width": 1280, "height": 800})
+        lp.goto(url, wait_until="networkidle")
+        lp.click("[data-mode='free']")
+        lp.click("#f-start")
+        lp.click("#t-choices .choice >> nth=0")
+        lp.wait_for_selector("#t-feedback:visible")
+        q, fb = (lp.locator(s).bounding_box() for s in (".qgrid > .q", "#t-feedback"))
+        check("the solution sits beside the question on a desktop", fb["x"] > q["x"] + q["width"] - 1, f"{q} {fb}")
+        radius = lp.evaluate("() => getComputedStyle(document.getElementById('t-feedback')).borderTopRightRadius")
+        check("the solution keeps its pane once marked", radius == "18px", radius)
+        rows = lp.evaluate("() => new Set([...document.querySelectorAll('.qnav button')].filter(b => b.offsetParent)"
+                           ".map(b => Math.round(b.getBoundingClientRect().height))).size")
+        check("no nav button wraps onto two lines", rows == 1, str(rows))
+        bottom = lp.evaluate("() => Math.max(...[...document.querySelectorAll('.qgrid > .q, .qside > *')]"
+                             ".filter(e => e.offsetParent).map(e => e.getBoundingClientRect().bottom))")
+        check("an answered question fits one 1280x800 screen", bottom <= 800, str(round(bottom)))
+        lp.set_viewport_size({"width": 390, "height": 700})
+        lp.evaluate("() => window.scrollTo(0, 0)")
+        tall = lp.evaluate("() => document.documentElement.scrollHeight > innerHeight + 50")
+        nav = lp.locator(".qnav").bounding_box()
+        check("Next stays pinned to the bottom on a phone", not tall or 600 < nav["y"] + nav["height"] <= 701, str(nav))
+        lp.close()
+
         # Every block sits in the same column. A margin shorthand on the footer
         # once reset .wrap's auto side margins and pushed it flush left, which no
         # DOM assertion elsewhere would have noticed.

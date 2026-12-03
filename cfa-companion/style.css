@@ -2,21 +2,20 @@
   --font-title: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-body: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
-  --bg: #111113;
-  --panel: #1c1c1e;
-  --panel-2: #161618;
+  --bg: #0c0c1a;
+  --panel: rgba(255, 255, 255, 0.07);
   --ink: #ffffff;
   --ink-2: #b6b6bb;
   --ink-3: #7c7c80;
-  --rule: #2a2a2e;
-  --rule-2: #3a3a40;
+  --rule: rgba(255, 255, 255, 0.12);
+  --rule-2: rgba(255, 255, 255, 0.22);
 
-  --accent: #30d158;
+  --accent: #5ef0c8;
   --accent-2: #ff9f0a;
-  --on-accent: #10220f;
-  --good: #30d158;
+  --on-accent: #062a22;
+  --good: #5ef0c8;
   --mid: #ff9f0a;
-  --bad: #ff453a;
+  --bad: #ff6b8b;
   --flag: #ff9f0a;
 }
 
@@ -26,7 +25,11 @@ html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
-  background: var(--bg);
+  background:
+    radial-gradient(1200px 700px at 15% 0%, #3b2a8f 0%, transparent 60%),
+    radial-gradient(900px 600px at 100% 30%, #0e6e7a 0%, transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
   color: var(--ink);
   font: 400 1.0625rem/1.6 var(--font-body);
 }
@@ -54,13 +57,16 @@ header.wrap { padding-top: 1.1rem; }
 
 .home {
   flex: none;
+  padding: 0.48rem 0.95rem;
+  border: 1px solid var(--rule-2);
+  border-radius: 999px;
   font: 400 0.9rem/1 var(--font-body);
-  color: var(--ink-3);
+  color: var(--ink-2);
   text-decoration: none;
   letter-spacing: 0.01em;
 }
-.home:hover { color: var(--accent); }
-.home .back { display: inline-block; font-size: calc(1em + 1.5px); position: relative; top: -1.5px; }
+.home:hover { border-color: var(--ink-3); color: var(--ink); }
+.home .back { display: inline-block; font-size: calc(1em + 1.5px); position: relative; top: -1px; }
 
 h1 {
   display: flex;
@@ -360,7 +366,17 @@ body.failed .history { display: none; }
 .chip.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .chip.flagged { border-color: var(--flag); color: var(--flag); }
 
-.q { margin: 1rem 0 0; }
+.qgrid { display: grid; gap: 1rem; margin: 1rem 0 2rem; }
+.qside { display: contents; }
+.pane {
+  min-width: 0;
+  padding: 1.25rem;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--rule);
+  border-radius: 18px;
+  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(22px);
+}
 .stem { font-size: 1.06rem; line-height: 1.62; }
 .stem mark { background: rgba(226, 197, 96, 0.45); color: inherit; }
 
@@ -371,8 +387,10 @@ body.failed .history { display: none; }
 .exhibit tr:first-child th { color: var(--ink-2); font-weight: 600; border-bottom-color: var(--rule-2); }
 .exhibit th[scope="row"], .exhibit tr:first-child th:first-child { text-align: left; font-weight: 400; color: var(--ink-2); }
 .exhibit td { color: var(--ink); }
+.q .exhibit table { width: 100%; max-width: 30rem; }
+.q .exhibit tr:last-child > * { border-bottom: 0; }
 
-.choices { list-style: none; margin: 1.2rem 0 0; padding: 0; display: grid; gap: 0.45rem; }
+.choices { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 0.45rem; }
 .choices li { display: flex; align-items: stretch; gap: 0.4rem; }
 .choice {
   flex: 1;
@@ -381,9 +399,9 @@ body.failed .history { display: none; }
   align-items: baseline;
   text-align: left;
   padding: 0.7rem 0.9rem;
-  background: var(--panel);
+  background: rgba(255, 255, 255, 0.05);
   border: 1px solid var(--rule);
-  border-radius: 8px;
+  border-radius: 12px;
   color: var(--ink);
   font: 400 1rem/1.5 var(--font-body);
   cursor: pointer;
@@ -410,14 +428,7 @@ body.failed .history { display: none; }
 }
 .strike:hover { color: var(--ink); border-color: var(--rule-2); }
 
-.feedback {
-  margin: 1.2rem 0 0;
-  padding: 1rem 1.1rem;
-  background: var(--panel);
-  border: 1px solid var(--rule);
-  border-left: 3px solid var(--rule-2);
-  border-radius: 6px;
-}
+.feedback { border-left: 3px solid var(--rule-2); }
 .feedback.ok { border-left-color: var(--good); }
 .feedback.no { border-left-color: var(--bad); }
 .feedback .verd { font: 600 0.95rem/1.3 var(--font-body); margin: 0 0 0.5rem; }
@@ -439,9 +450,25 @@ body.failed .history { display: none; }
 .feedback .why { color: var(--ink-2); font-size: 0.93rem; }
 .feedback .why b { color: var(--ink); font-weight: 600; }
 
-.qnav { display: flex; gap: 0.5rem; margin: 1.4rem 0 2rem; }
+.qnav { display: flex; gap: 0.5rem; }
 .qnav button { min-width: 7rem; }
 .qnav .primary { margin-left: auto; }
+
+/* Desktop: the whole question, its answers and the solution on one screen. */
+@media (min-width: 60rem) {
+  body:has(#test:not([hidden])) .wrap { max-width: 78rem; }
+  body:has(#test:not([hidden])) header.wrap { padding-top: 0.9rem; }
+  body:has(#test:not([hidden])) h1 { font-size: 1.55rem; margin: 0; }
+  body:has(#test:not([hidden])) .standfirst { display: none; }
+  .testbar { margin: 0.5rem 0 0; padding: 0.45rem 0; }
+  .qgrid { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
+  .qside { display: grid; gap: 1rem; align-content: start; min-width: 0; }
+  .qside .qnav button { min-width: 0; white-space: nowrap; }
+  .stem { font-size: 1rem; line-height: 1.55; }
+  .q .exhibit th, .q .exhibit td { padding-top: 0.26rem; padding-bottom: 0.26rem; }
+  .choice { padding: 0.55rem 0.85rem; font-size: 0.96rem; }
+  .feedback p, .steps { font-size: 0.93rem; }
+}
 
 /* Overview panel */
 
@@ -588,7 +615,9 @@ footer.site sup { font-size: 0.7em; }
      them, link above title as on every other project page. column-reverse gets
      that order without moving the link back up the document. */
   .topline { display: flex; flex-direction: column-reverse; align-items: stretch; }
-  .home { display: block; text-align: right; }
+  .home { align-self: flex-end; }
+  .pane { padding: 1.1rem; }
+  .qgrid { gap: 0.9rem; margin: 0.9rem 0 0; }
   h1 { font-size: 2.1rem; margin-top: 0.7rem; }
   .progress { grid-template-columns: 1fr 1fr; gap: 0.7rem 0.5rem; }
   /* The hero is a row only where there is room for one. */
@@ -606,7 +635,7 @@ footer.site sup { font-size: 0.7em; }
   .axis { grid-template-columns: 5.2rem 1fr 2.5rem; gap: 0.45rem; }
   .bar .lab { font-size: 0.8rem; }
   #r-pct { font-size: 2.4rem; }
-  .qnav { flex-wrap: wrap; position: sticky; bottom: 0; z-index: 2; margin: 1rem 0 0; padding: 0.6rem 0 0.8rem; background: var(--bg); border-top: 1px solid var(--rule); }
+  .qnav { flex-wrap: wrap; position: sticky; bottom: 0; z-index: 2; padding: 0.6rem 0 0.8rem; background: rgba(12, 12, 26, 0.85); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-top: 1px solid var(--rule); }
   .qnav button { min-width: 0; flex: 1 1 calc(50% - 0.25rem); }
   .exhibit table { font-size: 0.82rem; }
   .exhibit th, .exhibit td { padding: 0.3rem 0.55rem 0.3rem 0; }
