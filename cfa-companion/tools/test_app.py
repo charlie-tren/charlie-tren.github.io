@@ -21,6 +21,14 @@ PORT = 0          # an ephemeral port: another session may hold a fixed one
 
 results = []
 
+# Every visible text element's size and weight, outside the masthead. The page is held
+# to one scale of five sizes and two weights (personal-site-style, type audit).
+TYPE_JS = """() => [...document.querySelectorAll('body *')]
+  .filter(e => !e.closest('h1, .topline, .home, sup') && e.getClientRects().length
+    && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()))
+  .map(e => { const c = getComputedStyle(e); return [c.fontSize, c.fontWeight]; })"""
+type_seen = set()
+
 
 def check(name, condition, detail=""):
     results.append((name, bool(condition), detail))
@@ -114,9 +122,11 @@ def main() -> int:
 
         # The controls live behind Settings now, so the figures on home have to be
         # read there and the inputs driven here.
+        type_seen.update(map(tuple, page.evaluate(TYPE_JS)))
         page.click("#to-settings")
         page.wait_for_selector("#settings:not([hidden])")
         check("settings holds the controls", page.locator("#pl-exam").is_visible())
+        type_seen.update(map(tuple, page.evaluate(TYPE_JS)))
         check("home is put away while settings is open", page.locator("#home").is_hidden())
         page.fill("#pl-extra", "10")
         page.click("#pl-addbtn")
@@ -254,6 +264,7 @@ def main() -> int:
         want = ("1" if "ok" in cls else "0") + " of 1 right"
         check("practice keeps a running score in the header", want.upper() in pos.upper(), pos)
 
+        type_seen.update(map(tuple, page.evaluate(TYPE_JS)))
         page.click("#t-next")
         page.wait_for_selector("#t-feedback", state="hidden")
         check("feedback clears on the next question", page.locator("#t-feedback").is_hidden())
@@ -275,7 +286,8 @@ def main() -> int:
         pcts = page.evaluate("() => Array.from(document.querySelectorAll('#r-topic .val')).map(e => parseInt(e.textContent))")
         check("topic bars run weakest first", pcts == sorted(pcts), str(pcts))
         lines = page.evaluate("() => document.querySelectorAll('#r-topic .bar:first-child .refline').length")
-        check("topic bars carry both reference lines", lines == 2, f"{lines} lines")
+        check("topic bars carry the 70% line only", lines == 1, f"{lines} lines")
+        type_seen.update(map(tuple, page.evaluate(TYPE_JS)))
         hard = page.evaluate(
             "() => document.querySelector('#r-topic .bar:first-child .refline.hard').style.left"
         )
@@ -299,6 +311,28 @@ def main() -> int:
         page.wait_for_selector("#home:not([hidden])")
         check("progress strip appears once there is history", page.locator("#progress").is_visible())
         check("history charts appear", page.locator("#history").is_visible())
+        check("home has no pace chart", page.locator("#h-pace").count() == 0)
+        type_seen.update(map(tuple, page.evaluate(TYPE_JS)))
+        drills = page.evaluate(
+            "() => [...document.querySelectorAll('#h-topic .bar')].map(r =>"
+            " [parseInt(r.querySelector('.val').textContent), !!r.querySelector('.pill')])"
+        )
+        check("drill sits only on the weakest three under 70%",
+              all(not d or (i < 3 and v < 70) for i, (v, d) in enumerate(drills))
+              and all(d for i, (v, d) in enumerate(drills) if i < 3 and v < 70), str(drills))
+        if any(d for v, d in drills):
+            saved = page.evaluate("() => localStorage.getItem('cfa-companion.v1')")
+            dp = browser.new_page(viewport={"width": 1100, "height": 900})
+            dp.goto(url, wait_until="networkidle")
+            dp.evaluate("(v) => localStorage.setItem('cfa-companion.v1', v)", saved)
+            dp.reload(wait_until="networkidle")
+            topic = dp.evaluate("() => document.querySelector('#h-topic .pill').dataset.topic")
+            dp.click("#h-topic .pill >> nth=0")
+            dp.wait_for_selector("#test:not([hidden])")
+            off = dp.evaluate("(t) => window.CFA_COMPANION.peek().ids.filter(id =>"
+                              " !(window.BANK.topics[t] || []).some(q => q.id === id)).length", topic)
+            check("drill starts a run on that topic alone", off == 0, f"{off} off-topic")
+            dp.close()
         answered = page.inner_text("#p-answered")
         check("answered count is right", answered == "3", answered)
 
@@ -684,6 +718,10 @@ def main() -> int:
             over = page.evaluate("() => document.documentElement.scrollWidth > window.innerWidth + 1")
             check(f"no horizontal scroll at {w}px", not over)
 
+        sizes = sorted({sz for sz, _ in type_seen}, key=lambda x: float(x[:-2]))
+        weights = sorted({w for _, w in type_seen})
+        check("one type scale: five sizes or fewer", len(sizes) <= 5, str(sizes))
+        check("two weights or fewer", len(weights) <= 2, str(weights))
         browser.close()
 
     httpd.shutdown()

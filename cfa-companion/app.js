@@ -27,7 +27,7 @@
    "b-topics", "b-count", "b-timed", "b-strict", "b-cancel", "f-topics", "f-start",
    "f-cancel", "banksize", "loaderr", "cal", "cal-count", "calwrap",
    "ring-hours", "ring-days", "dialmid", "br-count", "br-go", "r-what", "r-pct", "r-count", "r-topic",
-   "r-pace", "r-review", "r-done", "h-topic", "h-pace", "p-answered", "p-acc",
+   "r-pace", "r-review", "r-done", "h-topic", "p-answered", "p-acc",
    "p-pace", "p-weak", "wipe", "plan", "pl-days", "pl-done", "pl-donecap",
    "pl-need", "pl-today", "pl-exam", "pl-target", "pl-extra",
    "pl-addbtn", "pl-resetbtn", "pl-key", "pl-keycopy", "pl-keysave", "pl-keynew", "pl-sync"].forEach(function (id) { el[id] = document.getElementById(id); });
@@ -1271,33 +1271,34 @@
     host.appendChild(para("empty", text));
   }
 
-  function drawTopicChart(host, acc) {
+  function drawTopicChart(host, acc, drill) {
     var rows = index.topics.filter(function (t) { return acc[t.key].n > 0; })
       .sort(function (x, y) { return acc[x.key].ok / acc[x.key].n - acc[y.key].ok / acc[y.key].n; });
     host.textContent = "";
     if (!rows.length) { note(host, "No answers yet."); return; }
     var bars = document.createElement("div");
-    bars.className = "bars";
-    rows.forEach(function (t) {
+    bars.className = "bars" + (drill ? " drill" : "");
+    rows.forEach(function (t, i) {
       var a = acc[t.key];
       var pct = Math.round(100 * a.ok / a.n);
-      bars.appendChild(barRow(t.short, band(pct), pct, pct + "%",
-        [{ at: 50 }, { at: 70, hard: true }], a.n));
+      var row = barRow(t.short, band(pct), pct, pct + "%", [{ at: 70, hard: true }], a.n);
+      if (drill) {
+        var act = document.createElement("span");
+        act.className = "act";
+        if (i < drill && pct < 70) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "pill";
+          b.textContent = "Drill";
+          b.dataset.topic = t.key;
+          b.addEventListener("click", function () { drillTopic(t.key); });
+          act.appendChild(b);
+        }
+        row.appendChild(act);
+      }
+      bars.appendChild(row);
     });
     host.appendChild(bars);
-    host.appendChild(axisRow([{ at: 50, text: "50%" }, { at: 70, text: "70%" }]));
-    var key = document.createElement("div");
-    key.className = "key";
-    [["var(--good)", "at or above 70%"], ["var(--mid)", "50% to 70%"], ["var(--bad)", "below 50%"]]
-      .forEach(function (pair) {
-        var s = document.createElement("span");
-        var i = document.createElement("i");
-        i.style.background = pair[0];
-        s.appendChild(i);
-        s.appendChild(document.createTextNode(pair[1]));
-        key.appendChild(s);
-      });
-    host.appendChild(key);
   }
 
   function drawPaceChart(host, acc) {
@@ -1387,6 +1388,12 @@
 
   /* ------------------------------------------------------------------- home */
 
+  function drillTopic(key) {
+    var pool = key ? allQuestions([key]) : allQuestions();
+    var items = practiceOrder(awake(pool));
+    startRun({ mode: "free", items: items.length ? items : practiceOrder(pool), strict: false, minutes: 0 });
+  }
+
   function ready() {
     buildTopicPickers();
     wire();
@@ -1411,8 +1418,7 @@
       var w = weakestTopicForDisplay();
       el["p-weak"].textContent = w ? topicMeta(w).short : "All level";
       var acc = statsByTopic();
-      drawTopicChart(el["h-topic"], acc);
-      drawPaceChart(el["h-pace"], acc);
+      drawTopicChart(el["h-topic"], acc, 3);
     }
 
     var wrong = wrongIds();
@@ -1522,11 +1528,8 @@
     });
 
     el["f-start"].addEventListener("click", function () {
-      var v = el["f-topics"].querySelector("input:checked").value;
-      var pool = v ? allQuestions([v]) : allQuestions();
       el.topicpick.hidden = true;
-      var items = practiceOrder(awake(pool));
-      startRun({ mode: "free", items: items.length ? items : practiceOrder(pool), strict: false, minutes: 0 });
+      drillTopic(el["f-topics"].querySelector("input:checked").value);
     });
 
     el["t-next"].addEventListener("click", next);

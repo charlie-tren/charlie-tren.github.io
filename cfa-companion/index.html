@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -140,7 +140,6 @@
     <section id="history" class="history" hidden>
       <h2>Where You Stand</h2>
       <figure class="chart"><figcaption>Accuracy by Topic</figcaption><div id="h-topic"></div></figure>
-      <figure class="chart"><figcaption>Median Seconds per Question</figcaption><div id="h-pace"></div></figure>
     </section>
   </section>
 
@@ -199,38 +198,38 @@
       <span class="tbtns"><button type="button" class="chip" id="from-settings">Done</button></span>
     </div>
 
-    <h2>Your Exam</h2>
     <div class="setgroup">
-    <div class="planrow">
-      <label for="pl-exam">Exam date</label>
-      <input type="date" id="pl-exam">
-    </div>
-    <div class="planrow">
-      <label for="pl-target">Target</label>
-      <input type="number" id="pl-target" min="1" max="2000" step="10" value="300">
-      <span class="unit">hours</span>
-    </div>
-    <div class="planrow">
-      <label for="pl-key">Sync key</label>
-      <input type="text" id="pl-key" autocomplete="off" spellcheck="false" placeholder="From your other device">
-      <button type="button" class="ghost small" id="pl-keycopy">Copy</button>
-      <button type="button" class="ghost small" id="pl-keysave">Use</button>
-      <button type="button" class="ghost small" id="pl-keynew">New Key</button>
-      <span class="syncstate">Not syncing</span>
-    </div>
-    <div class="planrow">
-      <label for="pl-extra">Hours studied off the site</label>
-      <input type="number" id="pl-extra" min="0" max="24" step="0.25" placeholder="1.5">
-      <button type="button" class="ghost small" id="pl-addbtn">Add</button>
-      <button type="button" class="ghost small" id="pl-resetbtn">Reset the Clock</button>
-    </div>
-    </div>
-
-    <h2>Answers</h2>
-    <div class="setgroup">
-    <div class="planrow">
-      <button type="button" class="ghost small" id="wipe">Clear My History</button>
-    </div>
+      <div class="fields">
+        <div class="field">
+          <label class="cap" for="pl-exam">Exam date</label>
+          <input type="date" id="pl-exam">
+        </div>
+        <div class="field">
+          <label class="cap" for="pl-target">Target hours</label>
+          <input type="number" id="pl-target" min="1" max="2000" step="10" value="300">
+        </div>
+        <div class="field full">
+          <label class="cap" for="pl-key">Sync key</label>
+          <div class="line">
+            <input type="text" id="pl-key" autocomplete="off" spellcheck="false" placeholder="From your other device">
+            <button type="button" class="ghost small" id="pl-keycopy">Copy</button>
+            <button type="button" class="ghost small" id="pl-keysave">Use</button>
+            <button type="button" class="ghost small" id="pl-keynew">New Key</button>
+            <span class="syncstate">Not syncing</span>
+          </div>
+        </div>
+        <div class="field full">
+          <label class="cap" for="pl-extra">Hours studied off the site</label>
+          <div class="line">
+            <input type="number" id="pl-extra" min="0" max="24" step="0.25" placeholder="1.5">
+            <button type="button" class="ghost small" id="pl-addbtn">Add</button>
+          </div>
+        </div>
+      </div>
+      <div class="setactions">
+        <button type="button" class="ghost small" id="pl-resetbtn">Reset the Clock</button>
+        <button type="button" class="ghost small danger" id="wipe">Clear My History</button>
+      </div>
     </div>
   </section>
 
