@@ -145,7 +145,57 @@
           "1.85"
         ]
       ]
-    }
+    },
+    "variants": [
+      {
+        "stem": "An analyst tracks the inventories and sales of manufacturers in Exhibit 1. Based on Exhibit 1, the economy is most likely:",
+        "choices": [
+          "entering an expansion, as sales are outpacing inventory build.",
+          "entering a downturn, as inventories are still rising in absolute terms.",
+          "at trend, since the ratio has moved little over the year."
+        ],
+        "answer": 0,
+        "distractors": [
+          "",
+          "A downturn shows up as inventories rising faster than sales. Here the ratio is falling, so the rise in stock is more than matched by sales.",
+          "The ratio fell from 1.50 to 1.32, a large move. A cyclical ratio that is falling this steadily is not at trend."
+        ],
+        "solution": "Inventories / sales fell from 1.50 to 1.32 because sales rose from 200 to 236 while inventories rose by only 12. Stock is being run down relative to demand, a typical pattern as an economy recovers, with production increases to follow.",
+        "exhibit": {
+          "title": "Exhibit 1: Manufacturing sector, quarter-end inventories and quarterly sales (A$bn)",
+          "rows": [
+            [
+              "",
+              "Q1",
+              "Q2",
+              "Q3",
+              "Q4"
+            ],
+            [
+              "Inventories",
+              "300",
+              "303",
+              "309",
+              "312"
+            ],
+            [
+              "Sales",
+              "200",
+              "208",
+              "220",
+              "236"
+            ],
+            [
+              "Inventories / sales",
+              "1.50",
+              "1.46",
+              "1.40",
+              "1.32"
+            ]
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "ec-012",

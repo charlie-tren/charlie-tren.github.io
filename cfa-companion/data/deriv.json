@@ -222,7 +222,53 @@
           "+5"
         ]
       ]
-    }
+    },
+    "variants": [
+      {
+        "stem": "An investor bought five-year credit protection some time ago on three issuers, each with the same notional and the same remaining maturity. Based on Exhibit 1, which position will most likely show the largest mark-to-market gain?",
+        "choices": [
+          "Issuer Y, because its credit spread has widened by the most since inception.",
+          "Issuer Z, because its spread is the highest and it is the riskiest credit.",
+          "Issuer X, because its spread has narrowed and it is now the safest credit."
+        ],
+        "answer": 0,
+        "distractors": [
+          "",
+          "A high spread level is not a gain. Z has widened by only 20bp, so its gain is much smaller than Y's.",
+          "Narrowing is a loss for a protection buyer. X's spread has tightened below the premium paid, so the protection is now worth less than its cost."
+        ],
+        "solution": "A protection buyer gains when the current spread rises above the premium contracted. Y has widened by 115bp, the largest move. X has tightened by 15bp, so protection is now cheaper than the premium paid, a loss. Z has widened by 20bp, a small gain. With equal notional and remaining maturity, the spread change drives the mark-to-market.",
+        "exhibit": {
+          "title": "Exhibit 1: Running CDS premium contracted at inception and current market spread for the remaining maturity (bp p.a.)",
+          "rows": [
+            [
+              "",
+              "Issuer X",
+              "Issuer Y",
+              "Issuer Z"
+            ],
+            [
+              "Premium contracted at inception",
+              "150",
+              "80",
+              "210"
+            ],
+            [
+              "Current spread, same remaining maturity",
+              "135",
+              "195",
+              "230"
+            ],
+            [
+              "Change",
+              "-15",
+              "+115",
+              "+20"
+            ]
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "dv-012",

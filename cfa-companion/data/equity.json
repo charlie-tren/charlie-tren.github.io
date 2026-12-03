@@ -199,7 +199,65 @@
           "4.0%"
         ]
       ]
-    }
+    },
+    "variants": [
+      {
+        "stem": "An analyst assesses the durability of excess returns in the three industries in Exhibit 1. Based on Exhibit 1, incumbents in which industry are most likely to sustain returns above the cost of capital?",
+        "choices": [
+          "Gym chains, because their current excess return is the highest of the three.",
+          "Freelance design, because low capital needs let incumbents expand freely.",
+          "Payment networks, because network effects and high switching costs deter new entry."
+        ],
+        "answer": 2,
+        "distractors": [
+          "The excess returns are similar and gym chains have attracted dozens of entrants. Without barriers, a high current return is competed away.",
+          "Easy expansion is a feature of the same low barriers that invite rivals, which competes the excess return away.",
+          ""
+        ],
+        "solution": "The three industries earn similar excess returns today. What differs is contestability: payment networks combine network effects and high switching costs, and have seen one new entrant, so incumbents' excess returns are most likely to persist. Gym chains and freelance design have attracted dozens of entrants, which will compete returns toward the cost of capital.",
+        "exhibit": {
+          "title": "Exhibit 1: Industry characteristics",
+          "rows": [
+            [
+              "",
+              "Payment networks",
+              "Gym chains",
+              "Freelance design"
+            ],
+            [
+              "Fixed assets / revenue",
+              "1.9x",
+              "1.2x",
+              "0.1x"
+            ],
+            [
+              "Network effects (value rises with users)",
+              "Yes",
+              "No",
+              "No"
+            ],
+            [
+              "Customer switching costs",
+              "High",
+              "Low",
+              "Low"
+            ],
+            [
+              "New entrants in past decade",
+              "1",
+              "41",
+              "57"
+            ],
+            [
+              "Average ROIC less WACC",
+              "4.4%",
+              "4.6%",
+              "4.3%"
+            ]
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "eq-012",
@@ -285,7 +343,74 @@
           "0.4x"
         ]
       ]
-    }
+    },
+    "variants": [
+      {
+        "stem": "An analyst compares Company C and Company D using the data in Exhibit 1. Based on Exhibit 1, the analyst should most likely conclude that:",
+        "choices": [
+          "Company C is meaningfully cheaper, because its P/E is lower than Company D's.",
+          "Company D is meaningfully cheaper, as its EV/EBITDA is well below Company C's.",
+          "Company C is meaningfully cheaper, because it carries far less net debt."
+        ],
+        "answer": 1,
+        "distractors": [
+          "P/E compares equity value with after-interest earnings, so it is distorted by leverage and differing depreciation. D's higher P/E does not make the business dearer.",
+          "",
+          "Low debt is not cheapness. On EV/EBITDA, which is neutral to capital structure, D is valued well below C."
+        ],
+        "solution": "EV/EBITDA is 1,600 / 200 = 8.0x for C and 1,800 / 300 = 6.0x for D, so D's whole business is valued at a clear discount. D's higher P/E (1,350 / 75 = 18.0x against 1,500 / 100 = 15.0x) reflects its larger debt and lower net income after interest, not a dearer business.",
+        "exhibit": {
+          "title": "Exhibit 1: Valuation data (A$m unless stated)",
+          "rows": [
+            [
+              "",
+              "Company C",
+              "Company D"
+            ],
+            [
+              "Market capitalisation",
+              "1,500",
+              "1,350"
+            ],
+            [
+              "Net income",
+              "100",
+              "75"
+            ],
+            [
+              "Net debt",
+              "100",
+              "450"
+            ],
+            [
+              "EBITDA",
+              "200",
+              "300"
+            ],
+            [
+              "Enterprise value",
+              "1,600",
+              "1,800"
+            ],
+            [
+              "P/E",
+              "15.0x",
+              "18.0x"
+            ],
+            [
+              "EV/EBITDA",
+              "8.0x",
+              "6.0x"
+            ],
+            [
+              "Net debt / EBITDA",
+              "0.5x",
+              "1.5x"
+            ]
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "eq-014",

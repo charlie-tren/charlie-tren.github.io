@@ -415,7 +415,65 @@
           "Known"
         ]
       ]
-    }
+    },
+    "variants": [
+      {
+        "stem": "An analyst chooses tests for the three datasets in Exhibit 1. Based on Exhibit 1, a non-parametric test is most appropriate for the:",
+        "choices": [
+          "bond yield changes, because a large sample makes parametric tests unreliable.",
+          "event-window returns, because a small, skewed sample is not close to normal.",
+          "tracking errors, because an unknown population variance rules out a t-test."
+        ],
+        "answer": 1,
+        "distractors": [
+          "A large, near-normal continuous sample is where parametric tests perform best. Size helps them rather than hurting.",
+          "",
+          "An unknown population variance is the standard case for a t-test, which suits a near-normal sample of this size. It does not call for a non-parametric test."
+        ],
+        "solution": "With only 22 observations, skewness of 1.9 and excess kurtosis of 5.6, the event-window returns are far from normal and too few for the central limit theorem to help, so a rank-based or other non-parametric test is needed. The yield changes (250 observations) and tracking errors (48 observations) are near normal, so parametric z or t tests are valid and more powerful.",
+        "exhibit": {
+          "title": "Exhibit 1: Dataset characteristics",
+          "rows": [
+            [
+              "",
+              "Bond yield changes (daily, bp)",
+              "Event-window returns (%)",
+              "Tracking errors (monthly, %)"
+            ],
+            [
+              "Observations",
+              "250",
+              "22",
+              "48"
+            ],
+            [
+              "Data type",
+              "Continuous",
+              "Continuous",
+              "Continuous"
+            ],
+            [
+              "Skewness",
+              "0.1",
+              "1.9",
+              "-0.2"
+            ],
+            [
+              "Excess kurtosis",
+              "0.4",
+              "5.6",
+              "0.2"
+            ],
+            [
+              "Population variance",
+              "Unknown",
+              "Unknown",
+              "Unknown"
+            ]
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "qm-019",

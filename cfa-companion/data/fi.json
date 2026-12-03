@@ -322,7 +322,53 @@
           "Senior unsecured"
         ]
       ]
-    }
+    },
+    "variants": [
+      {
+        "stem": "A credit analyst reviews three claims in the Penrose group, summarised in Exhibit 1. Based on Exhibit 1, the order of expected recovery in a default, from highest to lowest, is most likely:",
+        "choices": [
+          "Operations senior notes, Operations subordinated notes, Holdings notes.",
+          "Holdings notes, Operations senior notes, Operations subordinated notes.",
+          "Operations senior notes, Holdings notes, Operations subordinated notes."
+        ],
+        "answer": 0,
+        "distractors": [
+          "",
+          "A pledge over the shares in Operations gives Holdings security only over the residual value of Operations, which is paid after all of Operations' own creditors. The secured label does not lift its recovery.",
+          "Subordinated notes rank behind senior debt, but they are still a claim on Operations itself. Holdings is paid only from the equity left after every Operations creditor, subordinated holders included."
+        ],
+        "solution": "Creditors of Operations have claims on its assets ahead of its shareholder. Within Operations, senior notes rank ahead of subordinated notes. The Holdings notes are structurally subordinated: the share pledge is over equity, which is worth only what remains after all Operations creditors, so Holdings notes recover last despite being secured.",
+        "exhibit": {
+          "title": "Exhibit 1: Penrose group debt claims",
+          "rows": [
+            [
+              "Claim",
+              "Issuer",
+              "Security",
+              "Ranking"
+            ],
+            [
+              "Notes",
+              "Penrose Operations Pty Ltd",
+              "None",
+              "Senior unsecured"
+            ],
+            [
+              "Notes",
+              "Penrose Operations Pty Ltd",
+              "None",
+              "Subordinated"
+            ],
+            [
+              "Notes",
+              "Penrose Holdings Ltd",
+              "Pledge over its shares in Penrose Operations; no other assets",
+              "Senior secured"
+            ]
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "fi-016",

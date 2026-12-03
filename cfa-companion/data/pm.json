@@ -188,7 +188,47 @@
           "10.2%"
         ]
       ]
-    }
+    },
+    "variants": [
+      {
+        "stem": "Assume the capital asset pricing model holds, the risk-free rate is 4.0% and the expected market return is 9.0%. Based on Exhibit 1, which share is most likely undervalued?",
+        "choices": [
+          "Share V, because its forecast return exceeds the return its beta requires.",
+          "Share U, because its beta is closest to that of the market.",
+          "Share T, because it has the lowest beta and therefore the least risk."
+        ],
+        "answer": 0,
+        "distractors": [
+          "",
+          "A beta near the market's makes a share average in risk, not cheap. U's forecast return equals the 9.5% its beta requires, so it plots on the line and is fairly valued.",
+          "Low beta does not make a share cheap. T's forecast of 7.2% is below the 7.5% its beta requires, so it plots below the line and is overvalued."
+        ],
+        "solution": "Required return = 4.0% + beta x 5.0%. T: 4.0% + 0.7 x 5.0% = 7.5%, forecast 7.2%, below the line. U: 4.0% + 1.1 x 5.0% = 9.5%, forecast 9.5%, on the line. V: 4.0% + 1.4 x 5.0% = 11.0%, forecast 11.6%, above the line. Only V offers more than its risk requires.",
+        "exhibit": {
+          "title": "Exhibit 1: Share data (forecast return, % p.a.)",
+          "rows": [
+            [
+              "",
+              "Share T",
+              "Share U",
+              "Share V"
+            ],
+            [
+              "Beta",
+              "0.7",
+              "1.1",
+              "1.4"
+            ],
+            [
+              "Forecast return",
+              "7.2%",
+              "9.5%",
+              "11.6%"
+            ]
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "pm-009",

@@ -363,7 +363,59 @@
           "7%"
         ]
       ]
-    }
+    },
+    "variants": [
+      {
+        "stem": "An analyst compares Corvin and Dunmore on earnings quality using the figures in Exhibit 1. Based on Exhibit 1, which conclusion is most likely correct?",
+        "choices": [
+          "Corvin's earnings are lower quality, because its operating cash flow exceeds net income.",
+          "Dunmore's earnings are lower quality, as receivables are growing far faster than revenue.",
+          "The two have similar earnings quality, because revenue growth is similar."
+        ],
+        "answer": 1,
+        "distractors": [
+          "Cash flow above net income is a sign of strong, cash-backed earnings, not weak ones.",
+          "",
+          "Similar revenue growth says nothing about how much profit is backed by cash. The cash conversion and receivables lines are what separate them."
+        ],
+        "solution": "Cash flow from operations / net income: Corvin 108 / 96 = 113%, Dunmore 61 / 102 = 60%. Dunmore's profit is only partly backed by cash, and its receivables grew 24% against revenue growth of 7%, so collection or recognition quality is deteriorating. Corvin's cash conversion above 100% with receivables in line with revenue points to high-quality earnings.",
+        "exhibit": {
+          "title": "Exhibit 1: Latest-year figures (A$m)",
+          "rows": [
+            [
+              "",
+              "Corvin",
+              "Dunmore"
+            ],
+            [
+              "Net income",
+              "96",
+              "102"
+            ],
+            [
+              "Cash flow from operations",
+              "108",
+              "61"
+            ],
+            [
+              "Cash flow from operations / net income",
+              "113%",
+              "60%"
+            ],
+            [
+              "Revenue growth",
+              "6%",
+              "7%"
+            ],
+            [
+              "Receivables growth",
+              "5%",
+              "24%"
+            ]
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "fs-018",

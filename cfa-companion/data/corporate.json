@@ -195,7 +195,65 @@
           "No"
         ]
       ]
-    }
+    },
+    "variants": [
+      {
+        "stem": "A governance analyst compares the boards of the three companies in Exhibit 1. Based on Exhibit 1, which company's board most likely lacks the independence to challenge management?",
+        "choices": [
+          "Harbour, because it has the largest board and so the weakest oversight.",
+          "Corrin, because a small board has the least capacity to challenge management.",
+          "Fenwick, because few directors are independent and the chair is not."
+        ],
+        "answer": 2,
+        "distractors": [
+          "Board size is not independence. Harbour has a clear majority of independent directors and an independent chair, which gives it more challenge than Fenwick.",
+          "Corrin has half its directors independent and an independent chair, so its small size does not weaken its ability to challenge management.",
+          ""
+        ],
+        "solution": "Fenwick has 2 of 8 directors independent, 4 linked to a major shareholder and 2 executives, and its chair is not independent, so the board is largely aligned with insiders. Harbour has 8 of 11 independent with an independent chair. Corrin has 3 of 6 independent, with an independent chair.",
+        "exhibit": {
+          "title": "Exhibit 1: Board composition",
+          "rows": [
+            [
+              "",
+              "Fenwick",
+              "Harbour",
+              "Corrin"
+            ],
+            [
+              "Total directors",
+              "8",
+              "11",
+              "6"
+            ],
+            [
+              "Executive directors",
+              "2",
+              "3",
+              "2"
+            ],
+            [
+              "Independent non-executive directors",
+              "2",
+              "8",
+              "3"
+            ],
+            [
+              "Non-executive directors linked to a major shareholder",
+              "4",
+              "0",
+              "1"
+            ],
+            [
+              "Chair is independent",
+              "No",
+              "Yes",
+              "Yes"
+            ]
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "ci-013",
