@@ -294,16 +294,16 @@
 
   <h2>Method</h2>
   <div class="models">
-    <div class="mrow"><h3>Starting Point</h3><div><p>What about 8,000 shares listed in the same market, with similar price swings, returned over the same horizon since 1962, after allowing for companies that later delisted. <a href="../portfolio-outlook/">Portfolio Outlook</a> uses the same estimates.</p></div></div>
-    <div class="mrow"><h3>Adjustments</h3><div><p>For the next year, shares close to their 52-week high and companies listed for many years have done better. This holds in the US, Australia, Canada and the UK; elsewhere the starting point stands alone.</p>
-      <p>US companies issuing many new shares have done worse over one, three and five years, and those buying back shares better.</p></div></div>
-    <div class="mrow"><h3>Back to Its High</h3><div><p>How often shares this far below their highest price, with similar price swings, got back to it within three years, tested on every year from 1995 to 2025. Shown for shares 5% or more below their high.</p></div></div>
-    <div class="mrow"><h3>Market Valuation</h3><div><p>A what-if for US shares, left out of the Full Model. It applies what the S&amp;P 500's price against its average earnings of the last ten years implied for one, three and five-year returns since 1881. Tested on shares since 1995, it fell short of the bar the other measures had to clear.</p></div></div>
-    <div class="mrow"><h3>Ranges</h3><div><p>What similar shares did over one, three and five years, in Australian dollars, including past currency swings. Two and four years are estimated from the years either side.</p></div></div>
-    <div class="mrow"><h3>Chance of a 20% Fall</h3><div><p>Each of 2,000 paths strings together six-month runs of the share's own monthly moves over the last 10 years, centred on the median forecast.</p></div></div>
-    <div class="mrow"><h3>Tested and Rejected</h3><div><p>About 380 other measures, including momentum, price to earnings, profitability, asset growth, analyst targets, insider buying and market valuation. Each was checked against later years. None improved the forecast.</p></div></div>
+    <div class="mrow"><h3>Similar Shares</h3><div><p>What shares in the same market with similar price swings returned over the same horizon, from about 8,000 shares since 1962. Shares that were later delisted are missing from that data, and their losses come off: up to 14% a year for small, volatile companies and under 0.5% for large ones. <a href="../portfolio-outlook/">Portfolio Outlook</a> uses the same estimates.</p></div></div>
+    <div class="mrow"><h3>Company Adjustments</h3><div><p>Over the next year, shares near their 52-week high and companies listed for many years have done better in the US, Australia, Canada and the UK. US companies issuing many new shares have done worse over one, three and five years, and those buying back shares better. Other markets, and three and five years outside the US, have no adjustment.</p></div></div>
+    <div class="mrow"><h3>Past Record</h3><div><p>What this share did after its own past times this far below its high. It counts for more the more of those times there are, up to about 7% of the five-year forecast.</p></div></div>
+    <div class="mrow"><h3>Market Valuation</h3><div><p>US shares only, and left out of the Full Model. It applies what the S&amp;P 500's price against its last ten years of earnings has meant for one, three and five-year returns since 1881. On shares since 1995 it failed the test the other measures passed.</p></div></div>
+    <div class="mrow"><h3>Ranges</h3><div><p>What similar shares did over one, three and five years, in Australian dollars, with past currency swings. Two and four years sit between the years either side.</p></div></div>
+    <div class="mrow"><h3>Back to Its High</h3><div><p>How often shares this far below their high, with similar price swings, got back to it within three years, in every year from 1995 to 2025. Shown for shares 5% or more below their high.</p></div></div>
+    <div class="mrow"><h3>Chance of a 20% Fall</h3><div><p>Share of 2,000 simulated paths that drop 20% below today's price before the horizon. Each path strings together six-month runs of the share's own monthly moves over the last 10 years, centred on the median forecast.</p></div></div>
+    <div class="mrow"><h3>Tested and Rejected</h3><div><p>About 380 other measures, including momentum, price to earnings, profitability, asset growth, analyst targets and insider buying. None improved forecasts made with only data known at the time.</p></div></div>
+    <div class="mrow"><h3>Price History</h3><div><p>Weekly closing prices on the forecast's scale, where A$100 is today's price.</p></div></div>
     <div class="mrow"><h3>Limits</h3><div><p>For any single share the forecast is close to a coin flip. Taxes and trading costs are not included.</p></div></div>
-    <div class="mrow"><h3>Price History</h3><div><p>Weekly closing prices on the same scale as the forecast, where A$100 is today's price.</p></div></div>
   </div>
 </div>
 
@@ -719,6 +719,13 @@
     else if (e.key === "Escape") { mineOpen(false); }
   });
   document.addEventListener("click", function (e) { if (!mList.hidden && !document.getElementById("mine").contains(e.target)) mineOpen(false); });
+  document.addEventListener("keydown", function (e) {
+    if ((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || !MINE.length || !mList.hidden || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target.closest && e.target.closest("input, textarea, select, [contenteditable]")) return;
+    var i = MINE.findIndex(function (h) { return h.id === ID; }), n = MINE.length;
+    e.preventDefault();
+    show(MINE[i < 0 ? (e.key === "ArrowRight" ? 0 : n - 1) : (i + (e.key === "ArrowRight" ? 1 : n - 1)) % n].id, true);
+  });
   addEventListener("storage", function (e) { if (e.key === "er.mine" && D) { loadMine(); mineMark(); } });
 
   var ISVG = '<svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="1.6" r="1.15" fill="currentColor"/><rect x="4.05" y="3.6" width="1.9" height="5.6" rx=".5" fill="currentColor"/></svg>';
