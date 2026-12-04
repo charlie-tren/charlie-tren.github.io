@@ -81,8 +81,7 @@
   .stat .v { font-size: var(--t-l); font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .stat .sub { display: block; font-size: var(--t-s); color: var(--soft); margin-top: .1rem; white-space: nowrap; }
 
-  .presets { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 .7rem; }
-  .pdesc { font-size: var(--t-s); line-height: 1.5; color: var(--soft); margin: 0 0 1.4rem; min-height: 1.5em; max-width: 70ch; }
+  .presets { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1.4rem; }
   .preset { appearance: none; cursor: pointer; background: transparent; color: var(--soft); border: 1px solid var(--rule);
             border-radius: 999px; padding: .5rem .9rem; font: 400 var(--t-s)/1 var(--sans);
             transition: border-color .2s, color .2s, background .2s; position: relative; }
@@ -178,7 +177,6 @@
     .hide-s { display: none; }
     input[type=range] { height: 34px; }
     th { letter-spacing: .05em; }
-    .pdesc { min-height: 3em; margin-bottom: .4rem; }
   }
 </style>
 <script>/* Analytics, gated: opted out with ?nostats=1, or automation (navigator.webdriver). See site-stats/beacon. */(function(){try{var X="ct.nostats",C="ct_nostats",D=";path=/;domain=.charlietrenorden.com",q=location.search,out=false;if(q.indexOf("nostats=1")>-1){try{localStorage.setItem(X,"1")}catch(e){}document.cookie=C+"=1"+D+";max-age=63072000;samesite=lax";}if(q.indexOf("nostats=0")>-1){try{localStorage.removeItem(X)}catch(e){}document.cookie=C+"="+D+";max-age=0";}try{out=!!localStorage.getItem(X)}catch(e){}if(!out)out=document.cookie.indexOf(C+"=1")>-1;if(out||navigator.webdriver)return;var E=["pointermove","pointerdown","scroll","keydown","touchstart","wheel"],go=function(){if(go.d)return;go.d=1;E.forEach(function(e){removeEventListener(e,go,true)});var d=document,s;s=d.createElement("script");s.defer=true;s.src="https://static.cloudflareinsights.com/beacon.min.js";s.setAttribute("data-cf-beacon",'{"token": "32b821209b5441a08df42ccf61c9e6c2", "spa": false}');d.head.appendChild(s);s=d.createElement("script");s.defer=true;s.src="https://beacon.charlietrenorden.com/b.js";d.head.appendChild(s);};E.forEach(function(e){addEventListener(e,go,{capture:true,passive:true})});}catch(e){}})();</script>
@@ -217,7 +215,6 @@
     <button class="preset" id="pM" type="button">No Valuation Model</button>
     <button class="preset" id="pI" type="button">Keeps Pace With Inflation</button>
   </div>
-  <p class="pdesc" id="pdesc"></p>
 
   <div class="chartbox"><svg class="chart" id="chart" role="img" aria-label="Gold price per ounce and the forecast range, log scale"></svg><div class="tip" id="tip1"></div></div>
   <div class="key">
@@ -443,13 +440,6 @@
     document.addEventListener("pointerdown", function (e) { if (!svg.contains(e.target)) { tip.style.display = "none"; C1.hl.setAttribute("visibility", "hidden"); } });
   })();
 
-  // the description line under the presets keeps the height of its longest text, so switching cases never moves the chart
-  function fitDesc(ds) {
-    var e = document.getElementById("pdesc"), keep = e.textContent, mx = 0;
-    e.style.minHeight = "0";
-    ds.forEach(function (d) { e.textContent = d; mx = Math.max(mx, e.offsetHeight); });
-    e.textContent = keep; e.style.minHeight = mx + "px";
-  }
   var P = {};
   function label() {
     var h = +R.H.value;
@@ -457,12 +447,10 @@
     document.getElementById("oG").textContent = (+R.G.value).toFixed(1) + "% a year";
     document.getElementById("oK").textContent = R.K.value + "%";
     document.getElementById("oV").textContent = R.V.value + "%";
-    var desc = "Custom settings.";
     Object.keys(P).forEach(function (id) {
       var p = P[id], on = Math.abs(+R.G.value - p.g) < .05 && +R.K.value === p.k && +R.V.value === p.v;
-      document.getElementById(id).setAttribute("aria-pressed", on ? "true" : "false"); if (on) desc = p.d;
+      document.getElementById(id).setAttribute("aria-pressed", on ? "true" : "false");
     });
-    document.getElementById("pdesc").textContent = desc;
   }
   Object.keys(R).forEach(function (k) { R[k].addEventListener("input", function () { label(); draw(); }); });
   ["pA", "pB", "pN", "pV", "pM", "pI"].forEach(function (id) {
@@ -488,21 +476,15 @@
 
   fetch("data.json").then(function (r) { return r.json(); }).then(function (d) {
     D = d; HIST = D.hist.map(function (r) { return [ym(r[0]), r[1]]; });
-    var a = Math.round(D.rate_all * 1000) / 10, b = Math.round(D.rate_2005 * 1000) / 10, as = a.toFixed(1), bs = b.toFixed(1);
+    var a = Math.round(D.rate_all * 1000) / 10, b = Math.round(D.rate_2005 * 1000) / 10, as = a.toFixed(1);
     var w0 = D.val_weight || 0, ci = Math.round((D.rate_cpi || 0) * 1000) / 10;
-    P = { pA: { g: a, k: 100, v: w0, d: "Growth at gold's average since 1968, " + as + "% a year, with the momentum tilt" + (w0 ? ", and the valuation model at " + w0 + "% of the five-year forecast." : ".") },
-          pB: { g: b, k: 100, v: w0, d: "Growth at gold's average since 2005, " + bs + "% a year, with the momentum tilt." },
-          pN: { g: a, k: 0, v: w0, d: "Growth at gold's average since 1968, " + as + "% a year, ignoring the last 12 months." },
-          pV: { g: a, k: 100, v: 100, d: "Valuation model only at five years: gold's price moves back toward its long-run level against the US money supply." },
-          pM: { g: a, k: 100, v: 0, d: "Growth at gold's average since 1968, " + as + "% a year, with the momentum tilt and no valuation model." },
-          pI: { g: ci, k: 0, v: 0, d: "Gold rises with US prices, " + ci.toFixed(1) + "% a year since 1968, with no momentum or valuation model." } };
+    P = { pA: { g: a, k: 100, v: w0 }, pB: { g: b, k: 100, v: w0 }, pN: { g: a, k: 0, v: w0 },
+          pV: { g: a, k: 100, v: 100 }, pM: { g: a, k: 100, v: 0 }, pI: { g: ci, k: 0, v: 0 } };
     R.G.value = a; R.V.value = w0;
     document.getElementById("mW").textContent = w0 + "%";
     document.getElementById("mW4").textContent = Math.round(w0 * D.val_sched["48"] / D.val_sched["60"]) + "%";
     document.getElementById("hG").textContent = "Yearly growth the forecast assumes. The default " + as + "% a year is gold's average since March 1968.";
     label(); draw();
-    var fd = function () { fitDesc(Object.keys(P).map(function (k) { return P[k].d; }).concat("Custom settings.")); }; fd();
-    var ft; addEventListener("resize", function () { clearTimeout(ft); ft = setTimeout(fd, 80); });
   });
 })();
 </script>

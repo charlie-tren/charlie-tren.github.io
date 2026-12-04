@@ -84,8 +84,7 @@
   .stat .v { font-size: var(--t-l); font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .stat .sub { display: block; font-size: var(--t-s); color: var(--soft); margin-top: .1rem; white-space: nowrap; }
 
-  .presets { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 .7rem; }
-  .pdesc { font-size: var(--t-s); line-height: 1.5; color: var(--soft); margin: 0 0 1.4rem; min-height: 1.5em; max-width: 70ch; }
+  .presets { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1.4rem; }
   .preset { appearance: none; cursor: pointer; background: transparent; color: var(--soft); border: 1px solid var(--rule);
             border-radius: 999px; padding: .5rem .9rem; font: 400 var(--t-s)/1 var(--sans);
             transition: border-color .2s, color .2s, background .2s; position: relative; }
@@ -166,7 +165,6 @@
     .tool > .chartbox { order: -2; }
     .tool > .key { order: -1; margin: .5rem 0 1.6rem; }
     .home .back { top: -1.5px; }
-    .pdesc { min-height: 0; margin-bottom: .4rem; }
     .controls { margin-top: .9rem; }
     .ctl label { margin-bottom: .2rem; }
     .now { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.2rem; }
@@ -180,7 +178,6 @@
     .hide-s { display: none; }
     input[type=range] { height: 34px; }
     th { letter-spacing: .05em; }
-    .pdesc { min-height: 3em; }
   }
 </style>
 <script>/* Analytics, gated: opted out with ?nostats=1, or automation (navigator.webdriver). See site-stats/beacon. */(function(){try{var X="ct.nostats",C="ct_nostats",D=";path=/;domain=.charlietrenorden.com",q=location.search,out=false;if(q.indexOf("nostats=1")>-1){try{localStorage.setItem(X,"1")}catch(e){}document.cookie=C+"=1"+D+";max-age=63072000;samesite=lax";}if(q.indexOf("nostats=0")>-1){try{localStorage.removeItem(X)}catch(e){}document.cookie=C+"="+D+";max-age=0";}try{out=!!localStorage.getItem(X)}catch(e){}if(!out)out=document.cookie.indexOf(C+"=1")>-1;if(out||navigator.webdriver)return;var E=["pointermove","pointerdown","scroll","keydown","touchstart","wheel"],go=function(){if(go.d)return;go.d=1;E.forEach(function(e){removeEventListener(e,go,true)});var d=document,s;s=d.createElement("script");s.defer=true;s.src="https://static.cloudflareinsights.com/beacon.min.js";s.setAttribute("data-cf-beacon",'{"token": "32b821209b5441a08df42ccf61c9e6c2", "spa": false}');d.head.appendChild(s);s=d.createElement("script");s.defer=true;s.src="https://beacon.charlietrenorden.com/b.js";d.head.appendChild(s);};E.forEach(function(e){addEventListener(e,go,{capture:true,passive:true})});}catch(e){}})();</script>
@@ -211,14 +208,13 @@
   </div>
 
   <div class="presets" id="presets" role="group" aria-label="Scenarios">
-    <button class="preset" id="pC" type="button" data-p="70,100,0,0,55" data-d="70% reversion model, 30% slowing-growth model.">Central Case</button>
-    <button class="preset" type="button" data-p="100,100,0,0,55" data-d="Reversion model only: price moves back toward the trend.">Back to Trend</button>
-    <button class="preset" type="button" data-p="0,100,0,0,55" data-d="Slowing-growth model only: each cycle grows less than the last.">Diminishing Returns</button>
-    <button class="preset" id="pT" type="button" data-p="70,100,12,0,55" data-d="The central case, 12% lower, allowing for the reversion model running high since 2021.">Track-Record Cut</button>
-    <button class="preset" type="button" data-p="100,0,0,0,55" data-d="Price stays at today's distance below the trend.">Stuck Below Trend</button>
-    <button class="preset" id="pQ" type="button" data-p="70,100,0,14,60" data-d="The central case with a 14% chance of a permanent 60% fall within four years.">Quantum Risk</button>
+    <button class="preset" id="pC" type="button" data-p="70,100,0,0,55">Central Case</button>
+    <button class="preset" type="button" data-p="100,100,0,0,55">Back to Trend</button>
+    <button class="preset" type="button" data-p="0,100,0,0,55">Diminishing Returns</button>
+    <button class="preset" id="pT" type="button" data-p="70,100,12,0,55">Track-Record Cut</button>
+    <button class="preset" type="button" data-p="100,0,0,0,55">Stuck Below Trend</button>
+    <button class="preset" id="pQ" type="button" data-p="70,100,0,14,60">Quantum Risk</button>
   </div>
-  <p class="pdesc" id="pdesc"></p>
 
   <div class="chartbox"><svg class="chart" id="chart" role="img" aria-label="Bitcoin price, its power-law trend and the forecast range, log scale"></svg><div class="tip" id="tip1"></div></div>
   <div class="key">
@@ -478,9 +474,7 @@
     document.getElementById("oP").textContent = R.P.value + "%";
     document.getElementById("oS").textContent = "-" + R.S.value + "%";
     var cur = [R.W.value, R.K.value, R.C.value, R.P.value, R.S.value].join(",");
-    var desc = "Custom settings.";
-    document.querySelectorAll(".preset").forEach(function (b) { var on = b.dataset.p === cur; b.setAttribute("aria-pressed", on ? "true" : "false"); if (on) desc = b.dataset.d; });
-    document.getElementById("pdesc").textContent = desc;
+    document.querySelectorAll(".preset").forEach(function (b) { var on = b.dataset.p === cur; b.setAttribute("aria-pressed", on ? "true" : "false"); });
   }
   Object.keys(R).forEach(function (k) { R[k].addEventListener("input", function () { label(); draw(); }); });
   document.querySelectorAll(".preset").forEach(function (b) {
@@ -503,13 +497,6 @@
   document.addEventListener("click", function () {
     document.querySelectorAll(".info[data-pin]").forEach(function (b) { delete b.dataset.pin; setOpen(b, false); });
   });
-  // the description line under the presets keeps the height of its longest text, so switching cases never moves the chart
-  function fitDesc(ds) {
-    var e = document.getElementById("pdesc"), keep = e.textContent, mx = 0;
-    e.style.minHeight = "0";
-    ds.forEach(function (d) { e.textContent = d; mx = Math.max(mx, e.offsetHeight); });
-    e.textContent = keep; e.style.minHeight = mx + "px";
-  }
   var rt; addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(draw, 80); });
 
   fetch("data.json").then(function (r) { return r.json(); }).then(function (d) {
@@ -523,17 +510,14 @@
       $("pC").dataset.p = w + ",100,0,0,55";
       var cr = D.crash || { chance: 14, size: 60 };
       $("pQ").dataset.p = w + ",100,0," + cr.chance + "," + cr.size;
-      $("pQ").dataset.d = "The central case with a " + cr.chance + "% chance of a permanent " + cr.size + "% fall within four years.";
-      $("mQ").textContent = "The central case with a " + cr.chance + "% chance of a one-off " + cr.size + "% fall within four years, with no recovery afterwards."; $("pC").dataset.d = w + "% reversion model, " + (100 - w) + "% slowing-growth model.";
-      $("pT").dataset.p = w + ",100," + c + ",0,55"; $("pT").dataset.d = "The central case, " + c + "% lower, allowing for the reversion model running high over the last five years.";
+      $("mQ").textContent = "The central case with a " + cr.chance + "% chance of a one-off " + cr.size + "% fall within four years, with no recovery afterwards.";
+      $("pT").dataset.p = w + ",100," + c + ",0,55";
       $("hW").textContent = "Share of the forecast from the reversion model; the rest comes from the slowing-growth model. The default " + w + "% is reset each month from how accurate each model has been since 2017.";
       $("hC").textContent = "Lowers the reversion model's forecast by this much. " + miss;
       $("mBias").textContent = miss;
     }
     document.getElementById("fTrend").textContent = "log10 P = " + D.trend[1].toFixed(3) + " + " + D.trend[0].toFixed(3) + " log10 d";
         label(); draw();
-    var fd = function () { fitDesc([].map.call(document.querySelectorAll(".preset"), function (b) { return b.dataset.d; }).concat("Custom settings.")); }; fd();
-    var ft; addEventListener("resize", function () { clearTimeout(ft); ft = setTimeout(fd, 80); });
   });
 })();
 </script>
