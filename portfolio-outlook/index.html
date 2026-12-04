@@ -300,6 +300,7 @@
   .bmenu .badge { padding: .28rem .42rem; }
   .bbtn .co { font-weight: 400; color: var(--soft); }
   .bttl { margin: 0 0 0 .4rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1.8rem; font-size: var(--t-s); color: var(--soft); }
+  .bttl .bkey { display: inline-flex; align-items: center; gap: .45rem; }
   .bttl b { color: var(--ink); font-size: var(--t-m); font-weight: 600; margin-right: .4rem; font-variant-numeric: tabular-nums; }
   .bmenu { width: min(780px, calc(100vw - 2rem)); display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .1rem .2rem; }
   .bmenu li .badge { color: var(--ink); font-size: var(--t-xs); }
@@ -349,7 +350,11 @@
     .pfbtn.bbtn { min-width: 0; }
     .bttl { flex-basis: 100%; margin-left: 0; }
     .mrow { grid-template-columns: 1fr; gap: .4rem; }
-    .topctl { gap: .5rem; } .topctl .pill { padding: .42rem .7rem; font-size: var(--t-xs); }
+    .topctl { gap: .55rem; }
+    #topMkt, #topCap { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -1rem; padding: 0 1.4rem 0 0;
+      -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent); mask-image: linear-gradient(90deg, #000 82%, transparent); }
+    #topMkt::-webkit-scrollbar, #topCap::-webkit-scrollbar { display: none; }
+    .topctl .pill { padding: .42rem .75rem; font-size: var(--t-xs); flex: none; } .topctl .pill::after { inset: 0; }
     .mbox { padding: .8rem .85rem .4rem; } .mrow .eq { font-size: 15px; } table.terms td:first-child { width: 4.6rem; }
     .help { width: min(290px, 84vw); }
     .stats .card:nth-child(3n) .help { left: .8rem; right: auto; } .stats .card:nth-child(2n) .help { left: auto; right: .8rem; }
@@ -1013,7 +1018,8 @@
     var q = R0 && R0[2] != null ? [R0[2] + vw, R0[0] + vw, R0[3] + vw] : null, yrs = Math.round(Math.min(n, 520) / 52);
     if (f != null) {
       var dev = Math.exp(x.y[last] - f) - 1, gr = Math.expm1(52 * x.b[last]);
-      ttl.innerHTML = "<span><b>" + pct(dev, false) + "</b>against its " + yrs + "-year trend</span><span><b>" + pct(gr, false) + "</b>trend growth a year</span>";
+      ttl.innerHTML = "<span><b>" + pct(dev, false) + "</b>against its " + yrs + "-year trend</span><span><b>" + pct(gr, false) + "</b>trend growth a year</span>" +
+        "<span class='bkey'><svg width='18' height='10' aria-hidden='true'><rect width='18' height='10' rx='3' fill='var(--band)' fill-opacity='.32'/></svg>Trend range</span>";
     } else ttl.innerHTML = "<span>Under two years of prices, too few for a trend</span>";
     var W = Math.max(300, box.clientWidth), ph = W < 640, Hh = ph ? 300 : 360, G = ph ? 100 : 116, top = 14, bot = 30;
     var s0 = 0, FW = 52, span = last - s0 + FW, X = function (k) { return 2 + (k - s0) / span * (W - 2 - G); };
