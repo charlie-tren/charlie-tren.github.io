@@ -8,7 +8,7 @@
 <meta name="description" content="Expected one, three and five year returns for shares, ETFs and Bitcoin funds, from what similar holdings went on to do since 1962, in Australian dollars, with a portfolio total.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Portfolio Outlook">
-<meta property="og:description" content="What 8,000 shares went on to do since 1962, turned into expected returns for 7,800 shares, ETFs and Bitcoin funds.">
+<meta property="og:description" content="Expected returns for 7,800 shares, ETFs and Bitcoin funds, from what 8,000 shares did since 1962.">
 <meta property="og:url" content="https://charlietrenorden.com/portfolio-outlook/">
 <meta property="og:site_name" content="Charlie Trenorden">
 <meta property="og:image" content="https://charlietrenorden.com/portfolio-outlook/og-card.png">
@@ -120,7 +120,7 @@
   .card { position: relative; min-width: 0; }
   .card.alloc { background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 1.05rem 1.3rem; display: flex; flex-direction: column; }
   .card.alloc .allocrow { flex: 1; }
-  .card .k { display: flex; align-items: center; margin-bottom: .35rem; }
+  .card .k { display: flex; align-items: center; min-height: 18px; margin-bottom: .35rem; }
   .card .v { font-size: 28px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.15; white-space: nowrap; }
   .card .sub { display: block; font-size: var(--t-s); color: var(--soft); margin-top: .25rem; line-height: 1.35; }
   .allocrow { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.3rem; margin-top: .35rem; }
@@ -360,7 +360,7 @@
       <a class="home" href="https://charlietrenorden.com/" aria-label="Other projects"><span class="back">&larr;</span><span class="hl">&nbsp;Other projects</span></a>
     </div>
   </div>
-  <p class="lede">What 8,000 shares went on to do since 1962, turned into expected returns for 7,800 shares, ETFs and Bitcoin funds. In Australian dollars, updated weekly<span id="asof"></span>.</p>
+  <p class="lede">Expected returns for 7,800 shares, ETFs and Bitcoin funds, from what 8,000 shares did since 1962. In Australian dollars, updated weekly<span id="asof"></span>.</p>
 
   <div class="controls">
     <div class="cyc" role="group" aria-label="Portfolio">
@@ -384,18 +384,18 @@
 
   <div class="cards">
     <div class="stats">
-      <div class="card"><span class="k caps"><span>Mean Return</span><button class="info" type="button" aria-expanded="false" aria-controls="hA" aria-label="About Mean Return"></button></span><span class="v" id="sAvg">&mdash;</span><span class="sub" id="sAvgS"></span>
-        <p class="help" id="hA" role="tooltip">Each holding's mean return, weighted by its share of the portfolio.</p></div>
+      <div class="card"><span class="k caps"><span>Mean Return</span></span><span class="v" id="sAvg">&mdash;</span><span class="sub" id="sAvgS"></span>
+        </div>
       <div class="card"><span class="k caps"><span>Volatility</span><button class="info" type="button" aria-expanded="false" aria-controls="hV" aria-label="About Volatility"></button></span><span class="v" id="sVol">&mdash;</span><span class="sub">likely swing in a year</span>
-        <p class="help" id="hV" role="tooltip">From each holding's price swings over three years and how closely the holdings move together, crashes included.</p></div>
+        <p class="help" id="hV" role="tooltip">Three years of price swings and how the holdings move together, crashes included.</p></div>
       <div class="card"><span class="k caps"><span>Sharpe Ratio</span><button class="info" type="button" aria-expanded="false" aria-controls="hS" aria-label="About Sharpe Ratio"></button></span><span class="v" id="sSh">&mdash;</span><span class="sub" id="sShS"></span>
         <p class="help" id="hS" role="tooltip">Mean return above cash, divided by volatility.</p></div>
-      <div class="card"><span class="k caps"><span>P(Gain)</span><button class="info" type="button" aria-expanded="false" aria-controls="hP" aria-label="About P(Gain)"></button></span><span class="v" id="sPg">&mdash;</span><span class="sub" id="sPgS"></span>
-        <p class="help" id="hP" role="tooltip">Chance the whole portfolio ends higher, from its mean return and volatility.</p></div>
-      <div class="card"><span class="k caps"><span>Bad Year</span><button class="info" type="button" aria-expanded="false" aria-controls="hB" aria-label="About Bad Year"></button></span><span class="v" id="sBad">&mdash;</span><span class="sub">1 year in 20 is this bad</span>
-        <p class="help" id="hB" role="tooltip">A one-year result this bad or worse comes about one year in twenty.</p></div>
+      <div class="card"><span class="k caps"><span>P(Gain)</span></span><span class="v" id="sPg">&mdash;</span><span class="sub" id="sPgS"></span>
+        </div>
+      <div class="card"><span class="k caps"><span>Bad Year</span></span><span class="v" id="sBad">&mdash;</span><span class="sub">1 year in 20 is this bad</span>
+        </div>
       <div class="card"><span class="k caps"><span>Correlation</span><button class="info" type="button" aria-expanded="false" aria-controls="hC" aria-label="About Correlation"></button></span><span class="v" id="sCor">&mdash;</span><span class="sub" id="sCorS"></span>
-        <p class="help" id="hC" role="tooltip">How closely the holdings have moved together, from 0 (unrelated) to 1 (in step). Shares: three years of weekly prices, moved halfway to how they moved in crashes.</p></div>
+        <p class="help" id="hC" role="tooltip">From 0 (unrelated) to 1 (in step). Three years of weekly prices, weighted toward crashes.</p></div>
     </div>
     <div class="card alloc"><span class="k caps">Allocation</span><div class="allocrow"><svg class="pie" id="pie" viewBox="0 0 42 42" role="img" aria-label="Allocation by asset type"></svg><ul class="alloclist" id="legend"></ul></div></div>
   </div>
@@ -438,7 +438,7 @@
   <div id="c1"></div>
 
   <div class="tophead"><h2>Highest Median Returns</h2><button class="info" type="button" aria-expanded="false" aria-controls="hTop" aria-label="About this list"></button>
-    <p class="help" id="hTop" role="tooltip">Shares ranked by median return. In testing, the top of this list did not beat the whole market.</p></div>
+    <p class="help" id="hTop" role="tooltip">In testing, the top of this list did not beat the market.</p></div>
   <div class="topctl" id="topCtl">
     <div class="seg" role="group" aria-label="Market" id="topMkt"></div>
     <div class="seg" role="group" aria-label="Company size" id="topCap"></div>
