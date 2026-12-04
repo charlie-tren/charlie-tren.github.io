@@ -214,7 +214,7 @@
     <button class="preset" type="button" data-p="0,100,0,0,55" data-d="Slowing-growth model only: each cycle grows less than the last.">Diminishing Returns</button>
     <button class="preset" id="pT" type="button" data-p="70,100,12,0,55" data-d="The central case, 12% lower, allowing for the reversion model running high since 2021.">Track-Record Cut</button>
     <button class="preset" type="button" data-p="100,0,0,0,55" data-d="Price stays at today's distance below the trend.">Stuck Below Trend</button>
-    <button class="preset" id="pQ" type="button" data-p="70,100,0,12,60" data-d="The central case with a 12% chance of a permanent 60% fall within four years.">Quantum Risk</button>
+    <button class="preset" id="pQ" type="button" data-p="70,100,0,14,60" data-d="The central case with a 14% chance of a permanent 60% fall within four years.">Quantum Risk</button>
   </div>
   <p class="pdesc" id="pdesc"></p>
 
@@ -273,7 +273,7 @@
       <code>log10(P[t+h] / P[t]) = log10(T[t+h] / T[t]) + a + b&nbsp;log10(P[t] / T[t]) + c&nbsp;log10(P[t] / M[t])</code></div></div>
     <div class="mrow"><h3>Slowing-Growth Model</h3><div><p>The four-year average price keeps growing, at a rate that has been falling since 2015, and part of the gap between price and that average closes.</p>
       <code>log10(P[t+h] / P[t]) = g(A[t], h) + a + b&nbsp;log10(P[t] / A[t])</code></div></div>
-    <div class="mrow"><h3>Quantum Risk</h3><div><p><span id="mQ">The central case with a 12% chance of a one-off 60% fall within four years, with no recovery afterwards.</span> The fall stands for a quantum computer or a new attack breaking the signatures that secure Bitcoin, which its price history does not contain. The chance and size are judgement from expert surveys, not fitted to past prices.</p></div></div>
+    <div class="mrow"><h3>Quantum Risk</h3><div><p><span id="mQ">The central case with a 14% chance of a one-off 60% fall within four years, with no recovery afterwards.</span> The fall stands for a quantum computer or a new attack breaking the signatures that secure Bitcoin, which its price history does not contain. The chance and size are judgement from expert surveys and prediction markets, not fitted to past prices.</p></div></div>
     <div class="mrow"><h3>Symbols</h3><dl class="symbols"><dt>P</dt><dd>Price</dd><dt>T</dt><dd>Power-law trend</dd><dt>M</dt><dd>200-day average price</dd><dt>A</dt><dd>Four-year average price</dd><dt>h</dt><dd>Months ahead</dd><dt>g</dt><dd>Projected growth of A over h</dd><dt>a, b, c</dt><dd>Fitted each month on data known then</dd></dl></div>
   </div>
 </div>
@@ -520,7 +520,7 @@
       var miss = "Over the last five years its 1-2 year forecasts came in " + Math.abs(Math.round(b)) + "% too " + (b < 0 ? "high" : "low") + " on average.";
       R.W.value = w;
       $("pC").dataset.p = w + ",100,0,0,55";
-      var cr = D.crash || { chance: 12, size: 60 };
+      var cr = D.crash || { chance: 14, size: 60 };
       $("pQ").dataset.p = w + ",100,0," + cr.chance + "," + cr.size;
       $("pQ").dataset.d = "The central case with a " + cr.chance + "% chance of a permanent " + cr.size + "% fall within four years.";
       $("mQ").textContent = "The central case with a " + cr.chance + "% chance of a one-off " + cr.size + "% fall within four years, with no recovery afterwards."; $("pC").dataset.d = w + "% reversion model, " + (100 - w) + "% slowing-growth model.";
