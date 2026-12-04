@@ -171,10 +171,11 @@
   @media (max-width: 640px) {
     .wrap { padding: 1.4rem 1rem 4rem; }
     .bar { margin-bottom: 1.2rem; gap: .9rem; flex-wrap: wrap; }
-    .barright { gap: .9rem; width: 100%; }
+    .barright { gap: .55rem; width: 100%; }
+    .sib svg { display: none; }
     .barright .home { margin-left: auto; }
     h1.wm { font-size: 19px; }
-    .home, .sib { font-size: 11.5px; letter-spacing: .06em; }
+    .home, .sib { font-size: 11.5px; letter-spacing: .04em; }
     .lbl-full { display: none; }
     .lbl-short { display: inline; }
     .sep { display: none; }
@@ -215,6 +216,7 @@
     <div class="barright">
     <a class="sib" href="../bitcoin-power-law-forecast/"><svg viewBox="-1 -1 34 34" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#E8892F"/><g fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" transform="translate(-1.6 0)"><path d="M12 9.3 H18.1 a3.05 3.05 0 0 1 0 6.1 H12 M12 15.4 H18.9 a3.65 3.65 0 0 1 0 7.3 H12"/><path d="M13.5 9.3 V22.7"/><path d="M14.6 6.6 V9.3 M18 6.6 V9.3 M14.6 22.7 V25.4 M18 22.7 V25.4" stroke-width="2.1"/></g></svg>Bitcoin</a>
     <a class="sib" href="../gold-price-forecast/"><svg viewBox="-1 -1 34 34" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#D4A63A"/><path d="M7.5 21.5 L11.3 10.5 H20.7 L24.5 21.5 Z" fill="#fff"/><path d="M11.3 10.5 H20.7 L19.7 13.4 H12.3 Z" fill="#F3DDA0"/></svg>Gold</a>
+    <a class="sib" href="../currency-forecast/"><svg viewBox="-1 -1 34 34" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#2FA57C"/><g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 12 H23 M19 8 L23 12 L19 16"/><path d="M23.5 20 H9 M13 16 L9 20 L13 24"/></g></svg>Currencies</a>
     <span class="sep" aria-hidden="true"></span>
     <button class="theme-toggle" id="themeBtn" type="button" aria-label="Switch to dark theme"><span class="dot" aria-hidden="true"></span><span class="lbl" id="themeLbl" data-t="Dark"></span></button>
     <a class="home" href="https://charlietrenorden.com/" aria-label="Other projects"><span class="back">&larr;</span><span class="hl">&nbsp;<span class="lbl-full">Other projects</span><span class="lbl-short">Projects</span></span></a>
@@ -229,7 +231,7 @@
   <div class="now">
     <div class="stat"><span class="k caps"><span>Below 52-Week High</span><button class="info" type="button" aria-expanded="false" aria-controls="hD52" aria-label="About below 52-week high"></button></span><span class="v" id="sD52">-</span><span class="sub" id="sD52S"></span><span class="sub" id="sBhS"></span><p class="help" id="hD52" role="tooltip">How far the price is below its highest close of the past year. The line under it is how often shares this far below their highest price got back to it within three years.</p></div>
     <div class="stat"><span class="k caps"><span>Median Forecast</span><button class="info" type="button" aria-expanded="false" aria-controls="hF" aria-label="About the median forecast"></button></span><span class="v" id="sFc">-</span><span class="sub" id="sFcS"></span><p class="help" id="hF" role="tooltip">What A$100 invested today becomes in the middle outcome, dividends included.</p></div>
-    <div class="stat"><span class="k caps"><span>Middle 50%</span><button class="info" type="button" aria-expanded="false" aria-controls="hB" aria-label="About the middle 50% range"></button></span><span class="v" id="sBand">-</span><span class="sub" id="sBandS"></span><p class="help" id="hB" role="tooltip">Half of similar shares ended in this range.</p></div>
+    <div class="stat"><span class="k caps"><span>Middle 50%</span><button class="info" type="button" aria-expanded="false" aria-controls="hB" aria-label="About the middle 50% range"></button></span><span class="v" id="sBand">-</span><p class="help" id="hB" role="tooltip">Half of similar shares ended in this range.</p></div>
     <div class="stat"><span class="k caps"><span>Chance of a Gain</span><button class="info" type="button" aria-expanded="false" aria-controls="hG" aria-label="About the chance of a gain"></button></span><span class="v" id="sGain">-</span><span class="sub" id="sGainS"></span><p class="help" id="hG" role="tooltip">How often similar shares were worth more than they started at, at the horizon.</p></div>
     <div class="stat"><span class="k caps"><span>Chance of a 20% Fall</span><button class="info" type="button" aria-expanded="false" aria-controls="hDr" aria-label="About the chance of a 20% fall"></button></span><span class="v" id="sDrop">-</span><span class="sub" id="sDropS"></span><p class="help" id="hDr" role="tooltip">Share of 2,000 simulated paths that fall 20% below today's value before the horizon.</p></div>
   </div>
@@ -516,7 +518,6 @@
     document.getElementById("sFc").textContent = aud(F[2][h]);
     document.getElementById("sFcS").textContent = "From A$100 by " + fdate(th) + ", " + pct(Math.pow(F[2][h] / 100, 12 / h) - 1) + " a year";
     document.getElementById("sBand").textContent = aud(F[1][h]) + " - " + aud(F[3][h]);
-    document.getElementById("sBandS").textContent = fdate(th);
     document.getElementById("sGain").textContent = Math.round(gain(h) * 100) + "%";
     document.getElementById("sGainS").textContent = "By " + fdate(th);
     var fl = fall(h);

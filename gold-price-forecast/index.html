@@ -150,10 +150,11 @@
   @media (max-width: 640px) {
     .wrap { padding: 1.4rem 1rem 4rem; }
     .bar { margin-bottom: 1.2rem; gap: .9rem; flex-wrap: wrap; }
-    .barright { gap: .9rem; width: 100%; }
+    .barright { gap: .55rem; width: 100%; }
+    .sib svg { display: none; }
     .barright .home { margin-left: auto; }
     h1.wm { font-size: 19px; }
-    .home, .sib { font-size: 11.5px; letter-spacing: .06em; }
+    .home, .sib { font-size: 11.5px; letter-spacing: .04em; }
     .lbl-full { display: none; }
     .lbl-short { display: inline; }
     .sep { display: none; }
@@ -189,6 +190,7 @@
     <div class="barright">
     <a class="sib" href="../bitcoin-power-law-forecast/"><svg viewBox="-1 -1 34 34" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#E8892F"/><g fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" transform="translate(-1.6 0)"><path d="M12 9.3 H18.1 a3.05 3.05 0 0 1 0 6.1 H12 M12 15.4 H18.9 a3.65 3.65 0 0 1 0 7.3 H12"/><path d="M13.5 9.3 V22.7"/><path d="M14.6 6.6 V9.3 M18 6.6 V9.3 M14.6 22.7 V25.4 M18 22.7 V25.4" stroke-width="2.1"/></g></svg>Bitcoin</a>
     <a class="sib" href="../stock-price-forecast/"><svg viewBox="-1 -1 34 34" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#3B7DD8"/><path d="M6.5 11 C8 13 10 13.6 11.5 13.4 L13 12 H19 L20.5 13.4 C22 13.6 24 13 25.5 11 C25 14.5 23 16 21.5 16.3 L20.5 21 C20 23.5 18.5 25 16 25 C13.5 25 12 23.5 11.5 21 L10.5 16.3 C9 16 7 14.5 6.5 11 Z" fill="#fff"/></svg>Stocks</a>
+    <a class="sib" href="../currency-forecast/"><svg viewBox="-1 -1 34 34" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#2FA57C"/><g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 12 H23 M19 8 L23 12 L19 16"/><path d="M23.5 20 H9 M13 16 L9 20 L13 24"/></g></svg>Currencies</a>
     <span class="sep" aria-hidden="true"></span>
     <button class="theme-toggle" id="themeBtn" type="button" aria-label="Switch to dark theme"><span class="dot" aria-hidden="true"></span><span class="lbl" id="themeLbl" data-t="Dark"></span></button>
     <a class="home" href="https://charlietrenorden.com/" aria-label="Other projects"><span class="back">&larr;</span><span class="hl">&nbsp;<span class="lbl-full">Other projects</span><span class="lbl-short">Projects</span></span></a>
@@ -203,7 +205,7 @@
     <div class="stat"><span class="k caps">Price</span><span class="v" id="sPrice">-</span><span class="sub" id="sPriceS"></span></div>
     <div class="stat"><span class="k caps"><span>Last 12 Months</span><button class="info" type="button" aria-expanded="false" aria-controls="hM" aria-label="About the last 12 months"></button></span><span class="v" id="sMom">-</span><span class="sub" id="sMomS"></span><p class="help" id="hM" role="tooltip">The 12-month price change the momentum tilt uses, ending a month before the latest price.</p></div>
     <div class="stat"><span class="k caps"><span>Median Forecast</span><button class="info" type="button" aria-expanded="false" aria-controls="hF" aria-label="About the median forecast"></button></span><span class="v" id="sFc">-</span><span class="sub" id="sFcS"></span><p class="help" id="hF" role="tooltip">The middle forecast outcome, and the yearly growth it implies from today.</p></div>
-    <div class="stat"><span class="k caps"><span>Middle 50%</span><button class="info" type="button" aria-expanded="false" aria-controls="hB" aria-label="About the middle 50% range"></button></span><span class="v" id="sBand">-</span><span class="sub" id="sBandS"></span><p class="help" id="hB" role="tooltip">Half of forecast outcomes fall in this range. Ranges come from the model's past misses.</p></div>
+    <div class="stat"><span class="k caps"><span>Middle 50%</span><button class="info" type="button" aria-expanded="false" aria-controls="hB" aria-label="About the middle 50% range"></button></span><span class="v" id="sBand">-</span><p class="help" id="hB" role="tooltip">Half of forecast outcomes fall in this range. Ranges come from the model's past misses.</p></div>
     <div class="stat"><span class="k caps"><span>Chance of a 20% Fall</span><button class="info" type="button" aria-expanded="false" aria-controls="hD" aria-label="About the chance of a 20% fall"></button></span><span class="v" id="sDrop">-</span><span class="sub" id="sDropS"></span><p class="help" id="hD" role="tooltip">Share of 2,000 simulated paths that drop 20% below today's price at some point before the horizon.</p></div>
   </div>
 
@@ -406,7 +408,6 @@
     document.getElementById("sMomS").textContent = fdate(ym(D.mom_span[0])) + " - " + fdate(ym(D.mom_span[1]));
     document.getElementById("sFc").textContent = usd(F[2][h]);
     document.getElementById("sFcS").textContent = fdate(th) + ", " + ret(F[2][h], h);
-    document.getElementById("sBandS").textContent = fdate(th);
     document.getElementById("sBand").textContent = usd(F[1][h]) + " - " + usd(F[3][h]);
     document.getElementById("sDrop").textContent = Math.round(MC.drop[h] * 100) + "%";
     document.getElementById("sDropS").textContent = "Below " + usd(.8 * D.price) + " before " + fdate(th);
