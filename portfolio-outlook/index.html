@@ -258,13 +258,20 @@
   .mrow h3 { font-size: var(--t-s); font-weight: 600; margin: 0; line-height: 1.6; }
   .mrow p { margin: 0 0 .6rem; color: var(--soft); max-width: 76ch; font-size: var(--t-s); }
   .mrow p:last-child { margin-bottom: 0; }
-  .mrow .eq { color: var(--ink); font-weight: 600; margin-bottom: .2rem; }
-  table.terms { width: 100%; max-width: 76ch; }
-  table.terms td { white-space: normal; vertical-align: top; text-align: left; }
-  table.terms td:first-child { white-space: nowrap; width: 6.5rem; }
-  table.terms td.n { text-align: right; white-space: nowrap; width: 4rem; color: var(--ink); }
-  table.terms td.f { font-variant-numeric: tabular-nums; }
-  .cnote { margin: .4rem 0 0; color: var(--soft); font-size: var(--t-s); }
+  .math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", Cambria, Georgia, serif; }
+  .math i, .math var { font-style: italic; }
+  .mbox { max-width: 76ch; background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 1rem 1.2rem .6rem; margin: 0 0 .8rem; }
+  .mrow .eq { color: var(--ink); font-size: 17px; margin: 0 0 .7rem; padding-bottom: .8rem; border-bottom: 1px solid var(--rule); }
+  .eq span { white-space: nowrap; }
+  .mbox table.terms { margin: 0; }
+  table.terms { width: 100%; }
+  table.terms td { white-space: normal; vertical-align: baseline; text-align: left; border-bottom: 0; padding-top: .3rem; padding-bottom: .3rem; }
+  table.terms td:first-child { white-space: nowrap; width: 6rem; color: var(--ink); font-family: "Cambria Math", "STIX Two Math", Cambria, Georgia, serif; font-style: italic; font-size: 16px; }
+  table.terms td.n { text-align: right; white-space: nowrap; width: 4rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+  table.terms td.f span { white-space: nowrap; }
+  table.terms td.f { font-family: "Cambria Math", "STIX Two Math", Cambria, Georgia, serif; font-size: 16px; color: var(--ink); }
+  table.terms tr.sum td { border-top: 1px solid var(--rule); padding-top: .55rem; font-weight: 600; }
+  table.terms tr.sum td:nth-child(2) { font-weight: 400; color: var(--soft); }
   .fine { font-size: var(--t-s); color: var(--soft); margin-top: 2.4rem; }
   .tophead { display: flex; align-items: center; gap: .2rem; }
   .tophead h2 { margin-bottom: 0; }
@@ -342,6 +349,8 @@
     .pfbtn.bbtn { min-width: 0; }
     .bttl { flex-basis: 100%; margin-left: 0; }
     .mrow { grid-template-columns: 1fr; gap: .4rem; }
+    .topctl { gap: .5rem; } .topctl .pill { padding: .42rem .7rem; font-size: var(--t-xs); }
+    .mbox { padding: .8rem .85rem .4rem; } .mrow .eq { font-size: 15px; } table.terms td:first-child { width: 4.6rem; }
     .help { width: min(290px, 84vw); }
     .stats .card:nth-child(3n) .help { left: .8rem; right: auto; } .stats .card:nth-child(2n) .help { left: auto; right: .8rem; }
     .home { padding: 12px 0 12px 10px; margin: -12px 0 -12px -10px; }
@@ -455,21 +464,25 @@
       <p>Return a year over one, three or five years, with dividends, in Australian dollars, from what similar holdings did: about 7,600 shares in the US, Japan, Australia, Canada and the UK plus 454 delisted US companies, since 1962.</p>
     </div></div>
     <div class="mrow"><h3>Formula</h3><div>
-      <p class="eq">ln(1 + median) = base + score &minus; delisted + own + dividend</p>
+      <div class="mbox">
+      <p class="eq math"><span>ln(1 + <i>median</i>) =</span> <span><i>base</i> + <i>score</i> &minus; <i>delisted</i></span> <span>+ <i>own</i> + <i>dividend</i></span></p>
       <table class="ex terms"><tbody>
         <tr><td>base</td><td class="f">0.040</td></tr>
-        <tr><td>score</td><td class="f">0.066 r<sub>high</sub> + 0.064 r<sub>age</sub></td></tr>
-        <tr><td>US score</td><td class="f">0.086 r<sub>high</sub> + 0.079 r<sub>age</sub> &minus; 0.133 r<sub>issuance</sub></td></tr>
-        <tr><td>r</td><td>rank that week, &minus;&frac12; to +&frac12;; the score is then read off a measured curve; 0 outside the US, Australia, Canada and the UK</td></tr>
-        <tr><td>delisted</td><td class="f">0 to 0.14, by size and volatility</td></tr>
-        <tr><td>own</td><td class="f">w (own record &minus; estimate), w &le; 0.16 &times; n / (n + 3)</td></tr>
-        <tr><td>dividend</td><td class="f">min(last year, 3-year median) / price, in full to 6%</td></tr>
+        <tr><td>score</td><td class="f">0.066 <i>h</i> + 0.064 <i>a</i></td></tr>
+        <tr><td>score, US</td><td class="f">0.086 <i>h</i> + 0.079 <i>a</i> &minus; 0.133 <i>i</i></td></tr>
+        <tr><td>h, a, i</td><td>rank that week from &minus;&frac12; to +&frac12; on nearness to the 52-week high, years listed and share issuance; 0 outside the US, Australia, Canada and the UK</td></tr>
+        <tr><td>delisted</td><td class="f">0 to 0.14</td></tr>
+        <tr><td>own</td><td class="f"><span><i>w</i> (<i>own record</i> &minus; <i>estimate</i>),</span> <span><i>w</i> &le; 0.16 <i>n</i> / (<i>n</i> + 3)</span></td></tr>
+        <tr><td>dividend</td><td class="f"><span>min(<i>last year</i>, <i>3-year median</i>)</span> <span>/ <i>price</i>, to 6%</span></td></tr>
       </tbody></table>
-      <p>Range: similar-volatility shares' outcomes, centred on the median; mean &times; 0.55 to 1.0 by trading value. Three and five years: base and US issuance only.</p>
+      </div>
+      <p>Score is read off a measured curve. Delisted varies with size and volatility. Range: similar-volatility shares' outcomes, centred on the median; mean &times; 0.55 to 1.0 by trading value. Three and five years: base and US issuance only.</p>
     </div></div>
     <div class="mrow" id="exRow" hidden><h3>Worked Example</h3><div>
+      <div class="mbox">
       <p class="eq" id="exIntro"></p>
       <table class="ex terms"><tbody id="exT"></tbody></table>
+      </div>
       <p id="exOut"></p></div></div>
     <div class="mrow"><h3>ETFs, Bitcoin and Cash</h3><div>
       <p>Index ETFs: the flat average of 58 country, sector and style ETFs. Bitcoin funds: the Quantum Risk case of the <a href="https://charlietrenorden.com/bitcoin-power-law-forecast/">Bitcoin Power Law Forecast</a>, 2x fund = 2 &times; Bitcoin &minus; variance &minus; 15% a year. Cash ETFs: their own record.</p>
@@ -478,7 +491,7 @@
       <p>ln(price) on time over the previous 5-10 years, refitted each week (the first five years share one fit), &plusmn; 1 s.d. of residuals. Distance from it has not predicted returns.</p>
     </div></div>
     <div class="mrow"><h3>Limits</h3><div>
-      <p>For one share, close to a coin flip; the 20 highest-ranked shares did not beat the market. No tax, trading costs or currency view.</p>
+      <p>Ranks single shares only a little better than chance; the 20 highest-ranked did not beat the market. No tax, trading costs or currency view.</p>
     </div></div>
   </div>
 
@@ -488,7 +501,6 @@
     <span><svg width="16" height="10" aria-hidden="true"><rect width="16" height="10" rx="3" fill="var(--soft)" fill-opacity=".6"/></svg>Left Out</span>
   </div>
   <div id="c2"></div>
-  <p class="cnote">320 other measures, each tested year by year from 1995 to 2025 on earlier data only, added nothing.</p>
 
 
 </div>
@@ -611,14 +623,14 @@
   // columns per view: key, label, width, phone-hidden, help, cell
   var VIEWS = {
     ret: [["typ", "Median", 104, 0, "What one holding usually returns a year.", function (r) { return "<td class='" + sgn(r.typ) + "'><b>" + pct(r.typ) + "</b></td>"; }],
-          ["avg", "Mean", 96, 1, "The average result, lifted by rare big winners, so a more volatile holding shows a higher mean even with the same median. The portfolio total uses this.", function (r) { return "<td class='nph " + sgn(r.avg) + "'>" + pct(r.avg) + "</td>"; }],
+          ["avg", "Mean", 96, 1, "The average result, lifted by rare big winners. The portfolio total uses it.", function (r) { return "<td class='nph " + sgn(r.avg) + "'>" + pct(r.avg) + "</td>"; }],
           ["mid", "Middle 50%", 140, 1, "Half of similar holdings ended in this range.", function (r) { return "<td>" + rangeCell(r) + "</td>"; }],
-          ["up", "P(Gain)", 120, 0, "Share of similar holdings that ended above today's price over the whole period. Right on average, but it does not tell one share from another.", function (r) { return "<td>" + chance(r.up) + "</td>"; }]],
+          ["up", "P(Gain)", 120, 0, "Share of similar holdings that ended higher. Right on average, but it can't tell shares apart.", function (r) { return "<td>" + chance(r.up) + "</td>"; }]],
     now: [["dd", "Off High", 100, 0, "Today's price against its highest close.", function (r) { return "<td>" + pct(r.dd) + "</td>"; }],
-          ["bh", "Back to High", 112, 1, "Share of similar shares this far below their high that got back to it within three years.", function (r) { return "<td class='nph'>" + plain(r.bh) + "</td>"; }],
+          ["bh", "Back to High", 112, 1, "Share of shares this far below their high that got back within three years.", function (r) { return "<td class='nph'>" + plain(r.bh) + "</td>"; }],
           ["v", "Volatility", 100, 0, "How much the price swings in a year. Higher has meant worse typical outcomes.", function (r) { return "<td class='dim'>" + plain(r.v) + "</td>"; }],
-          ["y", "Yield", 80, 1, "Yearly dividends over today's price, using the lower of last year's and the three-year median.", function (r) { return "<td class='nph dim'>" + (r.y ? plain(r.y, 1) : plain(null)) + "</td>"; }],
-          ["own", "Own Record", 108, 1, "What this holding did from past times this far below its high. It counts for at most 16% of the median, and much less with only one or two.", function (r) { return "<td class='nph " + sgn(r.own) + "'>" + pct(r.own) + "</td>"; }]]
+          ["y", "Yield", 80, 1, "Lower of last year's and the three-year median dividend, over today's price.", function (r) { return "<td class='nph dim'>" + (r.y ? plain(r.y, 1) : plain(null)) + "</td>"; }],
+          ["own", "Own Record", 108, 1, "What this holding did after past falls this deep. At most 16% of the median.", function (r) { return "<td class='nph " + sgn(r.own) + "'>" + pct(r.own) + "</td>"; }]]
   };
 
   // phone-hidden columns are left out of the markup, so their declared widths cannot push the table wider
@@ -804,15 +816,18 @@
 
   function c2() {
     var box = document.getElementById("c2"); box.innerHTML = ""; var E = D.evid || []; if (!E.length) return;
-    var W = Math.max(box.getBoundingClientRect().width, 300), narrow = W < 600, rowH = 30, m = { l: narrow ? 150 : 210, r: 22, t: 4, b: 50 };
+    var W = Math.max(box.getBoundingClientRect().width, 300), narrow = W < 600, rowH = 30, m = { l: 210, r: 22, t: 4, b: 50 };
     var H = m.t + m.b + rowH * E.length, svg = el("svg", { class: "chart", viewBox: "0 0 " + W + " " + H, height: H, role: "img",
       "aria-label": "Rank correlation of each measure with next-year stock returns" }, box);
+    var tmp = el("text", { class: "lab" }, svg), lw = 0;
+    E.forEach(function (d) { tmp.textContent = d.f; lw = Math.max(lw, tmp.getComputedTextLength()); }); svg.removeChild(tmp);
+    m.l = Math.ceil(lw) + 18;
     var mx = 0.1; E.forEach(function (d) { mx = Math.max(mx, Math.abs(d.ic) * 1.1); });
     var x = function (v) { return m.l + (v + mx) / (2 * mx) * (W - m.l - m.r); };
     var step = mx > 0.12 ? 0.05 : 0.025;
     for (var t = -Math.floor(mx / step) * step; t <= mx + 1e-9; t += step) {
       el("line", { x1: x(t), x2: x(t), y1: m.t, y2: H - m.b, stroke: Math.abs(t) < 1e-9 ? "var(--axis)" : "var(--rule)" }, svg);
-      if (!narrow || Math.abs(Math.round(t / step)) % 2 === 0)
+      if (!narrow || Math.abs(Math.round(t / step)) % (step < 0.05 ? 4 : 2) === 0)
         el("text", { x: x(t), y: H - m.b + 17, "text-anchor": "middle" }, svg).textContent = (t > 1e-9 ? "+" : t < -1e-9 ? "−" : "") + (Math.abs(t) < 1e-9 ? "0" : Math.abs(t).toFixed(step < 0.05 ? 3 : 2));
     }
     el("text", { x: m.l + (W - m.l - m.r) / 2, y: H - 6, "text-anchor": "middle", class: "axt" }, svg).textContent = "Predictive strength (0 = none)";
@@ -1267,7 +1282,7 @@
     var steps = [["base", "average share since 1962", E.base],
                  ["score", Math.round(-n.d52 * 100) + "% below its 52-week high, listed " + n.ly, E.score],
                  ["delisted", "US$" + Math.round(n.cap) + "bn, low volatility", -Math.abs(E.surv)],
-                 ["own", "w " + E.w_own.toFixed(2), E.own],
+                 ["own", "<i>w</i> = " + E.w_own.toFixed(2), E.own],
                  ["dividend", (n.y * 100).toFixed(1) + "% yield", E.div]];
     // one column: each line's points, taken from the running total so the lines add up to the result exactly
     var run = 0, prev = 0;
