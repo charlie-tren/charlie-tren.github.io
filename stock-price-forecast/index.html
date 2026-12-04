@@ -238,11 +238,11 @@
 
   <div class="tool">
   <div class="now">
-    <div class="stat"><span class="k caps"><span>Below 52-Week High</span><button class="info" type="button" aria-expanded="false" aria-controls="hD52" aria-label="About below 52-week high"></button></span><span class="v" id="sD52">-</span><span class="sub" id="sD52S"></span><span class="sub" id="sBhS"></span><p class="help" id="hD52" role="tooltip">How far the price is below its highest close of the past year. The line under it is how often shares this far below their highest price got back to it within three years.</p></div>
-    <div class="stat"><span class="k caps"><span>Median Forecast</span><button class="info" type="button" aria-expanded="false" aria-controls="hF" aria-label="About the median forecast"></button></span><span class="v" id="sFc">-</span><span class="sub" id="sFcS"></span><p class="help" id="hF" role="tooltip">What A$100 invested today becomes in the middle outcome, dividends included.</p></div>
-    <div class="stat"><span class="k caps"><span>Middle 50%</span><button class="info" type="button" aria-expanded="false" aria-controls="hB" aria-label="About the middle 50% range"></button></span><span class="v" id="sBand">-</span><p class="help" id="hB" role="tooltip">Half of similar shares ended in this range.</p></div>
-    <div class="stat"><span class="k caps"><span>Chance of a Gain</span><button class="info" type="button" aria-expanded="false" aria-controls="hG" aria-label="About the chance of a gain"></button></span><span class="v" id="sGain">-</span><span class="sub" id="sGainS"></span><p class="help" id="hG" role="tooltip">How often similar shares were worth more than they started at, at the horizon.</p></div>
-    <div class="stat"><span class="k caps"><span>Chance of a 20% Fall</span><button class="info" type="button" aria-expanded="false" aria-controls="hDr" aria-label="About the chance of a 20% fall"></button></span><span class="v" id="sDrop">-</span><span class="sub" id="sDropS"></span><p class="help" id="hDr" role="tooltip">Share of 2,000 simulated paths that fall 20% below today's value before the horizon.</p></div>
+    <div class="stat"><span class="k caps"><span>Below 52-Week High</span></span><span class="v" id="sD52">-</span><span class="sub" id="sD52S"></span><span class="sub" id="sBhS"></span></div>
+    <div class="stat"><span class="k caps"><span>Median Forecast</span><button class="info" type="button" aria-expanded="false" aria-controls="hF" aria-label="About the median forecast"></button></span><span class="v" id="sFc">-</span><span class="sub" id="sFcS"></span><p class="help" id="hF" role="tooltip">Dividends included.</p></div>
+    <div class="stat"><span class="k caps"><span>Middle 50%</span></span><span class="v" id="sBand">-</span></div>
+    <div class="stat"><span class="k caps"><span>Chance of a Gain</span></span><span class="v" id="sGain">-</span><span class="sub" id="sGainS"></span></div>
+    <div class="stat"><span class="k caps"><span>Chance of a 20% Fall</span></span><span class="v" id="sDrop">-</span><span class="sub" id="sDropS"></span></div>
   </div>
 
   <div class="presets" id="picks" role="group" aria-label="Shares">
@@ -513,10 +513,18 @@
     el("line", { x1: f.X(th), x2: f.X(th), y1: f.m.t, y2: f.H - f.m.b, stroke: css("--soft"), "stroke-width": 1, "stroke-dasharray": "2 3" }, f.svg);
     el("circle", { cx: f.X(th), cy: f.Y(F[2][h]), r: 3.5, fill: css("--fc") }, f.svg);
     el("circle", { cx: f.X(T0), cy: f.Y(100), r: 3, fill: css("--ink") }, f.svg);
-    var used = [], xe = f.X(FD[60]) - 8;
-    [["Median", F[2][60], -6, css("--fc-text")], ["Middle 50%", F[3][60], 14, css("--soft")], ["Middle 80%", F[4][60], 14, css("--soft")]].forEach(function (d) {
-      var yl = f.Y(d[1]) + d[2]; if (yl < f.m.t + 10 || used.some(function (u) { return Math.abs(u - yl) < 14; })) return;
-      used.push(yl); el("text", { x: xe, y: yl, "text-anchor": "end", style: "fill:" + d[3] + ";font-size:12px" }, f.svg).textContent = d[0];
+    var used = [], xe = f.X(FD[60]) - 8, ic = 60;
+    while (ic > 0 && f.X(FD[ic]) > xe - 36) ic--;  // band edges read under the middle of the label, not at its end
+    function mid(a, b) {  // centre of a strip, or of its larger side when the A$100 line crosses it
+      var y0 = Math.min(a, b), y1 = Math.max(a, b), r = f.Y(100);
+      if (PAIRED || r < y0 + 7 || r > y1 - 7) return (y0 + y1) / 2;
+      return r - y0 > y1 - r ? (y0 + r) / 2 : (r + y1) / 2;
+    }
+    [["Median", mid(f.Y(F[3][ic]), f.Y(F[2][ic])), css("--fc-text")],
+     ["Middle 50%", mid(f.Y(F[2][ic]), f.Y(F[1][ic])), css("--soft")],
+     ["Middle 80%", mid(f.Y(F[1][ic]), f.Y(F[0][ic])), css("--soft")]].forEach(function (d) {
+      var yl = d[1]; if (yl < f.m.t + 8 || used.some(function (u) { return Math.abs(u - yl) < 14; })) return;
+      used.push(yl); el("text", { x: xe, y: yl, "text-anchor": "end", "dominant-baseline": "central", style: "fill:" + d[2] + ";font-size:12px" }, f.svg).textContent = d[0];
     });
     f.hl = el("line", { y1: f.m.t, y2: f.H - f.m.b, stroke: css("--soft"), "stroke-width": 1, visibility: "hidden" }, f.svg);
 
@@ -639,10 +647,6 @@
   function show(id, picked) {
     ID = id; S = D.names[id];
     var bits = [esc(id), esc(S.m)];
-    if (S.k === "s" && !SCORED[S.m]) bits.push("Starting point only");
-    if (S.y) bits.push("Dividend yield " + (S.y * 100).toFixed(1) + "%");
-    if (S.v3) bits.push("Volatility " + Math.round(S.v3 * 100) + "%");
-    if (S.mdd) bits.push("Worst fall in 10 years " + Math.round(-S.mdd * 100) + "%");
     document.getElementById("who").innerHTML = esc(S.c || id) + " &middot; " + bits.join(" &middot; ");
     document.querySelectorAll("#picks > .preset").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.id === id ? "true" : "false"); });
     mineMark();
