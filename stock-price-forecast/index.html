@@ -40,6 +40,7 @@
     --rule:#d7dbe2; --accent:#3a5f80; --fc:#2F6DC4; --fc-text:#245BA8;
     --band:rgba(47,109,196,.28); --band2:rgba(47,109,196,.11); --tvtext:#787b86; }
   :root { --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+          --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
           --t-l: 20px; --t-m: 17px; --t-s: 14px; --t-xs: 12px; }
   html { -webkit-text-size-adjust: 100%; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 400 var(--t-m)/1.6 var(--sans);
@@ -99,9 +100,10 @@
   .mine-btn { display: inline-flex; align-items: center; gap: .5rem; }
   .mine-btn svg { width: 10px; height: 10px; transition: transform .15s; }
   .mine-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
-  .mine-list { position: absolute; z-index: 9; top: calc(100% + 6px); left: 0; min-width: 300px; max-height: 340px; overflow-y: auto;
+  .mine-list { position: absolute; z-index: 9; top: calc(100% + 6px); left: 0; min-width: 300px; max-height: min(520px, 64vh); overflow-y: auto;
                margin: 0; padding: .35rem; list-style: none; background: var(--raised); border: 1px solid var(--rule); border-radius: 12px;
-               box-shadow: 0 10px 28px rgba(0,0,0,.28); scrollbar-width: thin; }
+               box-shadow: 0 10px 28px rgba(0,0,0,.28); scrollbar-width: none; }
+  .mine-list::-webkit-scrollbar { display: none; }
   .mine-list li { display: grid; grid-template-columns: 1fr auto; gap: .1rem 1rem; padding: .5rem .7rem; border-radius: 8px; cursor: pointer; font-size: var(--t-s); }
   .mine-list li .co { color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .mine-list li .wt { color: var(--soft); font-variant-numeric: tabular-nums; text-align: right; }
@@ -164,11 +166,18 @@
   td.m { color: var(--fc-text); font-weight: 600; }
 
   .models { border-bottom: 1px solid var(--rule); }
-  .mrow { display: grid; grid-template-columns: 220px 1fr; gap: 1.6rem; padding: 1.5rem 0; border-top: 1px solid var(--rule); }
+  .mrow { display: grid; grid-template-columns: 220px 1fr; gap: 1.6rem; padding: 1.05rem 0; border-top: 1px solid var(--rule); }
   .mrow h3 { font-size: var(--t-m); font-weight: 600; margin: 0; line-height: 1.5; }
   .mrow p { margin: 0 0 .8rem; color: var(--soft); max-width: 72ch; }
+  code { font: 400 var(--t-s)/1.6 var(--mono); color: var(--ink); display: block;
+         background: var(--raised); border: 1px solid var(--rule); border-radius: 6px; padding: .6rem .85rem; width: fit-content; max-width: 100%; }
+  .symbols { margin: 0; display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) 4.5rem minmax(0, 1fr); gap: .5rem 1rem;
+             font-size: var(--t-s); line-height: 1.5; max-width: 760px; }
+  .symbols dt { font-family: var(--mono); }
+  .symbols dd { margin: 0; color: var(--soft); }
 
   @media (max-width: 640px) {
+    .symbols { grid-template-columns: 4.5rem minmax(0, 1fr); }
     .wrap { padding: 1.4rem 1rem 4rem; }
     .bar { margin-bottom: 1.2rem; gap: .9rem; flex-wrap: wrap; }
     .barright { gap: .55rem; width: 100%; }
@@ -296,16 +305,17 @@
 
   <h2>Method</h2>
   <div class="models">
-    <div class="mrow"><h3>Similar Shares</h3><div><p>What shares in the same market with similar price swings returned over the same horizon, from about 8,000 shares since 1962. Shares that were later delisted are missing from that data, and their losses come off: up to 14% a year for small, volatile companies and under 0.5% for large ones. <a href="../portfolio-outlook/">Portfolio Outlook</a> uses the same estimates.</p></div></div>
-    <div class="mrow"><h3>Company Adjustments</h3><div><p>Over the next year, shares near their 52-week high and companies listed for many years have done better in the US, Australia, Canada and the UK. US companies issuing many new shares have done worse over one, three and five years, and those buying back shares better. Other markets, and three and five years outside the US, have no adjustment.</p></div></div>
-    <div class="mrow"><h3>Past Record</h3><div><p>What this share did after its own past times this far below its high. It counts for more the more of those times there are, up to about 7% of the five-year forecast.</p></div></div>
-    <div class="mrow"><h3>Market Valuation</h3><div><p>US shares only, and left out of the Full Model. It applies what the S&amp;P 500's price against its last ten years of earnings has meant for one, three and five-year returns since 1881. On shares since 1995 it failed the test the other measures passed.</p></div></div>
-    <div class="mrow"><h3>Ranges</h3><div><p>What similar shares did over one, three and five years, in Australian dollars, with past currency swings. Two and four years sit between the years either side.</p></div></div>
-    <div class="mrow"><h3>Back to Its High</h3><div><p>How often shares this far below their high, with similar price swings, got back to it within three years, in every year from 1995 to 2025. Shown for shares 5% or more below their high.</p></div></div>
-    <div class="mrow"><h3>Chance of a 20% Fall</h3><div><p>Share of 2,000 simulated paths that drop 20% below today's price before the horizon. Each path strings together six-month runs of the share's own monthly moves over the last 10 years, centred on the median forecast.</p></div></div>
-    <div class="mrow"><h3>Tested and Rejected</h3><div><p>About 380 other measures, including momentum, price to earnings, profitability, asset growth, analyst targets and insider buying. None improved forecasts made with only data known at the time.</p></div></div>
-    <div class="mrow"><h3>Price History</h3><div><p>Weekly closing prices on the forecast's scale, where A$100 is today's price.</p></div></div>
-    <div class="mrow"><h3>Limits</h3><div><p>For any single share the forecast is close to a coin flip. Taxes and trading costs are not included.</p></div></div>
+    <div class="mrow"><h3>Similar Shares</h3><div><p>The median return of shares in the same market with similar price swings, from about 8,000 shares since 1962. Shares that later delisted are missing from that data, so their losses come off: up to 14% a year for small, volatile companies and under 0.5% for large ones.</p></div></div>
+    <div class="mrow"><h3>Company Adjustments</h3><div><p>Shares near their 52-week high and long-listed companies have done better over the next year in the US, Australia, Canada and the UK. US companies issuing shares have done worse over one to five years, and those buying back better.</p></div></div>
+    <div class="mrow"><h3>Past Record</h3><div><p>This share's returns after past falls this deep. More past falls earn more weight, up to about 7% at five years.</p>
+      <code>m = S + A + w&nbsp;(R - S - A)</code></div></div>
+    <div class="mrow"><h3>Market Valuation</h3><div><p>US only, and not in the Full Model. The S&amp;P 500's price against ten years of earnings, and what that level has meant for returns since 1881. It failed testing on shares since 1995.</p></div></div>
+    <div class="mrow"><h3>Ranges</h3><div><p>The spread of similar shares' returns, in Australian dollars with past currency swings.</p></div></div>
+    <div class="mrow"><h3>Back to Its High</h3><div><p>How often similar shares this far below their high got back to it within three years, 1995-2025.</p></div></div>
+    <div class="mrow"><h3>Chance of a 20% Fall</h3><div><p>Share of 2,000 simulated paths that fall 20% below today's price, built from six-month runs of the share's own monthly moves over the last 10 years.</p></div></div>
+    <div class="mrow"><h3>Tested and Rejected</h3><div><p>About 380 other measures, including momentum, price to earnings, profitability, analyst targets and insider buying. None improved forecasts made with only data known at the time.</p></div></div>
+    <div class="mrow"><h3>Symbols</h3><dl class="symbols"><dt>m</dt><dd>Median forecast, as a log return</dd><dt>S</dt><dd>Similar shares</dd><dt>A</dt><dd>Company adjustments</dd><dt>R</dt><dd>Past record</dd><dt>w</dt><dd>Weight on the past record</dd></dl></div>
+    <div class="mrow"><h3>Limits</h3><div><p>For one share the forecast is close to a coin flip. Before tax and trading costs.</p></div></div>
   </div>
 </div>
 
@@ -700,6 +710,7 @@
       return "<li role='option' data-id='" + esc(h.id) + "' aria-selected='" + (i === mSel) + "' class='" + (h.id === ID ? "on" : "") + "'><span class='co'>" + esc(s.c || h.id) +
         "</span><span class='wt'>" + (h.w < .005 ? "&lt;1" : Math.round(h.w * 100)) + "%</span><span class='tk'>" + esc(h.id) + " &middot; " + esc(s.m) + "</span></li>";
     }).join("");
+    mList.style.maxHeight = Math.max(240, innerHeight - mBtn.getBoundingClientRect().bottom - 24) + "px";
     var cur = mList.children[mSel]; if (cur) cur.scrollIntoView({ block: "nearest" });
   }
   function mineMark() {
