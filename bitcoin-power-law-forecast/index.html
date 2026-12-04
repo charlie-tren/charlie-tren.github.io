@@ -209,11 +209,12 @@
   </div>
 
   <div class="presets" id="presets" role="group" aria-label="Scenarios">
-    <button class="preset" id="pC" type="button" data-p="70,100,0" data-d="70% reversion model, 30% slowing-growth model.">Central Case</button>
-    <button class="preset" type="button" data-p="100,100,0" data-d="Reversion model only: price moves back toward the trend.">Back to Trend</button>
-    <button class="preset" type="button" data-p="0,100,0" data-d="Slowing-growth model only: each cycle grows less than the last.">Diminishing Returns</button>
-    <button class="preset" id="pT" type="button" data-p="70,100,12" data-d="The central case, 12% lower, allowing for the reversion model running high since 2021.">Track-Record Cut</button>
-    <button class="preset" type="button" data-p="100,0,0" data-d="Price stays at today's distance below the trend.">Stuck Below Trend</button>
+    <button class="preset" id="pC" type="button" data-p="70,100,0,0,55" data-d="70% reversion model, 30% slowing-growth model.">Central Case</button>
+    <button class="preset" type="button" data-p="100,100,0,0,55" data-d="Reversion model only: price moves back toward the trend.">Back to Trend</button>
+    <button class="preset" type="button" data-p="0,100,0,0,55" data-d="Slowing-growth model only: each cycle grows less than the last.">Diminishing Returns</button>
+    <button class="preset" id="pT" type="button" data-p="70,100,12,0,55" data-d="The central case, 12% lower, allowing for the reversion model running high since 2021.">Track-Record Cut</button>
+    <button class="preset" type="button" data-p="100,0,0,0,55" data-d="Price stays at today's distance below the trend.">Stuck Below Trend</button>
+    <button class="preset" id="pQ" type="button" data-p="70,100,0,12,60" data-d="The central case with a 12% chance of a permanent 60% fall within four years.">Quantum Risk</button>
   </div>
   <p class="pdesc" id="pdesc"></p>
 
@@ -240,6 +241,12 @@
     <div class="ctl"><label for="rC"><span class="name">Reversion Forecast Cut<button class="info" type="button" aria-expanded="false" aria-controls="hC" aria-label="About the forecast cut"></button></span><output id="oC"></output></label>
       <p class="help" id="hC" role="tooltip">Lowers the reversion model's forecast by this much. Since 2021 its 1-2 year forecasts have come in 8-16% too high.</p>
       <input id="rC" type="range" min="0" max="40" step="2" value="0"></div>
+    <div class="ctl"><label for="rP"><span class="name">Crash Chance<button class="info" type="button" aria-expanded="false" aria-controls="hP" aria-label="About crash chance"></button></span><output id="oP"></output></label>
+      <p class="help" id="hP" role="tooltip">Chance of a one-off fall that is not in Bitcoin's price history, such as its signatures being broken by a quantum computer. Spread evenly over four years.</p>
+      <input id="rP" type="range" min="0" max="50" step="1" value="0"></div>
+    <div class="ctl"><label for="rS"><span class="name">Crash Size<button class="info" type="button" aria-expanded="false" aria-controls="hS" aria-label="About crash size"></button></span><output id="oS"></output></label>
+      <p class="help" id="hS" role="tooltip">How far price falls if the crash happens. No recovery afterwards.</p>
+      <input id="rS" type="range" min="10" max="90" step="5" value="55"></div>
   </div>
 
   </div>
@@ -266,6 +273,7 @@
       <code>log10(P[t+h] / P[t]) = log10(T[t+h] / T[t]) + a + b&nbsp;log10(P[t] / T[t]) + c&nbsp;log10(P[t] / M[t])</code></div></div>
     <div class="mrow"><h3>Slowing-Growth Model</h3><div><p>The four-year average price keeps growing, at a rate that has been falling since 2015, and part of the gap between price and that average closes.</p>
       <code>log10(P[t+h] / P[t]) = g(A[t], h) + a + b&nbsp;log10(P[t] / A[t])</code></div></div>
+    <div class="mrow"><h3>Quantum Risk</h3><div><p><span id="mQ">The central case with a 12% chance of a one-off 60% fall within four years, with no recovery afterwards.</span> The fall stands for a quantum computer or a new attack breaking the signatures that secure Bitcoin, which its price history does not contain. The chance and size are judgement from expert surveys, not fitted to past prices.</p></div></div>
     <div class="mrow"><h3>Symbols</h3><dl class="symbols"><dt>P</dt><dd>Price</dd><dt>T</dt><dd>Power-law trend</dd><dt>M</dt><dd>200-day average price</dd><dt>A</dt><dd>Four-year average price</dd><dt>h</dt><dd>Months ahead</dd><dt>g</dt><dd>Projected growth of A over h</dd><dt>a, b, c</dt><dd>Fitted each month on data known then</dd></dl></div>
   </div>
 </div>
@@ -287,7 +295,8 @@
   });
 
   var D, F, FD, T0, NS = "http://www.w3.org/2000/svg", DAY = 864e5, G0 = Date.parse("2009-01-03");
-  var R = { H: document.getElementById("rH"), W: document.getElementById("rW"), K: document.getElementById("rK"), C: document.getElementById("rC") };
+  var R = { H: document.getElementById("rH"), W: document.getElementById("rW"), K: document.getElementById("rK"), C: document.getElementById("rC"),
+            P: document.getElementById("rP"), S: document.getElementById("rS") };
   var MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   var LOWS = [["2011-07-01","2013-06-30"],["2014-01-01","2017-01-01"],["2018-01-01","2020-12-31"],["2021-06-01","2024-01-01"]];
   var QS = [.1, .25, .5, .75, .9];
@@ -306,12 +315,16 @@
   function addMonths(t, m) { return t + Math.round(365.25 * m / 12) * DAY; }
   function css(n) { return getComputedStyle(root).getPropertyValue(n).trim(); }
 
-  function mixQ(a, wa, b, wb) {
-    var pts = [], i;
-    for (i = 0; i < a.length; i++) pts.push([a[i], wa / a.length]);
-    for (i = 0; i < b.length; i++) pts.push([b[i], wb / b.length]);
+  // quantiles of a weighted mixture: groups are [values, weight], each value carrying weight / values.length
+  function mixQ(groups) {
+    var pts = [], tot = 0;
+    groups.forEach(function (g) {
+      if (!(g[1] > 0)) return;
+      tot += g[1];
+      g[0].forEach(function (v) { pts.push([v, g[1] / g[0].length]); });
+    });
     pts.sort(function (x, y) { return x[0] - y[0]; });
-    var out = [], c = 0, j = 0, tot = wa + wb;
+    var out = [], c = 0, j = 0;
     QS.forEach(function (q) {
       while (j < pts.length - 1 && (c + pts[j][1]) / tot < q) { c += pts[j][1]; j++; }
       out.push(pts[j][0]);
@@ -330,12 +343,16 @@
   }
   function forecast() {
     var w = R.W.value / 100, k = R.K.value / 100, cut = R.C.value / 100, paths = QS.map(function () { return [0]; });
+    var pc = R.P.value / 100, drop = Math.log10(1 - R.S.value / 100);
     D.months.forEach(function (m, i) {
       var tv = D.trend_view[i], sv = D.slow_view[i];
       // k scales the whole fitted move relative to trend growth: 0 holds today's ratio to trend
       var mt = tv.g + k * (tv.a + tv.b * D.x_trend) + tv.c * D.mayer + Math.log10(1 - cut) * Math.min(m, 12) / 12;
       var ms = sv.g + sv.a + sv.b * D.x_slow;
-      mixQ(tv.miss.map(function (e) { return mt + e; }), w, sv.miss.map(function (e) { return ms + e; }), 1 - w)
+      var a = tv.miss.map(function (e) { return mt + e; }), b = sv.miss.map(function (e) { return ms + e; });
+      // crash: by month m it has happened with chance pc * m / 48, and then price is lower by the crash size
+      var p = pc * Math.min(m, 48) / 48, shift = function (v) { return v + drop; };
+      mixQ([[a, w * (1 - p)], [b, (1 - w) * (1 - p)], [a.map(shift), w * p], [b.map(shift), (1 - w) * p]])
         .forEach(function (v, j) { paths[j].push(v); });
     });
     return paths.map(function (p) { return smooth(p).map(function (v) { return D.price * Math.pow(10, v); }); });
@@ -457,14 +474,16 @@
     document.getElementById("oW").textContent = R.W.value + "%";
     document.getElementById("oK").textContent = R.K.value + "%";
     document.getElementById("oC").textContent = R.C.value + "%";
-    var cur = [R.W.value, R.K.value, R.C.value].join(",");
+    document.getElementById("oP").textContent = R.P.value + "%";
+    document.getElementById("oS").textContent = "-" + R.S.value + "%";
+    var cur = [R.W.value, R.K.value, R.C.value, R.P.value, R.S.value].join(",");
     var desc = "Custom settings.";
     document.querySelectorAll(".preset").forEach(function (b) { var on = b.dataset.p === cur; b.setAttribute("aria-pressed", on ? "true" : "false"); if (on) desc = b.dataset.d; });
     document.getElementById("pdesc").textContent = desc;
   }
   Object.keys(R).forEach(function (k) { R[k].addEventListener("input", function () { label(); draw(); }); });
   document.querySelectorAll(".preset").forEach(function (b) {
-    b.addEventListener("click", function () { var p = b.dataset.p.split(","); R.W.value = p[0]; R.K.value = p[1]; R.C.value = p[2]; label(); draw(); });
+    b.addEventListener("click", function () { var p = b.dataset.p.split(","); R.W.value = p[0]; R.K.value = p[1]; R.C.value = p[2]; R.P.value = p[3]; R.S.value = p[4]; label(); draw(); });
   });
   // (i) help: shows on hover; a click or tap pins it open until clicked again or elsewhere
   var ISVG = '<svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="1.6" r="1.15" fill="currentColor"/><rect x="4.05" y="3.6" width="1.9" height="5.6" rx=".5" fill="currentColor"/></svg>';
@@ -500,8 +519,12 @@
       var w = df.weight, c = df.cut, b = df.bias_5y_pct, $ = function (id) { return document.getElementById(id); };
       var miss = "Over the last five years its 1-2 year forecasts came in " + Math.abs(Math.round(b)) + "% too " + (b < 0 ? "high" : "low") + " on average.";
       R.W.value = w;
-      $("pC").dataset.p = w + ",100,0"; $("pC").dataset.d = w + "% reversion model, " + (100 - w) + "% slowing-growth model.";
-      $("pT").dataset.p = w + ",100," + c; $("pT").dataset.d = "The central case, " + c + "% lower, allowing for the reversion model running high over the last five years.";
+      $("pC").dataset.p = w + ",100,0,0,55";
+      var cr = D.crash || { chance: 12, size: 60 };
+      $("pQ").dataset.p = w + ",100,0," + cr.chance + "," + cr.size;
+      $("pQ").dataset.d = "The central case with a " + cr.chance + "% chance of a permanent " + cr.size + "% fall within four years.";
+      $("mQ").textContent = "The central case with a " + cr.chance + "% chance of a one-off " + cr.size + "% fall within four years, with no recovery afterwards."; $("pC").dataset.d = w + "% reversion model, " + (100 - w) + "% slowing-growth model.";
+      $("pT").dataset.p = w + ",100," + c + ",0,55"; $("pT").dataset.d = "The central case, " + c + "% lower, allowing for the reversion model running high over the last five years.";
       $("hW").textContent = "Share of the forecast from the reversion model; the rest comes from the slowing-growth model. The default " + w + "% is reset each month from how accurate each model has been since 2017.";
       $("hC").textContent = "Lowers the reversion model's forecast by this much. " + miss;
       $("mBias").textContent = miss;
