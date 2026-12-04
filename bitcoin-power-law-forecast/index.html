@@ -241,10 +241,10 @@
       <input id="rC" type="range" min="0" max="40" step="2" value="0"></div>
     <div class="ctl"><label for="rP"><span class="name">Crash Chance<button class="info" type="button" aria-expanded="false" aria-controls="hP" aria-label="About crash chance"></button></span><output id="oP"></output></label>
       <p class="help" id="hP" role="tooltip">Chance of a one-off fall that is not in Bitcoin's price history, such as its signatures being broken by a quantum computer. Spread evenly over four years.</p>
-      <input id="rP" type="range" min="0" max="50" step="1" value="0"></div>
+      <input id="rP" type="range" min="0" max="50" step="1" value="14"></div>
     <div class="ctl"><label for="rS"><span class="name">Crash Size<button class="info" type="button" aria-expanded="false" aria-controls="hS" aria-label="About crash size"></button></span><output id="oS"></output></label>
       <p class="help" id="hS" role="tooltip">How far price falls if the crash happens. No recovery afterwards.</p>
-      <input id="rS" type="range" min="10" max="90" step="5" value="55"></div>
+      <input id="rS" type="range" min="10" max="90" step="5" value="60"></div>
   </div>
 
   </div>
@@ -502,13 +502,13 @@
   fetch("data.json").then(function (r) { return r.json(); }).then(function (d) {
     D = d; HIST = D.hist.map(function (r) { return [Date.parse(r[0]), r[1]]; });
     // defaults re-measured monthly by calibrate.py
-    var df = D.defaults;
+    var df = D.defaults, cr = D.crash || { chance: 14, size: 60 };
+    R.P.value = cr.chance; R.S.value = cr.size;   // opens on Quantum Risk
     if (df) {
       var w = df.weight, c = df.cut, b = df.bias_5y_pct, $ = function (id) { return document.getElementById(id); };
       var miss = "Over the last five years its 1-2 year forecasts came in " + Math.abs(Math.round(b)) + "% too " + (b < 0 ? "high" : "low") + " on average.";
       R.W.value = w;
       $("pC").dataset.p = w + ",100,0,0,55";
-      var cr = D.crash || { chance: 14, size: 60 };
       $("pQ").dataset.p = w + ",100,0," + cr.chance + "," + cr.size;
       $("mQ").textContent = "The central case with a " + cr.chance + "% chance of a one-off " + cr.size + "% fall within four years, with no recovery afterwards.";
       $("pT").dataset.p = w + ",100," + c + ",0,55";
