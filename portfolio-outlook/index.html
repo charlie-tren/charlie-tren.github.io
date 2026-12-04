@@ -92,7 +92,7 @@
   .pill:hover { color: var(--ink); border-color: var(--accent); }
   .pill[aria-pressed="true"] { color: var(--ink); font-weight: 600; border-color: var(--accent); background: var(--fill); }
   .pill i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-  .sep { width: 1px; align-self: stretch; background: var(--rule); }
+  .controls .sep { align-self: stretch; height: auto; }
   .cyc { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .45rem .35rem; }
   .nav { appearance: none; cursor: pointer; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--rule); background: transparent;
          color: var(--ink); font: 400 18px/1 var(--sans); display: grid; place-items: center; transition: border-color .2s, background .2s; }
@@ -305,10 +305,8 @@
   .bmenu li { display: flex; align-items: center; gap: .55rem; padding: .45rem .55rem; min-width: 0; }
   .bmenu li .co { font-size: var(--t-s); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .bmenu li[aria-selected="true"] .co { color: var(--accent); font-weight: 600; }
-  .bchart text.fan { font-size: var(--t-xs); fill: var(--soft); }
   .bchart text.med { font-size: var(--t-s); font-weight: 600; fill: var(--ink); }
   .bchart tspan.mw { font-size: var(--t-xs); font-weight: 400; fill: var(--soft); }
-  .bchart text.ser { font-size: var(--t-xs); }
 
 
   @media (max-width: 980px) {
@@ -498,7 +496,7 @@
       <p>Index ETFs: the flat average of 58 country, sector and style ETFs. Bitcoin funds: the Quantum Risk case of the <a href="https://charlietrenorden.com/bitcoin-power-law-forecast/">Bitcoin Power Law Forecast</a>, 2x fund = 2 &times; Bitcoin &minus; variance &minus; 15% a year. Cash ETFs: their own record.</p>
     </div></div>
     <div class="mrow"><h3>Trend Band</h3><div>
-      <p>ln(price) on time over the previous 5-10 years, refitted each week, &plusmn; 1 s.d. of residuals. Distance from it has not predicted returns.</p>
+      <p>ln(price) on time over the previous 5-10 years, refitted each week (the first five years share one fit), &plusmn; 1 s.d. of residuals. Distance from it has not predicted returns.</p>
     </div></div>
     <div class="mrow"><h3>Limits</h3><div>
       <p>For one share, close to a coin flip; the 20 highest-ranked shares did not beat the market. No tax, trading costs or currency view.</p>
@@ -962,11 +960,16 @@
     var n = h.w.length, y = h.w.map(Math.log), Sy = [0], Sky = [0], Syy = [0], i, k;
     for (i = 0; i < n; i++) { Sy.push(Sy[i] + y[i]); Sky.push(Sky[i] + i * y[i]); Syy.push(Syy[i] + y[i] * y[i]); }
     var tr = [], sd = [], b = [], t0 = Date.parse(h.s + "T00:00:00Z");
+    function fit(s, e) {
+      var m = e - s + 1, my = (Sy[e + 1] - Sy[s]) / m, xm = (s + e) / 2;
+      var sxx = m * (m * m - 1) / 12, sxy = Sky[e + 1] - Sky[s] - m * xm * my, syy = Syy[e + 1] - Syy[s] - m * my * my, bb = sxy / sxx;
+      return { my: my, xm: xm, b: bb, sd: Math.sqrt(Math.max(syy - bb * sxy, 0) / (m - 2)) };
+    }
+    var F0 = n >= 104 ? fit(0, Math.min(259, n - 1)) : null;
     for (i = 0; i < n; i++) {
-      if (i < 259) { tr.push(null); sd.push(null); b.push(null); continue; }
-      var m = Math.min(i + 1, 520), s = i - m + 1, my = (Sy[i + 1] - Sy[s]) / m, xm = (s + i) / 2;
-      var sxx = m * (m * m - 1) / 12, sxy = Sky[i + 1] - Sky[s] - m * xm * my, syy = Syy[i + 1] - Syy[s] - m * my * my;
-      var bb = sxy / sxx; tr.push(my + bb * (i - xm)); sd.push(Math.sqrt(Math.max(syy - bb * sxy, 0) / (m - 2))); b.push(bb);
+      var F = i >= 259 ? fit(i - Math.min(i + 1, 520) + 1, i) : F0;
+      if (!F) { tr.push(null); sd.push(null); b.push(null); continue; }
+      tr.push(F.my + F.b * (i - F.xm)); sd.push(F.sd); b.push(F.b);
     }
     return { y: y, tr: tr, sd: sd, b: b, t0: t0, n: n };
   }
@@ -989,6 +992,11 @@
     else if (e.key === "Enter" && L[bAct]) { e.preventDefault(); bSel = L[bAct].dataset.id; bMenuShow(false); band(); }
     else if (e.key === "Escape") bMenuShow(false);
   });
+  addEventListener("keydown", function (e) {
+    if ((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || bOpen || document.getElementById("trades").hidden || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    var H = bHold(), i = H.findIndex(function (r) { return r.id === bSel; }); if (H.length < 2) return;
+    e.preventDefault(); bSel = H[(i + (e.key === "ArrowRight" ? 1 : -1) + H.length) % H.length].id; band();
+  });
   document.getElementById("trB").addEventListener("click", function (e) {
     var tr = e.target.closest("tr[data-n]"); if (!tr || e.target.closest("a")) return;
     if (bHold().some(function (r) { return r.id === tr.dataset.n; })) { bSel = tr.dataset.n; band(); }
@@ -1010,9 +1018,9 @@
     if (f != null) {
       var dev = Math.exp(x.y[last] - f) - 1, gr = Math.expm1(52 * x.b[last]);
       ttl.innerHTML = "<span><b>" + pct(dev, false) + "</b>against its " + yrs + "-year trend</span><span><b>" + pct(gr, false) + "</b>trend growth a year</span>";
-    } else ttl.innerHTML = "<span>" + Math.max(1, Math.round(n / 52)) + (n < 104 ? " year" : " years") + " of prices, too few for a trend</span>";
-    var W = Math.max(300, box.clientWidth), ph = W < 640, Hh = ph ? 300 : 360, G = ph ? 92 : 112, top = 14, bot = 30;
-    var s0 = Math.max(0, n - 1040), FW = 52, span = last - s0 + FW, X = function (k) { return 2 + (k - s0) / span * (W - 2 - G); };
+    } else ttl.innerHTML = "<span>Under two years of prices, too few for a trend</span>";
+    var W = Math.max(300, box.clientWidth), ph = W < 640, Hh = ph ? 300 : 360, G = ph ? 100 : 116, top = 14, bot = 30;
+    var s0 = 0, FW = 52, span = last - s0 + FW, X = function (k) { return 2 + (k - s0) / span * (W - 2 - G); };
     var lo = Infinity, hi = -Infinity, i, k, up = function (k2) { return x.tr[k2] + x.sd[k2]; }, dn = function (k2) { return x.tr[k2] - x.sd[k2]; };
     for (i = s0; i < n; i++) { lo = Math.min(lo, x.y[i]); hi = Math.max(hi, x.y[i]); if (x.tr[i] != null) { lo = Math.min(lo, dn(i)); hi = Math.max(hi, up(i)); } }
     if (q) { lo = Math.min(lo, x.y[last] + Math.log1p(q[0])); hi = Math.max(hi, x.y[last] + Math.log1p(q[2])); }
@@ -1026,59 +1034,23 @@
       if (yy % stp) continue;
       var kk = s0 + (Date.UTC(yy, 0, 1) - x.t0 - s0 * 6048e5) / 6048e5, xx = X(kk);
       if (xx < 16 || (q && xx > (X(last) + X(last + FW)) / 2 - 52)) continue;
-      el("line", { x1: xx, x2: xx, y1: top, y2: Hh - bot + 4, stroke: "var(--rule)" }, svg);
       el("text", { x: xx, y: Hh - 9, "text-anchor": "middle" }, svg).textContent = yy;
     }
-    // band, trend, 52-week high, price
-    var U = [], Dn = [], M = [];
-    for (i = s0; i < n; i++) if (x.tr[i] != null) { U.push(X(i) + "," + Y(up(i))); Dn.unshift(X(i) + "," + Y(dn(i))); M.push(X(i) + "," + Y(x.tr[i])); }
-    if (U.length) {
-      el("polygon", { points: U.concat(Dn).join(" "), fill: "var(--band)", "fill-opacity": .32 }, svg);
-      el("polyline", { points: M.join(" "), fill: "none", stroke: "var(--band)", "stroke-width": 1.2, "stroke-dasharray": "5 4" }, svg);
-    }
+    // band, then price
+    var U = [], Dn = [];
+    for (i = s0; i < n; i++) if (x.tr[i] != null) { U.push(X(i) + "," + Y(up(i))); Dn.unshift(X(i) + "," + Y(dn(i))); }
+    if (U.length) el("polygon", { points: U.concat(Dn).join(" "), fill: "var(--band)", "fill-opacity": .32 }, svg);
     var pp = []; for (i = s0; i < n; i++) pp.push(X(i) + "," + Y(x.y[i]));
     el("polyline", { points: pp.join(" "), fill: "none", stroke: "var(--ink)", "stroke-width": 1.7, "stroke-linejoin": "round" }, svg);
-    // next year: the model's middle 50% and median, labelled in the right margin
+    // next year: the model's middle 50% and median, labelled beside the fan
     var x0 = X(last), x1 = X(last + FW), y0 = Y(x.y[last]);
     if (q) {
       var yq = q.map(function (v) { return Y(x.y[last] + Math.log1p(v)); });
       el("polygon", { points: x0 + "," + y0 + " " + x1 + "," + yq[2] + " " + x1 + "," + yq[0], fill: "var(--accent)", "fill-opacity": .2 }, svg);
       el("line", { x1: x0, y1: y0, x2: x1, y2: yq[1], stroke: "var(--accent)", "stroke-width": 1.7, "stroke-dasharray": "5 4" }, svg);
-      var lx = x1 + 10, ym = Math.max(top + 20, Math.min(Hh - bot - 20, yq[1])), yt = Math.min(yq[2], ym - 20), yb = Math.max(yq[0], ym + 20);
-      var tm = el("text", { class: "med", x: lx, y: ym + 5 }, svg); tm.appendChild(document.createTextNode(pct(q[1], false)));
-      el("tspan", { class: "mw", dx: 5 }, tm).textContent = "median";
-      el("text", { class: "fan", x: lx, y: yt + 4 }, svg).textContent = pct(q[2], false);
-      el("text", { class: "fan", x: lx, y: yb + 4 }, svg).textContent = pct(q[0], false);
-      el("text", { x: (x0 + x1) / 2, y: Hh - 9, "text-anchor": "middle" }, svg).textContent = "Next year";
+      var tm = el("text", { class: "med", x: x1 + 10, y: Math.max(top + 10, Math.min(Hh - bot, yq[1])) + 5 }, svg); tm.appendChild(document.createTextNode(pct(q[1], false)));
+      el("tspan", { class: "mw", dx: 5 }, tm).textContent = "next year";
     }
-    el("circle", { cx: x0, cy: y0, r: 3.5, fill: "var(--ink)" }, svg);
-    // series names, each placed where it clears the price line and the other labels
-    var boxes = [];
-    function clear(xr, yt, yb, loose) {
-      for (var b2 = 0; b2 < boxes.length; b2++) { var o = boxes[b2]; if (xr - boxes.w < o[0] + 6 && xr + 6 > o[0] - o[1] && yb + 3 > o[3] && yt - 3 < o[4]) return false; }
-      for (var k2 = s0; k2 < n; k2++) {
-        var px = X(k2); if (px < xr - boxes.w || px > xr) continue;
-        var py = Y(x.y[k2]);
-        if (py > yt - 4 && py < yb + 4) return false;
-        if (loose) continue;
-        if (x.tr[k2] != null) { var u2 = Y(up(k2)), d2 = Y(dn(k2)); if ((u2 > yt - 2 && u2 < yb + 2) || (d2 > yt - 2 && d2 < yb + 2)) return false; }
-      }
-      return true;
-    }
-    function place(txt, colr, yOf) {
-      var w = txt.length * 6.4 + 4, xs = [.98, .86, .74, .62, .5, .38, .26], j, xr, kx, yb;
-      boxes.w = w;
-      for (var ps = 0; ps < 2; ps++) for (j = 0; j < xs.length; j++) {
-        xr = 2 + xs[j] * (x0 - 2); kx = Math.round(s0 + (xr - 2) / (W - 2 - G) * span);
-        var ys = yOf(Math.min(kx, last)); if (!ys) continue;
-        for (var z = 0; z < ys.length; z++) {
-          yb = ys[z]; if (yb - 11 < top || yb > Hh - bot - 2) continue;
-          if (xr - w < 4) continue;
-          if (clear(xr, yb - 11, yb, ps === 1)) { boxes.push([xr, w, w, yb - 11, yb]); var t = el("text", { class: "ser", x: xr, y: yb, "text-anchor": "end" }, svg); t.textContent = txt; if (colr) t.style.fill = colr; return; }
-        }
-      }
-    }
-    if (f != null) place("Trend ± 1 s.d.", null, function (k2) { return x.tr[k2] == null ? null : [Y(dn(k2)) + 15, Y(up(k2)) - 6]; });
     // hover: the week's distance from trend
     var gl = el("line", { y1: top, y2: Hh - bot, stroke: "var(--axis)", visibility: "hidden" }, svg), gd = el("circle", { r: 3.5, fill: "var(--ink)", visibility: "hidden" }, svg);
     svg.addEventListener("mousemove", function (e) {
