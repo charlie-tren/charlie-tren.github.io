@@ -135,6 +135,7 @@
   th:first-child, td:first-child { padding-left: 0; }
   th:first-child, td:first-child { text-align: left; }
   td.m { color: var(--fc-text); font-weight: 600; }
+  .qr { max-width: 560px; } .qr td:first-child { white-space: normal; }
 
   .models { border-bottom: 1px solid var(--rule); }
   .mrow { display: grid; grid-template-columns: 220px 1fr; gap: 1.6rem; padding: 1.5rem 0; border-top: 1px solid var(--rule); }
@@ -272,7 +273,10 @@
     <div class="mrow"><h3>Slowing-Growth Model</h3><div><p>The four-year average price keeps growing, at a rate that has been falling since 2015, and part of the gap between price and that average closes.</p>
       <code>log10(P[t+h] / P[t]) = g(A[t], h) + a + b&nbsp;log10(P[t] / A[t])</code></div></div>
     <div class="mrow"><h3>Quantum Risk</h3><div><p>A one-off fall within four years, with no recovery, if Bitcoin's signatures are broken by a quantum computer or a new attack. Judgement from expert surveys and prediction markets, not fitted to past prices.</p>
-      <code id="fQ">Quantum = 15% by 2030 &times; 65% chance of a big fall = 9.8%, fall 60%<br>Attack&nbsp;&nbsp;= 5%, fall 80%<br>Chance&nbsp;&nbsp;= 1 - (1 - 9.8%) (1 - 5%) = 14%<br>Fall&nbsp;&nbsp;&nbsp;&nbsp;= (9.8% &times; 60% + 5% &times; 80%) / 14.8% = 67%</code></div></div>
+      <table class="qr"><thead><tr><th>Route</th><th>Chance</th><th>Fall</th></tr></thead><tbody id="fQ">
+        <tr><td>Quantum computer by 2030 (15%) that sinks the price (65%)</td><td>9.8%</td><td>60%</td></tr>
+        <tr><td>New non-quantum attack</td><td>5%</td><td>80%</td></tr>
+        <tr><td>Either</td><td class="m">14%</td><td class="m">67%</td></tr></tbody></table></div></div>
     <div class="mrow"><h3>Symbols</h3><dl class="symbols"><dt>P</dt><dd>Price</dd><dt>T</dt><dd>Power-law trend</dd><dt>M</dt><dd>200-day average price</dd><dt>A</dt><dd>Four-year average price</dd><dt>h</dt><dd>Months ahead</dd><dt>g</dt><dd>Projected growth of A over h</dd><dt>a, b, c</dt><dd>Fitted each month on data known then</dd></dl></div>
   </div>
 </div>
@@ -511,13 +515,10 @@
       R.W.value = w;
       $("pC").dataset.p = w + ",100,0,0,55";
       $("pQ").dataset.p = w + ",100,0," + cr.chance + "," + cr.size;
-      if (cr.q != null) {
-        var qf = (cr.q * cr.f / 100).toFixed(1), both = (cr.q * cr.f / 100 + cr.c).toFixed(1), x = " × ", s = " ";
-        $("fQ").innerHTML = "Quantum = " + cr.q + "% by 2030" + x + cr.f + "% chance of a big fall = " + qf + "%, fall " + cr.s_q + "%<br>" +
-          "Attack" + s + s + "= " + cr.c + "%, fall " + cr.s_c + "%<br>" +
-          "Chance" + s + s + "= 1 - (1 - " + qf + "%) (1 - " + cr.c + "%) = " + cr.chance + "%<br>" +
-          "Fall" + s + s + s + s + "= (" + qf + "%" + x + cr.s_q + "% + " + cr.c + "%" + x + cr.s_c + "%) / " + both + "% = " + cr.size + "%";
-      }
+      if (cr.q != null) $("fQ").innerHTML =
+        "<tr><td>Quantum computer by 2030 (" + cr.q + "%) that sinks the price (" + cr.f + "%)</td><td>" + (cr.q * cr.f / 100).toFixed(1) + "%</td><td>" + cr.s_q + "%</td></tr>" +
+        "<tr><td>New non-quantum attack</td><td>" + cr.c + "%</td><td>" + cr.s_c + "%</td></tr>" +
+        "<tr><td>Either</td><td class=\"m\">" + cr.chance + "%</td><td class=\"m\">" + cr.size + "%</td></tr>";
       $("pT").dataset.p = w + ",100," + c + ",0,55";
       $("hW").textContent = "Share of the forecast from the reversion model; the rest comes from the slowing-growth model. The default " + w + "% is reset each month from how accurate each model has been since 2017.";
       $("hC").textContent = "Lowers the reversion model's forecast by this much. " + miss;
