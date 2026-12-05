@@ -271,7 +271,7 @@
       <code>log10(P[t+h] / P[t]) = log10(T[t+h] / T[t]) + a + b&nbsp;log10(P[t] / T[t]) + c&nbsp;log10(P[t] / M[t])</code></div></div>
     <div class="mrow"><h3>Slowing-Growth Model</h3><div><p>The four-year average price keeps growing, at a rate that has been falling since 2015, and part of the gap between price and that average closes.</p>
       <code>log10(P[t+h] / P[t]) = g(A[t], h) + a + b&nbsp;log10(P[t] / A[t])</code></div></div>
-    <div class="mrow"><h3>Quantum Risk</h3><div><p><span id="mQ">The central case with a 14% chance of a one-off 67% fall within four years, with no recovery afterwards.</span> The fall stands for a quantum computer or a new attack breaking the signatures that secure Bitcoin, which its price history does not contain. The chance and size are judgement from expert surveys and prediction markets, not fitted to past prices.</p></div></div>
+    <div class="mrow"><h3>Quantum Risk</h3><div><p><span id="mQ">The central case with a 14% chance of a one-off 67% fall within four years, with no recovery afterwards.</span> <span id="mR">It adds two routes, neither in Bitcoin's price history: a quantum computer that can break Bitcoin's signatures by 2030 (15%), which has a 65% chance of sinking the price 60%; and a new non-quantum attack on them (5%), which sinks it 80%.</span> The chances and sizes are judgement from expert surveys and prediction markets, not fitted to past prices.</p></div></div>
     <div class="mrow"><h3>Symbols</h3><dl class="symbols"><dt>P</dt><dd>Price</dd><dt>T</dt><dd>Power-law trend</dd><dt>M</dt><dd>200-day average price</dd><dt>A</dt><dd>Four-year average price</dd><dt>h</dt><dd>Months ahead</dd><dt>g</dt><dd>Projected growth of A over h</dd><dt>a, b, c</dt><dd>Fitted each month on data known then</dd></dl></div>
   </div>
 </div>
@@ -502,7 +502,7 @@
   fetch("data.json").then(function (r) { return r.json(); }).then(function (d) {
     D = d; HIST = D.hist.map(function (r) { return [Date.parse(r[0]), r[1]]; });
     // defaults re-measured monthly by calibrate.py
-    var df = D.defaults, cr = D.crash || { chance: 14, size: 67 };
+    var df = D.defaults, cr = D.crash || { chance: 14, size: 67, q: 15, f: 65, s_q: 60, c: 5, s_c: 80 };
     R.P.value = cr.chance; R.S.value = cr.size;   // opens on Quantum Risk
     if (df) {
       var w = df.weight, c = df.cut, b = df.bias_5y_pct, $ = function (id) { return document.getElementById(id); };
@@ -511,6 +511,7 @@
       $("pC").dataset.p = w + ",100,0,0,55";
       $("pQ").dataset.p = w + ",100,0," + cr.chance + "," + cr.size;
       $("mQ").textContent = "The central case with a " + cr.chance + "% chance of a one-off " + cr.size + "% fall within four years, with no recovery afterwards.";
+      if (cr.q != null) $("mR").textContent = "It adds two routes, neither in Bitcoin's price history: a quantum computer that can break Bitcoin's signatures by 2030 (" + cr.q + "%), which has a " + cr.f + "% chance of sinking the price " + cr.s_q + "%; and a new non-quantum attack on them (" + cr.c + "%), which sinks it " + cr.s_c + "%.";
       $("pT").dataset.p = w + ",100," + c + ",0,55";
       $("hW").textContent = "Share of the forecast from the reversion model; the rest comes from the slowing-growth model. The default " + w + "% is reset each month from how accurate each model has been since 2017.";
       $("hC").textContent = "Lowers the reversion model's forecast by this much. " + miss;
