@@ -280,7 +280,7 @@
     <button class="preset" type="button" data-c="s">Similar Shares</button>
     <button class="preset" type="button" data-c="o">Past Record</button>
     <button class="preset" type="button" data-c="v" hidden>Market Valuation</button>
-    <button class="preset" type="button" data-c="l" hidden>Late Filing</button>
+    <button class="preset" type="button" data-c="l" hidden>Company Events</button>
   </div>
 
   <div class="controls ui">
@@ -306,7 +306,7 @@
   <div class="models">
     <div class="mrow"><h3>Similar Shares</h3><div><p>The median return of shares in the same market with similar price swings, from about 8,000 shares since 1962. Shares that later delisted are missing from that data, so their losses come off: up to 14% a year for small, volatile companies and under 0.5% for large ones.</p></div></div>
     <div class="mrow"><h3>Company Adjustments</h3><div><p>Shares near their 52-week high and long-listed companies have done better over the next year in the US, Australia, Canada and the UK. US companies issuing shares have done worse over one to five years, and those buying back better.</p></div></div>
-    <div class="mrow"><h3>Late Filing</h3><div><p>US companies that filed a report late in the past year have done worse than the Full Model expects. The Late Filing case, which opens for those companies, lowers the centre by about 4% at one year, 19% at three and 26% at five.</p></div></div>
+    <div class="mrow"><h3>Company Events</h3><div><p>US companies that filed a report late in the past year have done worse than the Full Model expects. The Company Events case, which opens for those companies, lowers the centre by about 4% at one year, 19% at three and 26% at five.</p></div></div>
     <div class="mrow"><h3>Past Record</h3><div><p>This share's returns after past falls this deep. More past falls earn more weight, up to about 7% at five years.</p></div></div>
     <div class="mrow"><h3>Formula</h3><div><code>m = S + A + w&nbsp;(R - S - A)</code><dl class="symbols"><dt>m</dt><dd>Median forecast, as a log return</dd><dt>S</dt><dd>Similar shares</dd><dt>A</dt><dd>Company adjustments</dd><dt>R</dt><dd>Past record</dd><dt>w</dt><dd>Weight on the past record</dd></dl></div></div>
     <div class="mrow"><h3>Market Valuation</h3><div><p>US only, and not in the Full Model. What the S&amp;P 500's price against ten years of earnings has meant for returns since 1881. It failed testing on shares since 1995.</p></div></div>
