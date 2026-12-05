@@ -274,9 +274,9 @@
       <code>log10(P[t+h] / P[t]) = g(A[t], h) + a + b&nbsp;log10(P[t] / A[t])</code></div></div>
     <div class="mrow"><h3>Quantum Risk</h3><div><p>A one-off fall within four years, with no recovery, if Bitcoin's signatures are broken by a quantum computer or a new attack. Judgement from expert surveys and prediction markets, not fitted to past prices.</p>
       <table class="qr"><thead><tr><th>Route</th><th>Chance</th><th>Fall</th></tr></thead><tbody id="fQ">
-        <tr><td>Quantum computer by 2030 (15%) that sinks the price (65%)</td><td>9.8%</td><td>60%</td></tr>
+        <tr><td>Quantum computer</td><td>10%</td><td>60%</td></tr>
         <tr><td>New non-quantum attack</td><td>5%</td><td>80%</td></tr>
-        <tr><td>Either</td><td class="m">14%</td><td class="m">67%</td></tr></tbody></table></div></div>
+        <tr><td>Either</td><td>14%</td><td>67%</td></tr></tbody></table></div></div>
     <div class="mrow"><h3>Symbols</h3><dl class="symbols"><dt>P</dt><dd>Price</dd><dt>T</dt><dd>Power-law trend</dd><dt>M</dt><dd>200-day average price</dd><dt>A</dt><dd>Four-year average price</dd><dt>h</dt><dd>Months ahead</dd><dt>g</dt><dd>Projected growth of A over h</dd><dt>a, b, c</dt><dd>Fitted each month on data known then</dd></dl></div>
   </div>
 </div>
@@ -516,9 +516,9 @@
       $("pC").dataset.p = w + ",100,0,0,55";
       $("pQ").dataset.p = w + ",100,0," + cr.chance + "," + cr.size;
       if (cr.q != null) $("fQ").innerHTML =
-        "<tr><td>Quantum computer by 2030 (" + cr.q + "%) that sinks the price (" + cr.f + "%)</td><td>" + (cr.q * cr.f / 100).toFixed(1) + "%</td><td>" + cr.s_q + "%</td></tr>" +
+        "<tr><td>Quantum computer</td><td>" + Math.round(cr.q * cr.f / 100) + "%</td><td>" + cr.s_q + "%</td></tr>" +
         "<tr><td>New non-quantum attack</td><td>" + cr.c + "%</td><td>" + cr.s_c + "%</td></tr>" +
-        "<tr><td>Either</td><td class=\"m\">" + cr.chance + "%</td><td class=\"m\">" + cr.size + "%</td></tr>";
+        "<tr><td>Either</td><td>" + cr.chance + "%</td><td>" + cr.size + "%</td></tr>";
       $("pT").dataset.p = w + ",100," + c + ",0,55";
       $("hW").textContent = "Share of the forecast from the reversion model; the rest comes from the slowing-growth model. The default " + w + "% is reset each month from how accurate each model has been since 2017.";
       $("hC").textContent = "Lowers the reversion model's forecast by this much. " + miss;
