@@ -213,7 +213,7 @@
     <button class="preset" type="button" data-p="0,100,0,0,55">Diminishing Returns</button>
     <button class="preset" id="pT" type="button" data-p="70,100,12,0,55">Track-Record Cut</button>
     <button class="preset" type="button" data-p="100,0,0,0,55">Stuck Below Trend</button>
-    <button class="preset" id="pQ" type="button" data-p="70,100,0,10,64">Quantum Risk</button>
+    <button class="preset" id="pQ" type="button" data-p="70,100,0,12,63">Quantum Risk</button>
   </div>
 
   <div class="chartbox"><svg class="chart" id="chart" role="img" aria-label="Bitcoin price, its power-law trend and the forecast range, log scale"></svg><div class="tip" id="tip1"></div></div>
@@ -241,10 +241,10 @@
       <input id="rC" type="range" min="0" max="40" step="2" value="0"></div>
     <div class="ctl"><label for="rP"><span class="name">Crash Chance<button class="info" type="button" aria-expanded="false" aria-controls="hP" aria-label="About crash chance"></button></span><output id="oP"></output></label>
       <p class="help" id="hP" role="tooltip">Chance of a one-off fall that is not in Bitcoin's price history, such as its signatures being broken by a quantum computer. Spread evenly over four years.</p>
-      <input id="rP" type="range" min="0" max="50" step="1" value="10"></div>
+      <input id="rP" type="range" min="0" max="50" step="1" value="12"></div>
     <div class="ctl"><label for="rS"><span class="name">Crash Size<button class="info" type="button" aria-expanded="false" aria-controls="hS" aria-label="About crash size"></button></span><output id="oS"></output></label>
       <p class="help" id="hS" role="tooltip">How far price falls if the crash happens. No recovery afterwards.</p>
-      <input id="rS" type="range" min="10" max="90" step="1" value="64"></div>
+      <input id="rS" type="range" min="10" max="90" step="1" value="63"></div>
   </div>
 
   </div>
@@ -271,7 +271,7 @@
       <code>log10(P[t+h] / P[t]) = log10(T[t+h] / T[t]) + a + b&nbsp;log10(P[t] / T[t]) + c&nbsp;log10(P[t] / M[t])</code></div></div>
     <div class="mrow"><h3>Slowing-Growth Model</h3><div><p>The four-year average price keeps growing, at a rate that has been falling since 2015, and part of the gap between price and that average closes.</p>
       <code>log10(P[t+h] / P[t]) = g(A[t], h) + a + b&nbsp;log10(P[t] / A[t])</code></div></div>
-    <div class="mrow"><h3>Quantum Risk</h3><div><p><span id="mQ">The central case with a 10% chance of a one-off 64% fall within four years, with no recovery afterwards.</span> The fall stands for a quantum computer or a new attack breaking the signatures that secure Bitcoin, which its price history does not contain. The chance and size are judgement from expert surveys and prediction markets, not fitted to past prices.</p></div></div>
+    <div class="mrow"><h3>Quantum Risk</h3><div><p><span id="mQ">The central case with a 12% chance of a one-off 63% fall within four years, with no recovery afterwards.</span> The fall stands for a quantum computer or a new attack breaking the signatures that secure Bitcoin, which its price history does not contain. The chance and size are judgement from expert surveys and prediction markets, not fitted to past prices.</p></div></div>
     <div class="mrow"><h3>Symbols</h3><dl class="symbols"><dt>P</dt><dd>Price</dd><dt>T</dt><dd>Power-law trend</dd><dt>M</dt><dd>200-day average price</dd><dt>A</dt><dd>Four-year average price</dd><dt>h</dt><dd>Months ahead</dd><dt>g</dt><dd>Projected growth of A over h</dd><dt>a, b, c</dt><dd>Fitted each month on data known then</dd></dl></div>
   </div>
 </div>
@@ -502,7 +502,7 @@
   fetch("data.json").then(function (r) { return r.json(); }).then(function (d) {
     D = d; HIST = D.hist.map(function (r) { return [Date.parse(r[0]), r[1]]; });
     // defaults re-measured monthly by calibrate.py
-    var df = D.defaults, cr = D.crash || { chance: 10, size: 64 };
+    var df = D.defaults, cr = D.crash || { chance: 12, size: 63 };
     R.P.value = cr.chance; R.S.value = cr.size;   // opens on Quantum Risk
     if (df) {
       var w = df.weight, c = df.cut, b = df.bias_5y_pct, $ = function (id) { return document.getElementById(id); };
