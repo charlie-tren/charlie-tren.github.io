@@ -159,6 +159,8 @@
   th { font: 600 var(--t-s)/1.3 var(--sans); letter-spacing: .01em; color: var(--soft); text-align: right;
        padding: .8rem 0 .7rem 16px; border-bottom: 1px solid var(--rule); vertical-align: bottom; white-space: nowrap; }
   th.l, td.l { text-align: left; padding-left: 0; }
+  th.c, td.c { text-align: center; padding-left: 8px; padding-right: 8px; }
+  .norm:empty { display: none; }
   th[data-k] { cursor: pointer; user-select: none; }
   th[data-k]:hover { color: var(--ink); }
   th[data-help] .lb { text-decoration: underline dotted var(--axis); text-underline-offset: 3px; }
@@ -344,7 +346,8 @@
     .av { width: 24px; height: 24px; font-size: var(--t-xs); }
     .hold { gap: .5rem; }
     td, th { padding-left: 10px; }
-    input.w { width: 62px; font-size: 16px; padding: .3rem .35rem; }
+    input.w { width: 54px; font-size: 16px; padding: .3rem .35rem; }
+    th.c, td.c { padding-left: 0; padding-right: 0; }
     .figs { grid-template-columns: 1fr 1fr; }
     table.ex td { padding-left: .9rem; }
     .bmenu { width: min(360px, calc(100vw - 2rem)); grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); }
@@ -473,18 +476,19 @@
     </div></div>
     <div class="mrow"><h3>Formula</h3><div>
       <div class="mbox">
-      <p class="eq math"><span>ln(1 + <i>median</i>) =</span> <span><i>base</i> + <i>score</i> &minus; <i>delisted</i></span> <span>+ <i>own</i> + <i>dividend</i></span></p>
+      <p class="eq math"><span>ln(1 + <i>median</i>) =</span> <span><i>base</i> + <i>score</i> &minus; <i>delisted</i></span> <span>&minus; <i>late</i> + <i>own</i> + <i>dividend</i></span></p>
       <table class="ex terms"><tbody>
         <tr><td>base</td><td class="f">0.040</td></tr>
         <tr><td>score</td><td class="f">0.066 <i>h</i> + 0.064 <i>a</i></td></tr>
         <tr><td>score, US</td><td class="f">0.086 <i>h</i> + 0.079 <i>a</i> &minus; 0.133 <i>i</i></td></tr>
         <tr><td>h, a, i</td><td>rank that week from &minus;&frac12; to +&frac12; on nearness to the 52-week high, years listed and share issuance; 0 outside the US, Australia, Canada and the UK</td></tr>
         <tr><td>delisted</td><td class="f">0 to 0.14</td></tr>
+        <tr><td>late</td><td>0.046, 0.21, 0.30 at one, three, five years for a US company that filed a report late in the past year</td></tr>
         <tr><td>own</td><td class="f"><span><i>w</i> (<i>own record</i> &minus; <i>estimate</i>),</span> <span><i>w</i> &le; 0.16 <i>n</i> / (<i>n</i> + 3)</span></td></tr>
         <tr><td>dividend</td><td class="f"><span>min(<i>last year</i>, <i>3-year median</i>)</span> <span>/ <i>price</i>, to 6%</span></td></tr>
       </tbody></table>
       </div>
-      <p>Score is read off a measured curve. Delisted varies with size and volatility. Range: similar-volatility shares' outcomes, centred on the median; mean &times; 0.55 to 1.0 by trading value. Three and five years: base and US issuance only.</p>
+      <p>Score is read off a measured curve. Delisted varies with size and volatility. Range: similar-volatility shares' outcomes, centred on the median; mean &times; 0.55 to 1.0 by trading value. Three and five years: base, US issuance and late only.</p>
     </div></div>
     <div class="mrow" id="exRow" hidden><h3>Worked Example</h3><div>
       <div class="mbox">
@@ -650,7 +654,7 @@
     var ph = PH.matches;  // a phone keeps ~100px for the holding: weight, two figures and the remove button share the rest
     document.getElementById("cg").innerHTML = "<col><col style='width:" + (ed ? (ph ? 72 : 136) : (ph ? 54 : 84)) + "px'>" + V.map(function (c) {
       return "<col style='width:" + (ph ? 74 : c[2]) + "px'>"; }).join("") + "<col style='width:" + (ed ? (ph ? 30 : 36) : 8) + "px'>";
-    document.getElementById("th").innerHTML = "<tr><th class='l' data-k='code'>Holding</th><th data-k='w'>Weight</th>" + V.map(function (c) {
+    document.getElementById("th").innerHTML = "<tr><th class='l' data-k='code'>Holding</th><th class='c' data-k='w'>Weight</th>" + V.map(function (c) {
       return "<th class='" + (c[3] ? "nph" : "") + "' data-k='" + c[0] + "' data-help='" + esc(c[4]) + "' tabindex='0'>" + "<span class='lb'>" + c[1] + "</span>" + "</th>"; }).join("") + "<th aria-label='Remove'></th></tr>";
     document.querySelectorAll("th[data-k]").forEach(function (th) {
       th.tabIndex = 0;
@@ -707,7 +711,7 @@
     header();
     var S = sorted(R);
     var html = S.map(function (r) {
-      return "<tr data-n='" + esc(r.id) + "'><td class='l'>" + hold(r) + "</td><td>" + weight(r) + "</td>" + V.map(function (c) { return c[5](r); }).join("") +
+      return "<tr data-n='" + esc(r.id) + "'><td class='l'>" + hold(r) + "</td><td class='c'>" + weight(r) + "</td>" + V.map(function (c) { return c[5](r); }).join("") +
         "<td>" + (ed ? "<button class='rm' type='button' data-i='" + r.i + "' aria-label='Remove " + esc(r.code) + "'>&times;</button>" : "") + "</td></tr>";
     }).join("");
     var cov = R.filter(function (r) { return r.avgTot != null; }), cw = cov.reduce(function (s, r) { return s + r.w; }, 0);

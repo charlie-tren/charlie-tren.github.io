@@ -371,7 +371,7 @@
   function usv() { return CAPE && S.m === "US"; }  // the Market Valuation case: US shares and funds only
   function shift(i, a, o, v) {
     var p = S.r[i][10]; if (!p) return 0;
-    var c = p[0] + a * (p[1] + (S.lt && WL ? D.late[i] : 0)), w = o == null ? p[3] : o;
+    var c = p[0] + a * (p[1] - (S.lt && !WL ? D.late[i] : 0)), w = o == null ? p[3] : o;
     return c + w * (p[2] - c) - p[4] + (v && usv() ? CAPE.d[i] : 0);
   }
   function forecast(a, o, v) {
