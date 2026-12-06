@@ -70,8 +70,8 @@ project's own repo, since most directories here are deploy targets.
   `the-aftertimes/the-aftertimes.github.io`, made private, which took the site to 404
   (Pages settings and the DNS record are untouched). To bring it back: make the repo
   public, re-enable its workflows, restore the homepage card, its Fraktur wordmark CSS and
-  the `the-aftertimes/` redirect from git history (commit "Retire The Aftertimes"), and
-  move it back out of `_retired` in site-stats `hosts.json`.
+  the `the-aftertimes/` redirect from git history (commit "Retire The Aftertimes"), the
+  `tools/test_estate_head.mjs` entry, and its site-stats jobs.json and probes.json entries.
 
 ## Shipped
 
