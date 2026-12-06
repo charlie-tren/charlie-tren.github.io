@@ -44,7 +44,6 @@ const SITES = {
   "Crowdwise":         "https://crowdwise.charlietrenorden.com/",
   "DCF Studio":        "https://dcf.charlietrenorden.com/GOOGL",
   "One Story":         "https://one-story.charlietrenorden.com/",
-  "The Aftertimes":    "https://aftertimes.charlietrenorden.com/",
   /* The APEX, not the old chronoscape. subdomain. That subdomain is the stale
      Cloudflare Pages project the site was migrated OFF on 20/08/2026, and it
      does not redirect: it answers 200 with a frozen copy of the whole site. So
