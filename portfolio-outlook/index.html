@@ -434,7 +434,7 @@
 
   <section id="trades" hidden>
   <div class="tophead trhead"><div class="seg" role="group" aria-label="What to trade" id="trMode"></div><button class="info" type="button" aria-expanded="false" aria-controls="hTr" aria-label="About suggested trades"></button>
-    <p class="help" id="hTr" role="tooltip">Within My Holdings: equal weights, tilted to your views. From Anything: best return for the risk, adding large shares. Caps: 10% a holding, 40% with a view, 25% Bitcoin.</p></div>
+    <p class="help" id="hTr" role="tooltip">Within My Holdings: best return for the risk from what you hold. From Anything: also adds large shares. Caps: 10% a holding, 40% with a view, 25% Bitcoin.</p></div>
   <table class="top trs"><colgroup><col style="width:5.5rem"><col><col class="nph"><col><col><col class="nph"><col class="nph"></colgroup>
     <thead><tr><th class="l"></th><th>Median</th><th class="nph">Mean</th><th>Volatility</th><th>Sharpe</th><th class="nph">P(Gain)</th><th class="nph">Bad Year</th></tr></thead>
     <tbody id="trS"></tbody></table>
@@ -912,10 +912,11 @@
   // Suggested Trades settings (his choices 23/11/2026; view sizing from caps_view_sizing study)
   var LEV = { BITU: 2 };
   function lev(a) { return LEV[a.id] || 1; }
-  // view_sizing_test.py policy grid: f 0.25 with a 10% loss limit was best under a skeptical prior on his skill
+  // view_sizing_test.py policy grid: f 0.25 with a 10% loss limit was best under a skeptical prior on his skill,
+  // so the optimiser counts a quarter of his view
   // (+0.27 pts/yr) and gave up 0.6 under a neutral one; revisit f after ~100 scored views
   var CAP_NOVIEW = 0.10, CAP_VIEW = 0.40, LOSS_L = 0.10, BTC_CAP = 0.25, MIN_TRADE = 0.01, VIEW_F = 0.25;
-  // ---- suggested trades: the most mean return for the risk, cash kept, no holding over 15%, changes under 2% left out ----
+  // ---- suggested trades: the most mean return for the risk, cash kept, within the caps, changes under 1% left out ----
   var trMode = 0;
   try { trMode = +(localStorage.getItem("er.tr") || 0) === 1 ? 1 : 0; } catch (e) {}
   // the nearest weights between 0 and cap that add to B
@@ -943,7 +944,7 @@
   }
   function maxSharpe(A, B, rf) {
     var n = A.length, cap = A.map(function (a) { return capOf(a, B, n); }), C = A.map(function (a, i) { return A.map(function (b, j) { return (i === j ? 1 : rho(a, b)) * a.vr * b.vr; }); });
-    var mu = A.map(function (a) { return a.avg - rf; }), isG = A.map(function (a) { return a.cat === "Bitcoin"; });
+    var mu = A.map(function (a) { return a.avg - (a.view != null && st.vw ? (1 - VIEW_F) * a.view : 0) - rf; }), isG = A.map(function (a) { return a.cat === "Bitcoin"; });
     var lv = A.map(lev);
     function proj(v) { return projG(v, isG, cap, B, BTC_CAP, lv); }
     function sh(w) { var m = 0, q = 0, i, j; for (i = 0; i < n; i++) { m += w[i] * mu[i]; for (j = 0; j < n; j++) q += w[i] * w[j] * C[i][j]; } return m / Math.sqrt(q || 1e-12); }
@@ -1024,11 +1025,10 @@
     var F = U.filter(function (a) { return a.cat !== "Cash" && !a.pin && a.avg != null && a.vr != null; }), B = F.reduce(function (s0, a) { return s0 + a.w; }, 0);
     var tb = document.getElementById("trB"), ts = document.getElementById("trS");
     if (F.length < 2 || B <= 0) { ts.innerHTML = ""; tb.innerHTML = "<tr><td colspan='4' class='l' style='color:var(--soft);padding:1.2rem 0'>Needs two or more holdings.</td></tr>"; band(); return; }
-    var capF = F.map(function (a) { return capOf(a, B, F.length); }), isGF = F.map(function (a) { return a.cat === "Bitcoin"; });
-    // Within: the model cannot rank shares inside a portfolio (caps study, rank correlation -0.01), so equal weight,
-    // leaning toward a holding by a fraction of its view over its variance
-    var t = trMode === 0 ? projG(F.map(function (a) { return B / F.length + (a.view != null && st.vw ? VIEW_F * a.view / (a.vr * a.vr) : 0); }), isGF, capF, B, BTC_CAP, F.map(lev))
-                         : maxSharpe(F, B, rf);
+    var capF = F.map(function (a) { return capOf(a, B, F.length); });
+    // both modes optimise (his ask 06/12/2026: equal weight lowered every figure); the model's mean does not rank shares
+    // inside a portfolio (caps study, rank correlation -0.01), so the caps carry the risk
+    var t = maxSharpe(F, B, rf);
     F.forEach(function (a, i) { a.t = t[i]; a.cap = capF[i]; a.mv = Math.abs(t[i] - a.w) >= MIN_TRADE || a.w > a.cap + 1e-9; });
     var M = F.filter(function (a) { return a.mv; }), un = F.filter(function (a) { return !a.mv; });
     var Bm = B - un.reduce(function (s0, a) { return s0 + a.w; }, 0), gU = un.reduce(function (s0, a) { return s0 + (a.cat === "Bitcoin" ? a.w * lev(a) : 0); }, 0);
