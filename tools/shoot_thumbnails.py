@@ -46,7 +46,6 @@ OUT = ROOT / "assets"
 
 SITES = {
     "one-story": "https://one-story.charlietrenorden.com/",
-    "the-aftertimes": "https://aftertimes.charlietrenorden.com/",
     "photocopy": "https://charlietrenorden.com/photocopy/",
     "consensus-drift": "https://charlietrenorden.com/consensus-drift/",
     "crosscheck": "https://charlietrenorden.com/crosscheck/",
@@ -80,10 +79,10 @@ SITES = {
     "portfolio-outlook": "https://charlietrenorden.com/portfolio-outlook/",
 }
 
-# One Story, The Aftertimes and Photocopy republish every day, so their
+# One Story and Photocopy republish every day, so their
 # thumbnails are stale within 24 hours. Everything else only moves when its
 # code does.
-DAILY = ["one-story", "the-aftertimes", "photocopy"]
+DAILY = ["one-story", "photocopy"]
 
 # A modal or interstitial in the way. Clicked, then given a moment to clear.
 DISMISS = {

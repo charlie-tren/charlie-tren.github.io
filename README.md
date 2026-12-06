@@ -14,7 +14,7 @@ Personal hub - a single landing page linking to my projects, built to attach to 
 | Crowdwise | Live | https://crowdwise.charlietrenorden.com/ |
 | DCF Studio | Live | https://dcf.charlietrenorden.com/ |
 | One Story | Live | https://one-story.charlietrenorden.com/ |
-| The Aftertimes | Live | https://aftertimes.charlietrenorden.com/ |
+| The Aftertimes | Retired 06/12/2026: repo private, so Pages serves 404 | - |
 | Photocopy | Live | https://charlietrenorden.com/photocopy/ (project Pages under this account, genuinely served at this path - do NOT add a `/photocopy` redirect folder here or it collides) |
 | Thinkerings | Live | https://thinkerings.substack.com/ |
 | Lexicon | Live | https://charlietrenorden.com/lexicon/ (self-hosted in this repo, `/lexicon`) |
@@ -87,7 +87,6 @@ GitHub Pages can only host one repo, so a real subpath isn't possible for the ot
 | `/crowdwise` | https://crowdwise.charlietrenorden.com/ |
 | `/dcf-studio` | https://dcf.charlietrenorden.com/ |
 | `/one-story` | https://one-story.charlietrenorden.com/ |
-| `/the-aftertimes` | https://aftertimes.charlietrenorden.com/ |
 | `/photocopy` | not a redirect - GitHub serves the `charlie-tren/photocopy` repo at this path |
 | `/thinkerings` | https://thinkerings.substack.com/ |
 | `/chronoscape` | not a redirect - GitHub serves the `charlie-tren/chronoscape` repo at this path. The `chronoscape/` stub here points at a subdomain that 301s back to this path, so it would loop if it were ever served |

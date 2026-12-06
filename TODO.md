@@ -61,6 +61,18 @@ project's own repo, since most directories here are deploy targets.
     chosen model. Ties to `drawdown-odds/TODO.md` row 7 (per-ticker cross-links), which builds the
     same ticker-to-page map.
 
+- [ ] **New project: a fully working Korg minilogue synth in the browser (06/12/2026).**
+  Web Audio, playable from the computer keyboard and Web MIDI, with the minilogue's
+  real panel: 2 VCOs plus noise, 4-voice modes, 2-pole/4-pole filter, two envelopes,
+  LFO, delay, 16-step sequencer and the 200 preset slots.
+
+- [ ] **The Aftertimes: retired 06/12/2026, revive when improved.** Code kept in
+  `the-aftertimes/the-aftertimes.github.io`, made private, which took the site to 404
+  (Pages settings and the DNS record are untouched). To bring it back: make the repo
+  public, re-enable its workflows, restore the homepage card, its Fraktur wordmark CSS and
+  the `the-aftertimes/` redirect from git history (commit "Retire The Aftertimes"), and
+  move it back out of `_retired` in site-stats `hosts.json`.
+
 ## Shipped
 
 - ~~Link the podcast from the homepage~~ - the Elsewhere row links the Thinkerings

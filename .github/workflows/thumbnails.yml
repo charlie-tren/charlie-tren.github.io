@@ -3,7 +3,6 @@ name: Refresh card thumbnails
 # Timed off the last ten publishes of each daily site, in UTC, not off their crons -
 # the scheduler runs late and the crons lie:
 #   One Story      19:26 - 19:51
-#   The Aftertimes 20:36 - 20:45
 #   Photocopy      20:57 - 21:03, BUT three of ten landed at 22:54
 # GITHUB STARTS THESE LATE, EVERY TIME. Measured over nine scheduled runs, a job set for
 # 21:37 actually started between 21:53 and 21:59, so 16 to 22 minutes late, and once past

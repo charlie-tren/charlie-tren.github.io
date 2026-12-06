@@ -53,7 +53,6 @@
   /* Card wordmarks in each site's own face (all SIL OFL), subset to the letters drawn. */
   @font-face { font-family: "WM Gloock"; src: url("assets/fonts/gloock-pa.woff2") format("woff2"); font-display: swap; }
   @font-face { font-family: "WM Silkscreen"; src: url("assets/fonts/silkscreen-700-pc.woff2") format("woff2"); font-weight: 700; font-display: swap; }
-  @font-face { font-family: "WM Fraktur"; src: url("assets/fonts/unifrakturcook-700-at.woff2") format("woff2"); font-weight: 700; font-display: swap; }
   @font-face { font-family: "WM Archivo"; src: url("assets/fonts/archivo-700-sc.woff2") format("woff2"); font-weight: 700; font-display: swap; }
   @font-face { font-family: "WM Spectral"; src: url("assets/fonts/spectral-700-lx.woff2") format("woff2"); font-weight: 700; font-display: swap; }
   @font-face { font-family: "WM Young Serif"; src: url("assets/fonts/youngserif-bm.woff2") format("woff2"); font-display: swap; }
@@ -188,7 +187,6 @@
   .wm-pa { font: 400 1.04em/1.2 "WM Gloock", Georgia, serif; }
   .wm-pa svg { color: var(--wm-teal); }
   .wm-pc { font: 700 .97em/1.2 "WM Silkscreen", monospace; letter-spacing: .01em; }
-  .wm-at { font: 700 1.3em/1 "WM Fraktur", serif; }
   .wm-sc { font: 700 1.02em/1.2 "WM Archivo", sans-serif; letter-spacing: -.028em; }
   .wm-lx { font: 700 1.04em/1.2 "WM Spectral", Georgia, serif; }
   .wm-bm { font: 400 1.04em/1.2 "WM Young Serif", Georgia, serif; letter-spacing: -.015em; gap: .28em; }
@@ -321,13 +319,10 @@
     <a href="assets/charlie-trenorden-cv.pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6"/><path d="M9 17h4"/></svg><span>CV</span></a>
     <a href="/research/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg><span>Research and Positions</span></a>
     <a href="https://github.com/charlie-tren"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.1-1.47-1.1-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg><span>GitHub</span></a>
-    <!-- Thinkerings, the podcast. The ?si= share token is stripped, as on Spotify below. -->
+    <!-- Thinkerings, the podcast. The ?si= share token is stripped. -->
     <a href="https://open.spotify.com/show/033O5HKFglpBbHCwCxgiUa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v5"/></svg><span>Podcast</span></a>
     <a href="https://thinkerings.substack.com/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 3h16v2.4H4zm0 4.5h16v2.4H4zM4 12h16v9l-8-4.5L4 21z"/></svg><span>Substack</span></a>
     <a href="mailto:charlie.tren@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>Email</span></a>
-    <!-- links a single public playlist, not a profile. The ?si= share token is a
-         tracking identifier and is deliberately stripped. -->
-    <a href="https://open.spotify.com/playlist/7h4WfWsQspkJsEsSHD47ya"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0m5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02m1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2m.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3"/></svg><span>Spotify</span></a>
   </nav>
 
   <!-- Groups, their names and the order inside each are Charlie's, set by hand on
@@ -421,13 +416,6 @@
       <div class="meta">
         <div class="head"><span class="name"><span class="wm wm-pc">Photocopy</span></span></div>
         <p class="desc">One image a day, each drawn from a description of the last.</p>
-      </div>
-    </a>
-    <a class="proj" href="https://aftertimes.charlietrenorden.com/">
-      <div class="thumb"><img src="assets/the-aftertimes.webp" alt="Screenshot of The Aftertimes homepage" loading="lazy" width="1400" height="874"></div>
-      <div class="meta">
-        <div class="head"><span class="name"><span class="wm wm-at">The Aftertimes</span></span></div>
-        <p class="desc">A wire service reporting from the future.</p>
       </div>
     </a>
   </div>
