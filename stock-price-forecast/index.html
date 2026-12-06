@@ -288,7 +288,7 @@
       <p class="help" id="hH" role="tooltip">One to five years.</p>
       <input id="rH" type="range" min="12" max="60" step="1" value="36"></div>
     <div class="ctl"><label for="rA"><span class="name">Company Adjustments<button class="info" type="button" aria-expanded="false" aria-controls="hA" aria-label="About company adjustments"></button></span><output id="oA"></output></label>
-      <p class="help" id="hA" role="tooltip">How much the 52-week high, years listed, US share issuance and late filings move the forecast.</p>
+      <p class="help" id="hA" role="tooltip">How much the 52-week high, years listed, US share issuance, late filings and fundamentals move the forecast.</p>
       <input id="rA" type="range" min="0" max="100" step="10" value="100"></div>
     <div class="ctl"><label for="rO"><span class="name">Past Record<button class="info" type="button" aria-expanded="false" aria-controls="hO" aria-label="About past record"></button></span><output id="oO"></output></label>
       <p class="help" id="hO" role="tooltip">How much this share's returns after past falls this deep count.</p>
@@ -307,6 +307,7 @@
     <div class="mrow"><h3>Similar Shares</h3><div><p>The median return of shares in the same market with similar price swings, from about 8,000 shares since 1962. Shares that later delisted are missing from that data, so their losses come off: up to 14% a year for small, volatile companies and under 0.5% for large ones.</p></div></div>
     <div class="mrow"><h3>Company Adjustments</h3><div><p>Shares near their 52-week high and long-listed companies have done better over the next year in the US, Australia, Canada and the UK. US companies issuing shares have done worse over one to five years, and those buying back better.</p></div></div>
     <div class="mrow"><h3>Company Events</h3><div><p>US companies that filed a report late in the past year have done worse than the Full Model expects. The Company Events case, which opens for those companies, lowers the centre by about 4% at one year, 19% at three and 26% at five.</p></div></div>
+    <div class="mrow"><h3>Fundamentals</h3><div><p>Judgement rather than a tested result, on the companies researched so far. Five forecasters put ranges on revenue and operating margin five years out from filings, guidance and news; two discounted cash flow models turn the median path into the return today's price earns. The median adds 0.3 &times; that return's gap to the median company (7.5% a year), capped at &plusmn;5 points a year, at 3 and 5 years. Index ETFs use their 10 largest holdings.</p></div></div>
     <div class="mrow"><h3>Past Record</h3><div><p>This share's returns after past falls this deep. More past falls earn more weight, up to about 7% at five years.</p></div></div>
     <div class="mrow"><h3>Formula</h3><div><code>m = S + A + w&nbsp;(R - S - A)</code><dl class="symbols"><dt>m</dt><dd>Median forecast, as a log return</dd><dt>S</dt><dd>Similar shares</dd><dt>A</dt><dd>Company adjustments</dd><dt>R</dt><dd>Past record</dd><dt>w</dt><dd>Weight on the past record</dd></dl></div></div>
     <div class="mrow"><h3>Market Valuation</h3><div><p>US only, and not in the Full Model. What the S&amp;P 500's price against ten years of earnings has meant for returns since 1881. It failed testing on shares since 1995.</p></div></div>
@@ -372,7 +373,13 @@
   function shift(i, a, o, v) {
     var p = S.r[i][10]; if (!p) return 0;
     var c = p[0] + a * (p[1] - (S.lt && !WL ? D.late[i] : 0)), w = o == null ? p[3] : o;
-    return c + w * (p[2] - c) - p[4] + (v && usv() ? CAPE.d[i] : 0);
+    return c + w * (p[2] - c) - p[4] + (v && usv() ? CAPE.d[i] : 0) + a * fund(i);
+  }
+  // fundamentals overlay (points a year, data.json fo), added to the yearly median as Portfolio Outlook does
+  function fund(i) {
+    var f = S.fo && S.fo[i], y = [1, 3, 5][i]; if (!f) return 0;
+    var t = Math.pow(1 + S.r[i][0], 1 / y) - 1;
+    return y * (Math.log1p(t + f) - Math.log1p(t));
   }
   function forecast(a, o, v) {
     var r = S.r, cols = [8, 2, 0, 3, 9], out = [], sh = [0, 1, 2].map(function (i) { return shift(i, a == null ? WA : a, a == null ? WO : o, a == null ? WV : v); });
