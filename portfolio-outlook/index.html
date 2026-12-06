@@ -304,15 +304,13 @@
   .bmenu .badge { padding: .28rem .42rem; }
   .bbtn .co { font-weight: 400; color: var(--soft); }
   .bttl { margin: 0 0 0 .4rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1.8rem; font-size: var(--t-s); color: var(--soft); }
-  .bttl .bkey { display: inline-flex; align-items: center; gap: .45rem; }
   .bttl b { color: var(--ink); font-size: var(--t-m); font-weight: 600; margin-right: .4rem; font-variant-numeric: tabular-nums; }
   .bmenu { width: min(780px, calc(100vw - 2rem)); display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .1rem .2rem; }
   .bmenu li .badge { color: var(--ink); font-size: var(--t-xs); }
   .bmenu li { display: flex; align-items: center; gap: .55rem; padding: .45rem .55rem; min-width: 0; }
   .bmenu li .co { font-size: var(--t-s); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .bmenu li[aria-selected="true"] .co { color: var(--accent); font-weight: 600; }
-  .bchart text.med { font-size: var(--t-s); font-weight: 600; fill: var(--ink); }
-  .bchart tspan.mw { font-size: var(--t-xs); font-weight: 400; fill: var(--soft); }
+  #bFrame { display: block; width: 100%; height: 640px; border: 0; }
 
 
   @media (max-width: 1200px) { .pie { width: 88px; height: 88px; } .allocrow { gap: 1rem .9rem; } }
@@ -449,7 +447,7 @@
         <ul class="pfmenu bmenu" id="bMenu" role="listbox" aria-label="Holding" hidden></ul></div>
       <p class="bttl" id="bTtl"></p>
     </div>
-    <div id="bChart"></div>
+    <iframe id="bFrame" title="Price and forecast" scrolling="no"></iframe>
   </div>
   </section>
 
@@ -958,34 +956,13 @@
     }
     return w;
   }
-  // ---- price against its trailing trend: each week's trend fitted on the 5-10 years before it only ----
-  // a description, not a signal: distance from this trend did not predict returns (register R53-R58)
-  var BH = {}, bSel = null, bOpen = false, bAct = 0;
+  // ---- one holding's price and forecast: Stock Price Forecast's chart and By Year table at its defaults, embedded ----
+  // (its trend band is a description, not a signal: distance from trend did not predict returns, register R53-R58)
+  var bSel = null, bOpen = false, bAct = 0, bReady = false;
   var bBtn = document.getElementById("bBtn"), bMenu = document.getElementById("bMenu");
-  function bHold() { return rows().filter(function (r) { return r.cat && r.cat !== "Cash"; }).sort(function (a, b) { return b.w - a.w; }); }
-  function bLoad(id) {
-    if (!BH[id]) BH[id] = fetch("../stock-price-forecast/h/" + encodeURIComponent(id) + ".json").then(function (r) { return r.ok ? r.json() : null; })
-      .catch(function () { return null; }).then(function (h) { return h && h.w && h.w.length > 30 ? bFit(h) : null; });
-    return BH[id];
+  function bHold() {  // the holdings Stock Price Forecast covers: shares and index funds
+    return rows().filter(function (r) { var n = D.names[r.id]; return n && (n.k === "s" || n.k === "ind") && n.r && n.r[0] && n.r[0][8] != null; }).sort(function (a, b) { return b.w - a.w; });
   }
-  function bFit(h) {
-    var n = h.w.length, y = h.w.map(Math.log), Sy = [0], Sky = [0], Syy = [0], i, k;
-    for (i = 0; i < n; i++) { Sy.push(Sy[i] + y[i]); Sky.push(Sky[i] + i * y[i]); Syy.push(Syy[i] + y[i] * y[i]); }
-    var tr = [], sd = [], b = [], t0 = Date.parse(h.s + "T00:00:00Z");
-    function fit(s, e) {
-      var m = e - s + 1, my = (Sy[e + 1] - Sy[s]) / m, xm = (s + e) / 2;
-      var sxx = m * (m * m - 1) / 12, sxy = Sky[e + 1] - Sky[s] - m * xm * my, syy = Syy[e + 1] - Syy[s] - m * my * my, bb = sxy / sxx;
-      return { my: my, xm: xm, b: bb, sd: Math.sqrt(Math.max(syy - bb * sxy, 0) / (m - 2)) };
-    }
-    var F0 = n >= 104 ? fit(0, Math.min(259, n - 1)) : null;
-    for (i = 0; i < n; i++) {
-      var F = i >= 259 ? fit(i - Math.min(i + 1, 520) + 1, i) : F0;
-      if (!F) { tr.push(null); sd.push(null); b.push(null); continue; }
-      tr.push(F.my + F.b * (i - F.xm)); sd.push(F.sd); b.push(F.b);
-    }
-    return { y: y, tr: tr, sd: sd, b: b, t0: t0, n: n };
-  }
-  function bDate(x, k) { var d = new Date(x.t0 + k * 7 * 864e5); return MON[d.getUTCMonth()] + " " + d.getUTCFullYear(); }
   function bLabel(r) { return "<span class='badge'>" + esc(r.code) + "</span><span class='co'>" + esc(short(r.co) || r.code) + "</span>"; }
   function bMenuShow(open) {
     bOpen = open; bMenu.hidden = !open; bBtn.setAttribute("aria-expanded", open ? "true" : "false");
@@ -1004,78 +981,35 @@
     else if (e.key === "Enter" && L[bAct]) { e.preventDefault(); bSel = L[bAct].dataset.id; bMenuShow(false); band(); }
     else if (e.key === "Escape") bMenuShow(false);
   });
+  function bStep(k) {
+    var H = bHold(), i = H.findIndex(function (r) { return r.id === bSel; }); if (H.length < 2) return false;
+    bSel = H[(i + (k === "ArrowRight" ? 1 : -1) + H.length) % H.length].id; band(); return true;
+  }
   addEventListener("keydown", function (e) {
     if ((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || bOpen || document.getElementById("trades").hidden || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
-    var H = bHold(), i = H.findIndex(function (r) { return r.id === bSel; }); if (H.length < 2) return;
-    e.preventDefault(); bSel = H[(i + (e.key === "ArrowRight" ? 1 : -1) + H.length) % H.length].id; band();
+    if (bStep(e.key)) e.preventDefault();
+  });
+  addEventListener("message", function (e) {
+    var m = e.origin === location.origin && e.data && e.data.spf; if (!m) return;
+    bReady = true;
+    if (m.ht) document.getElementById("bFrame").style.height = m.ht + "px";
+    if (m.key && !bOpen) bStep(m.key);
+    if (m.id && m.id === bSel) document.getElementById("bTtl").innerHTML = m.tr
+      ? "<span><b>" + pct(m.tr.dev, false) + "</b>against its " + m.tr.yrs + "-year trend</span><span><b>" + pct(m.tr.gr, false) + "</b>trend growth a year</span>" : "";
   });
   document.getElementById("trB").addEventListener("click", function (e) {
     var tr = e.target.closest("tr[data-n]"); if (!tr || e.target.closest("a")) return;
     if (bHold().some(function (r) { return r.id === tr.dataset.n; })) { bSel = tr.dataset.n; band(); }
   });
   function band() {
-    var H = bHold(), box = document.getElementById("bChart");
+    var H = bHold();
     document.getElementById("bnd").hidden = !H.length; if (!H.length) return;
     if (!H.some(function (r) { return r.id === bSel; })) bSel = H[0].id;
-    var r = H.filter(function (q) { return q.id === bSel; })[0], id = bSel;
+    var r = H.filter(function (q) { return q.id === bSel; })[0], id = bSel, v = r.view != null && st.vw ? r.view : 0, fr = document.getElementById("bFrame");
     document.getElementById("bName").innerHTML = "<b>" + esc(r.code) + "</b> <span class='co'>" + esc(short(r.co) || "") + "</span>";
     document.querySelectorAll("#trB tr[data-n]").forEach(function (t) { t.style.cursor = "pointer"; t.classList.toggle("hl", t.dataset.n === id); });
-    bLoad(id).then(function (x) { if (bSel === id) bDraw(x, r, box); });
-  }
-  function bDraw(x, r, box) {
-    var ttl = document.getElementById("bTtl");
-    box.innerHTML = ""; if (!x) { ttl.innerHTML = "<span>No price history</span>"; return; }
-    var n = x.n, last = n - 1, f = x.tr[last], N = D.names[r.id] || {}, R0 = N.r && N.r[0], vw = r.view != null && st.vw && st.h === 0 ? r.view : 0;
-    var q = R0 && R0[2] != null ? [R0[2] + vw, R0[0] + vw, R0[3] + vw] : null, yrs = Math.round(Math.min(n, 520) / 52);
-    if (f != null) {
-      var dev = Math.exp(x.y[last] - f) - 1, gr = Math.expm1(52 * x.b[last]);
-      ttl.innerHTML = "<span><b>" + pct(dev, false) + "</b>against its " + yrs + "-year trend</span><span><b>" + pct(gr, false) + "</b>trend growth a year</span>" +
-        "<span class='bkey'><svg width='18' height='10' aria-hidden='true'><rect width='18' height='10' rx='3' fill='var(--band)' fill-opacity='.32'/></svg>Rolling trend &plusmn; 1 standard deviation</span>";
-    } else ttl.innerHTML = "<span>Under two years of prices, too few for a trend</span>";
-    var W = Math.max(300, box.clientWidth), ph = W < 640, Hh = ph ? 300 : 360, G = ph ? 100 : 116, top = 14, bot = 30;
-    var s0 = 0, FW = 52, span = last - s0 + FW, X = function (k) { return 2 + (k - s0) / span * (W - 2 - G); };
-    var lo = Infinity, hi = -Infinity, i, k, up = function (k2) { return x.tr[k2] + x.sd[k2]; }, dn = function (k2) { return x.tr[k2] - x.sd[k2]; };
-    for (i = s0; i < n; i++) { lo = Math.min(lo, x.y[i]); hi = Math.max(hi, x.y[i]); if (x.tr[i] != null) { lo = Math.min(lo, dn(i)); hi = Math.max(hi, up(i)); } }
-    if (q) { lo = Math.min(lo, x.y[last] + Math.log1p(q[0])); hi = Math.max(hi, x.y[last] + Math.log1p(q[2])); }
-    var pad = (hi - lo) * .04; lo -= pad; hi += pad;
-    var Y = function (v) { return top + (hi - v) / (hi - lo) * (Hh - top - bot); };
-    var svg = el("svg", { class: "chart bchart", width: W, height: Hh, viewBox: "0 0 " + W + " " + Hh, role: "img", "aria-label": r.code + " price against its trend" }, box);
-    // years
-    var fy = new Date(x.t0 + s0 * 6048e5).getUTCFullYear(), ly = new Date(x.t0 + last * 6048e5).getUTCFullYear(), yspan = ly - fy;
-    var stp = yspan > 14 ? (ph ? 5 : 4) : yspan > 7 ? (ph ? 4 : 2) : (ph ? 2 : 1);
-    for (var yy = fy + 1; yy <= ly; yy++) {
-      if (yy % stp) continue;
-      var kk = s0 + (Date.UTC(yy, 0, 1) - x.t0 - s0 * 6048e5) / 6048e5, xx = X(kk);
-      if (xx < 16 || (q && xx > (X(last) + X(last + FW)) / 2 - 52)) continue;
-      el("text", { x: xx, y: Hh - 9, "text-anchor": "middle" }, svg).textContent = yy;
-    }
-    // band, then price
-    var U = [], Dn = [];
-    for (i = s0; i < n; i++) if (x.tr[i] != null) { U.push(X(i) + "," + Y(up(i))); Dn.unshift(X(i) + "," + Y(dn(i))); }
-    if (U.length) el("polygon", { points: U.concat(Dn).join(" "), fill: "var(--band)", "fill-opacity": .32 }, svg);
-    var pp = []; for (i = s0; i < n; i++) pp.push(X(i) + "," + Y(x.y[i]));
-    el("polyline", { points: pp.join(" "), fill: "none", stroke: "var(--ink)", "stroke-width": 1.7, "stroke-linejoin": "round" }, svg);
-    // next year: the model's middle 50% and median, labelled beside the fan
-    var x0 = X(last), x1 = X(last + FW), y0 = Y(x.y[last]);
-    if (q) {
-      var yq = q.map(function (v) { return Y(x.y[last] + Math.log1p(v)); });
-      el("polygon", { points: x0 + "," + y0 + " " + x1 + "," + yq[2] + " " + x1 + "," + yq[0], fill: "var(--accent)", "fill-opacity": .2 }, svg);
-      el("line", { x1: x0, y1: y0, x2: x1, y2: yq[1], stroke: "var(--accent)", "stroke-width": 1.7, "stroke-dasharray": "5 4" }, svg);
-      var tm = el("text", { class: "med", x: x1 + 10, y: Math.max(top + 10, Math.min(Hh - bot, yq[1])) + 5 }, svg); tm.appendChild(document.createTextNode(pct(q[1], false)));
-      el("tspan", { class: "mw", dx: 5 }, tm).textContent = "next year";
-    }
-    // hover: the week's distance from trend
-    var gl = el("line", { y1: top, y2: Hh - bot, stroke: "var(--axis)", visibility: "hidden" }, svg), gd = el("circle", { r: 3.5, fill: "var(--ink)", visibility: "hidden" }, svg);
-    svg.addEventListener("mousemove", function (e) {
-      var bx = svg.getBoundingClientRect(), mx = e.clientX - bx.left, kx = Math.round(s0 + (mx - 2) / (W - 2 - G) * span);
-      if (kx > last && q) { gl.setAttribute("visibility", "hidden"); gd.setAttribute("visibility", "hidden");
-        return showTip(e, "<b>Next year</b><br><span>Median</span> " + pct(q[1]) + "<br><span>Middle 50%</span> " + pct(q[0]) + " to " + pct(q[2])); }
-      kx = Math.max(s0, Math.min(last, kx));
-      var xx2 = X(kx); gl.setAttribute("x1", xx2); gl.setAttribute("x2", xx2); gl.setAttribute("visibility", "visible");
-      gd.setAttribute("cx", xx2); gd.setAttribute("cy", Y(x.y[kx])); gd.setAttribute("visibility", "visible");
-      showTip(e, "<b>" + bDate(x, kx) + "</b>" + (x.tr[kx] != null ? "<br><span>Against trend</span> " + pct(Math.exp(x.y[kx] - x.tr[kx]) - 1) : ""));
-    });
-    svg.addEventListener("mouseleave", function () { hideTip(); gl.setAttribute("visibility", "hidden"); gd.setAttribute("visibility", "hidden"); });
+    if (bReady) fr.contentWindow.postMessage({ po: { id: id, h: YRS[st.h], v: v } }, location.origin);
+    else fr.src = "../stock-price-forecast/?embed=1&h=" + YRS[st.h] + "&v=" + v + "#" + encodeURIComponent(id);
   }
   function trades() {
     var sec = document.getElementById("trades"); sec.hidden = st.pf !== "mine" || st.view !== "tr" || !D;

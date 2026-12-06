@@ -28,6 +28,7 @@
         : !(window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches);
       document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
     } catch (e) { document.documentElement.setAttribute("data-theme", "dark"); }
+    if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add("emb");
   })();
 </script>
 <style>
@@ -35,10 +36,10 @@
   [hidden] { display: none !important; }
   :root, :root[data-theme="dark"] { --bg:#0f1319; --raised:#171c24; --ink:#e6e9ee; --soft:#8a94a3;
     --rule:#262d38; --accent:#82a8ca; --fc:#4F92E6; --fc-text:#7AAEF0;
-    --band:rgba(79,146,230,.32); --band2:rgba(79,146,230,.14); --tvtext:#707275; }
+    --band:rgba(79,146,230,.32); --band2:rgba(79,146,230,.14); --tvtext:#707275; --tband:rgba(138,148,163,.24); }
   :root[data-theme="light"] { --bg:#eef0f3; --raised:#fbfcfd; --ink:#14171c; --soft:#565d68;
     --rule:#d7dbe2; --accent:#3a5f80; --fc:#2F6DC4; --fc-text:#245BA8;
-    --band:rgba(47,109,196,.28); --band2:rgba(47,109,196,.11); --tvtext:#787b86; }
+    --band:rgba(47,109,196,.28); --band2:rgba(47,109,196,.11); --tvtext:#787b86; --tband:rgba(86,93,104,.16); }
   :root { --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
           --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
           --t-l: 20px; --t-m: 17px; --t-s: 14px; --t-xs: 12px; }
@@ -132,6 +133,11 @@
   .key i { display: inline-block; width: 18px; height: 0; border-top: 2px solid; }
   .key i.sw { height: 10px; border: 0; }
   .key i.sw2 { height: 10px; border: 1px solid var(--band); }
+  .key i.tb { height: 10px; border: 0; background: var(--tband); }
+  /* inside Portfolio Outlook: the chart and By Year table at the defaults */
+  .emb .wrap { max-width: none; padding: 0; }
+  .emb .bar, .emb .lede, .emb .over, .emb .now, .emb #picks, .emb #who, .emb #cases, .emb .controls, .emb .models, .emb .wrap > h2 { display: none; }
+  .emb .wrap > table { margin-top: 1.8rem; }
   .key .rng { margin-left: auto; gap: .3rem; display: inline-flex; }
   .rb { appearance: none; cursor: pointer; background: transparent; color: var(--soft); border: 1px solid var(--rule); border-radius: 999px;
         padding: .3rem .7rem; font: 400 var(--t-xs)/1 var(--sans); position: relative; }
@@ -268,6 +274,7 @@
   </div>
   <div class="key">
     <span><i style="border-color:var(--ink)"></i>Price</span>
+    <span id="kTr" hidden><i class="tb"></i>Rolling trend &plusmn; 1 standard deviation</span>
     <span><i style="border-color:var(--fc)"></i>Median Forecast</span>
     <span><i class="sw" style="background:var(--band)"></i>Middle 50%</span>
     <span><i class="sw sw2" style="background:var(--band2)"></i>Middle 80%</span>
@@ -369,6 +376,8 @@
   // the centre's parts per horizon (log): start + company adjustments, pulled toward its own record by the own weight.
   // The tested weights reproduce the published centre; other weights move every percentile by the same amount.
   var WA = 1, WO = null, WV = 0, WL = 0, CAPE = null;
+  var EMB = root.classList.contains("emb"), VW = 0, WANT = null;  // VW: Portfolio Outlook's view on the holding, points a year
+  (function () { var m = location.search.match(/[?&]h=([135])/), v = location.search.match(/[?&]v=(-?[\d.]+)/); if (m) RH.value = 12 * m[1]; if (v) VW = +v[1]; })();
   function usv() { return CAPE && S.m === "US"; }  // the Market Valuation case: US shares and funds only
   function shift(i, a, o, v) {
     var p = S.r[i][10]; if (!p) return 0;
@@ -377,7 +386,7 @@
   }
   // fundamentals overlay (points a year, data.json fo), added to the yearly median as Portfolio Outlook does
   function fund(i) {
-    var f = S.fo && S.fo[i], y = [1, 3, 5][i]; if (!f) return 0;
+    var f = (S.fo && S.fo[i] || 0) + VW, y = [1, 3, 5][i]; if (!f) return 0;
     var t = Math.pow(1 + S.r[i][0], 1 / y) - 1;
     return y * (Math.log1p(t + f) - Math.log1p(t));
   }
@@ -464,7 +473,23 @@
     el("path", { d: path(f, up) + path(f, dn).replace("M", "L") + "Z", fill: fill }, f.g);
   }
 
-  var C1, PAIRED = false, HIST0, HM = null, HP = null, HISTD = {}, RANGE = "20";
+  var C1, PAIRED = false, HIST0, HM = null, HP = null, TB = [], HISTD = {}, RANGE = "20";
+  // trailing trend: each week's log-price line fitted on the 5-10 years before it only (Portfolio Outlook's band, R53-R58:
+  // a description, not a signal); the first five years share one fit, so the band starts once there are two years
+  function tFit(w) {
+    var n = w.length, y = w.map(Math.log), Sy = [0], Sky = [0], Syy = [0], i;
+    for (i = 0; i < n; i++) { Sy.push(Sy[i] + y[i]); Sky.push(Sky[i] + i * y[i]); Syy.push(Syy[i] + y[i] * y[i]); }
+    function fit(s, e) {
+      var m = e - s + 1, my = (Sy[e + 1] - Sy[s]) / m, xm = (s + e) / 2, sxx = m * (m * m - 1) / 12, sxy = Sky[e + 1] - Sky[s] - m * xm * my, syy = Syy[e + 1] - Syy[s] - m * my * my, b = sxy / sxx;
+      return { my: my, xm: xm, b: b, sd: Math.sqrt(Math.max(syy - b * sxy, 0) / (m - 2)) };
+    }
+    var F0 = n >= 104 ? fit(0, Math.min(259, n - 1)) : null, tr = [], sd = [], b = [];
+    for (i = 0; i < n; i++) {
+      var Fi = i >= 259 ? fit(i - Math.min(i + 1, 520) + 1, i) : F0;
+      tr.push(Fi ? Fi.my + Fi.b * (i - Fi.xm) : null); sd.push(Fi ? Fi.sd : null); b.push(Fi ? Fi.b : null);
+    }
+    return { y: y, tr: tr, sd: sd, b: b };
+  }
   document.querySelectorAll(".rb").forEach(function (b) {
     b.addEventListener("click", function () {
       RANGE = b.dataset.r;
@@ -474,7 +499,7 @@
   });
   function draw() {
     if (!S || !document.getElementById("chart").clientWidth) return;
-    F = forecast();
+    F = forecast(); TB = [];
     FD = []; for (var i = 0; i <= 60; i++) FD.push(addMonths(T0, i));
     var h = +RH.value, th = FD[h];
     var lo, hi, mg, cv = document.getElementById("chart"), tvb = document.getElementById("tv");
@@ -502,9 +527,15 @@
         HP = HM.w.map(function (v, i) { return [HM.t0 + i * 604800000, 100 * v / last]; }).filter(function (p) { return p[0] >= from; });
         minB = Math.min(minB, Math.min.apply(null, HP.map(function (p) { return p[1]; })));
         maxB = Math.max(maxB, Math.max.apply(null, HP.map(function (p) { return p[1]; })));
-      } else HP = null;
+        var off = HM.w.length - HP.length, L = Math.log(last), T = HM.tf;
+        TB = [];
+        for (var k = off; k < HM.w.length; k++) if (T.tr[k] != null)
+          TB.push([HM.t0 + k * 604800000, 100 * Math.exp(T.tr[k] - T.sd[k] - L), 100 * Math.exp(T.tr[k] + T.sd[k] - L)]);
+        TB.forEach(function (p) { minB = Math.min(minB, p[1]); maxB = Math.max(maxB, p[2]); });
+      } else { HP = null; TB = []; }
       lo = minB * .9; hi = maxB * 1.08;
     }
+    document.getElementById("kTr").hidden = !TB.length;
     var tk = [], ly = -1e9, pl = sh - (mg ? mg.t + mg.b : 36);
     [1, 2, 5, 10, 20, 25, 50, 75, 100, 150, 200, 300, 400, 600, 800, 1000, 1500, 2000, 3000, 5000].forEach(function (v) {
       if (v < Math.max(lo, minB * .85) || v > Math.min(hi, maxB * 1.15)) return;
@@ -512,6 +543,7 @@
       if (Math.abs(yv - ly) >= 24 && yv > 8 && yv < pl - 6) { tk.push(v); ly = yv; }
     });
     var f = C1 = frame(document.getElementById("chart"), HP ? HP[0][0] : T0, FD[60], lo, hi, tk, mg);
+    if (TB && TB.length) el("path", { d: path(f, TB.map(function (p) { return [p[0], p[2]]; })) + path(f, TB.map(function (p) { return [p[0], p[1]]; }).reverse()).replace("M", "L") + "Z", fill: css("--tband") }, f.g);
     if (HP) el("path", { d: path(f, HP), fill: "none", stroke: css("--ink"), "stroke-width": 1.3, "stroke-linejoin": "round" }, f.g);
     band(f, F[0], F[4], css("--band2")); band(f, F[1], F[3], css("--band"));
     if (!PAIRED) el("line", { x1: f.m.l, x2: f.W, y1: f.Y(100), y2: f.Y(100), stroke: css("--soft"), "stroke-width": 1, opacity: .6 }, f.g);
@@ -554,7 +586,24 @@
         "</td><td class='hide-s'>" + aud(F[0][m]) + " - " + aud(F[4][m]) + "</td><td class='hide-s'>" + Math.round(gain(m) * 100) +
         "%</td><td class='hide-s'>" + (fm == null ? "-" : Math.round(fm * 100) + "%") + "</td></tr>";
     }).join("");
+    if (EMB) {
+      var T = HM && HM.tf, n = HM ? HM.w.length - 1 : 0;
+      post({ id: ID, tr: T && T.tr[n] != null ? { dev: Math.exp(T.y[n] - T.tr[n]) - 1, gr: Math.expm1(52 * T.b[n]), yrs: Math.round(Math.min(n + 1, 520) / 52) } : null });
+    }
   }
+  function post(m) { parent.postMessage({ spf: m }, location.origin); }
+  if (EMB) {
+    addEventListener("message", function (e) {
+      var m = e.origin === location.origin && e.data && e.data.po; if (!m) return;
+      if (m.h) RH.value = 12 * m.h;
+      VW = m.v || 0;
+      if (!D) { WANT = m.id; return; }
+      if (m.id && m.id !== ID && ok(m.id)) show(m.id); else draw();
+    });
+    new ResizeObserver(function () { post({ ht: document.querySelector(".wrap").offsetHeight }); }).observe(document.querySelector(".wrap"));
+    document.addEventListener("keydown", function (e) { if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); post({ key: e.key }); } });
+  }
+  addEventListener("storage", function (e) { if (e.key === "theme" && e.newValue) { root.setAttribute("data-theme", e.newValue); sync(); draw(); tv(); } });
 
   function hover(f, tip, e) {
     var r = f.svg.getBoundingClientRect(), x = e.clientX - r.left;
@@ -564,7 +613,9 @@
       var j = 0; while (j < HP.length - 1 && HP[j + 1][0] <= t) j++; var d = HP[j][1] / 100 - 1;
       t = HP[j][0];
       f.hl.setAttribute("x1", f.X(t)); f.hl.setAttribute("x2", f.X(t)); f.hl.setAttribute("visibility", "visible");
-      tip.innerHTML = "<b>" + fdate(t) + "</b><br>Price " + (Math.abs(d) < .005 ? "level with today" : Math.round(Math.abs(d) * 100) + "% " + (d < 0 ? "below" : "above") + " today");
+      var k = j + HM.w.length - HP.length, tk = HM.tf.tr[k];
+      tip.innerHTML = "<b>" + fdate(t) + "</b><br>Price " + (Math.abs(d) < .005 ? "level with today" : Math.round(Math.abs(d) * 100) + "% " + (d < 0 ? "below" : "above") + " today") +
+        (tk != null ? "<br><span>Against trend " + pct(Math.exp(HM.tf.y[k] - tk) - 1) + "</span>" : "");
       tip.style.display = "block";
       var lf = f.X(t) + 12; if (lf + tip.offsetWidth > f.W) lf = f.X(t) - tip.offsetWidth - 12;
       tip.style.left = lf + "px"; tip.style.top = (f.m.t + 6) + "px"; return;
@@ -645,7 +696,7 @@
     tv();
     if (!HISTD[id] && !TVFB[id]) fetch("h/" + encodeURIComponent(id) + ".json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
       .then(function (j) {
-        if (j) HISTD[id] = { t0: Date.parse(j.s), w: j.w }; else TVFB[id] = 1;
+        if (j) HISTD[id] = { t0: Date.parse(j.s), w: j.w, tf: tFit(j.w) }; else TVFB[id] = 1;
         if (ID === id) { tv(); draw(); }
       });
     document.querySelector("#cases .preset[data-c=o]").disabled = !(S.r[2][6] > 0);
@@ -735,7 +786,7 @@
     e.preventDefault();
     show(MINE[i < 0 ? (e.key === "ArrowRight" ? 0 : n - 1) : (i + (e.key === "ArrowRight" ? 1 : n - 1)) % n].id, true);
   });
-  addEventListener("storage", function (e) { if (e.key === "er.mine" && D) { loadMine(); mineMark(); } });
+  addEventListener("storage", function (e) { if (e.key === "er.mine" && D && !EMB) { loadMine(); mineMark(); } });
 
   var ISVG = '<svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="1.6" r="1.15" fill="currentColor"/><rect x="4.05" y="3.6" width="1.9" height="5.6" rx=".5" fill="currentColor"/></svg>';
   function setOpen(b, on) { b.closest(".ctl, .stat").classList.toggle("open", on); b.setAttribute("aria-expanded", on); }
@@ -759,7 +810,9 @@
   fetch("../portfolio-outlook/data.json").then(function (r) { return r.json(); }).then(function (d) {
     D = d; T0 = ym(D.asof);
     var want = decodeURIComponent(location.hash.slice(1));
-    loadMine(); label(); show(ok(want) ? want : MINE.length ? MINE[0].id : DEF);
+    if (EMB && WANT) want = WANT;
+    if (!EMB) loadMine();
+    label(); show(ok(want) ? want : MINE.length ? MINE[0].id : DEF);
     addEventListener("hashchange", function () { var w = decodeURIComponent(location.hash.slice(1)); if (ok(w) && w !== ID) show(w); });
   });
 })();
