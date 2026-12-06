@@ -671,15 +671,39 @@
   // the realised swing 1.48x).
   // Index ETFs 0.8 together, 0.3 against a share; Bitcoin funds 0.95 together, 0.2 against the rest (measured on his
   // holdings 2022-25 in AUD: 0.77, 0.20, 0.89, 0.10-0.18; raised toward crash levels like the shares).
-  var OI = {};
-  function rho(a, b) {
-    if (a.cat === "Cash" || b.cat === "Cash") return 0;
-    var i = OI[a.id], j = OI[b.id];
-    if (i != null && j != null && i !== j) { if (i > j) { var t0 = i; i = j; j = t0; } return D.opt.c[i * D.opt.ids.length - i * (i + 1) / 2 + j - i - 1]; }
+  // Your holdings' own pairs (his ask 06/12/2026, "the more granular and specific the better"): three years of weekly
+  // returns from Stock Price Forecast's price files, shrunk halfway to the levels above, as site_opt.py does
+  var OI = {}, HW = {}, MC = {};
+  function rhoBase(a, b) {
     if (a.cat === "Bitcoin" || b.cat === "Bitcoin") return a.cat === b.cat ? 0.95 : 0.2;
     if (a.cat === "Index ETFs" && b.cat === "Index ETFs") return 0.8;
     if (a.cat === "Index ETFs" || b.cat === "Index ETFs") return 0.3;
     return a.mk === b.mk ? 0.275 : 0.185;
+  }
+  function corH(x, y) {
+    var A = HW[x], B = HW[y]; if (!A || !B) return null;
+    var off = Math.round((B.t0 - A.t0) / 6048e5), end = Math.min(A.w.length, B.w.length + off), ra = [], rb = [];
+    for (var i = Math.max(1, off + 1, end - 156); i < end; i++) { ra.push(Math.log(A.w[i] / A.w[i - 1])); rb.push(Math.log(B.w[i - off] / B.w[i - off - 1])); }
+    var n = ra.length; if (n < 52) return null;
+    var ma = ra.reduce(function (s, v) { return s + v; }, 0) / n, mb = rb.reduce(function (s, v) { return s + v; }, 0) / n, sab = 0, saa = 0, sbb = 0;
+    for (var k = 0; k < n; k++) { sab += (ra[k] - ma) * (rb[k] - mb); saa += (ra[k] - ma) * (ra[k] - ma); sbb += (rb[k] - mb) * (rb[k] - mb); }
+    return saa > 0 && sbb > 0 ? sab / Math.sqrt(saa * sbb) : null;
+  }
+  function loadH(ids, done) {  // fetch the price files not yet tried, then call done once if any arrived
+    var need = ids.filter(function (id) { return !(id in HW); }); if (!need.length) return;
+    need.forEach(function (id) { HW[id] = null; });
+    Promise.all(need.map(function (id) {
+      return fetch("../stock-price-forecast/h/" + encodeURIComponent(id) + ".json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+        .then(function (j) { if (j && j.w && j.w.length > 52) HW[id] = { t0: Date.parse(j.s), w: j.w }; });
+    })).then(function () { MC = {}; if (need.some(function (id) { return HW[id]; })) done(); });
+  }
+  function rho(a, b) {
+    if (a.cat === "Cash" || b.cat === "Cash") return 0;
+    var i = OI[a.id], j = OI[b.id];
+    if (i != null && j != null && i !== j) { if (i > j) { var t0 = i; i = j; j = t0; } return D.opt.c[i * D.opt.ids.length - i * (i + 1) / 2 + j - i - 1]; }
+    var k = a.id < b.id ? a.id + "|" + b.id : b.id + "|" + a.id;
+    if (!(k in MC)) MC[k] = corH(a.id, b.id);
+    return MC[k] == null ? rhoBase(a, b) : 0.5 * MC[k] + 0.5 * rhoBase(a, b);
   }
   function cashRate() { var c = D.names["AAA.AX"]; return c && c.r[st.h][0] != null ? pa(c.r[st.h][0], YRS[st.h]) : 0.04; }
   function ncdf(z) { var t = 1 / (1 + 0.2316419 * Math.abs(z)), d = 0.3989423 * Math.exp(-z * z / 2);
@@ -700,6 +724,7 @@
   function render() {
     if (!D) return;
     var mineOn = st.pf === "mine";
+    if (mineOn) loadH(list().map(function (x) { return x[0]; }), render);
     var vs = document.getElementById("vwSeg"); vs.hidden = !hasViews();
     vs.querySelectorAll("[data-vw]").forEach(function (b) { b.setAttribute("aria-pressed", (b.dataset.vw === "1") === st.vw ? "true" : "false"); });
     if (st.view === "tr" && !mineOn) st.view = "ret";
@@ -1018,6 +1043,7 @@
     document.getElementById("trMode").innerHTML = ["Within My Holdings", "From Anything"].map(function (t, i) {
       return "<button class='pill' type='button' data-tm='" + i + "' aria-pressed='" + (trMode === i) + "'>" + t + "</button>"; }).join("");
     var R = rows(), y = YRS[st.h], rf = cashRate(), have = {}, U = R.map(function (r) { have[r.id] = 1; return Object.assign({}, r); });
+    if (trMode === 1 && D.opt) loadH(D.opt.ids, trades);
     if (trMode === 1 && D.opt) D.opt.ids.forEach(function (id) {
       var n = D.names[id]; if (have[id] || !n || !n.r) return;
       U.push({ id: id, code: code(id), co: n.c || "", mk: n.m || "", cat: cat(n.b), g: n.g || "", mdd: n.mdd, v: n.v, vr: n.v3 != null ? n.v3 : n.v, avg: pa(tmean(n.r[st.h]), y), w: 0 });
