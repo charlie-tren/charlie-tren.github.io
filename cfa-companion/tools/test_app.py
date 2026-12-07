@@ -296,6 +296,14 @@ def main() -> int:
         check("pace chart draws", pace >= 1, f"{pace} bars")
         reviewed = page.evaluate("() => document.querySelectorAll('#r-review .rq').length")
         check("only delivered questions are reviewable", reviewed == 3, f"{reviewed} rows, expected 3")
+        gap = page.evaluate("""() => {
+          const p = document.querySelector('#r-review details p.lettered');
+          if (!p) return null;
+          p.closest('details').open = true;
+          const r = document.createRange(); r.selectNodeContents(p.lastChild);
+          return r.getBoundingClientRect().left - p.firstChild.getBoundingClientRect().left;
+        }""")
+        check("a lead letter sits clear of its text", gap is not None and gap >= 20, f"{gap}px from letter to text")
 
         # The wrong filter must actually hide rows, not just restyle them.
         wrong_total = page.evaluate("() => document.querySelectorAll(\"#r-review .rq[data-wrong='1']\").length")

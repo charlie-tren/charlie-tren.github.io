@@ -444,6 +444,8 @@ body.failed .history { display: none; }
 }
 .feedback .why { color: var(--ink-2); font-size: var(--fs-s); }
 .feedback .why b { color: var(--ink); font-weight: 600; }
+.lettered { display: flex; gap: 0.7rem; }
+.lettered > b { flex: none; width: 1.1em; }
 
 .qnav { display: flex; gap: 0.5rem; }
 .qnav button { min-width: 7rem; }

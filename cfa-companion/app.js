@@ -1047,8 +1047,9 @@
     if (leadLetter) {
       var b = document.createElement("b");
       b.textContent = leadLetter;
+      p.classList.add("lettered");
       p.appendChild(b);
-      p.appendChild(document.createTextNode(" " + text));
+      p.appendChild(document.createTextNode(text));
     } else {
       p.textContent = text;
     }
