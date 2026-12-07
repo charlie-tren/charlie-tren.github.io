@@ -394,10 +394,6 @@
       <button class="pill" type="button" data-h="1">3 Years</button>
       <button class="pill" type="button" data-h="2">5 Years</button>
     </div>
-    <div class="seg" role="group" aria-label="Views" id="vwSeg" hidden>
-      <button class="pill" type="button" data-vw="1">With My Views</button>
-      <button class="pill" type="button" data-vw="0">Model Only</button>
-    </div>
   </div>
 
   <div class="cards">
@@ -552,8 +548,6 @@
   var KEY = "er.mine", YRS = [1, 3, 5], MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], NS = "http://www.w3.org/2000/svg";
   var ISVG = '<svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="1.6" r="1.15" fill="currentColor"/><rect x="4.05" y="3.6" width="1.9" height="5.6" rx=".5" fill="currentColor"/></svg>';
   var D, ids = [], st = { pf: "Index Mix", h: 0, view: "ret", sort: "typ", dir: -1 }, mine = [];
-  st.vw = true;
-  try { st.vw = localStorage.getItem("er.vw") !== "0"; } catch (e) {}
   try { st.pf = localStorage.getItem("er.pf") || st.pf; st.h = +(localStorage.getItem("er.h") || 0); st.view = localStorage.getItem("er.v") || "ret"; } catch (e) {}
   try { mine = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { mine = []; }
   if (!(st.h >= 0 && st.h <= 2)) st.h = 0;
@@ -565,7 +559,7 @@
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(mine)); localStorage.setItem("er.pf", st.pf); localStorage.setItem("er.h", st.h); localStorage.setItem("er.v", st.view); localStorage.setItem("er.vw", st.vw ? "1" : "0"); } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify(mine)); localStorage.setItem("er.pf", st.pf); localStorage.setItem("er.h", st.h); localStorage.setItem("er.v", st.view); } catch (e) {}
   }
   function code(id) { return id.replace(/\.[A-Z]+$/, ""); }
   function list() { return st.pf === "mine" ? mine : SAMPLES[st.pf]; }
@@ -592,7 +586,7 @@
                mid: r[2] == null ? null : (pa(r[2], y) + pa(r[3], y)) / 2, avgTot: tmean(r) == null ? null : tmean(r),
                view: st.pf === "mine" && Array.isArray(x[2]) && x[2][st.h] != null && isFinite(x[2][st.h]) ? x[2][st.h] / 100 : null, pin: st.pf === "mine" && x[3] === "p", capx: st.pf === "mine" && x[4] > 0 ? x[4] / 100 : null, fo: n.fo && n.fo[st.h] != null ? n.fo[st.h] : null };
     }).map(function (o) {
-      var adj = (o.view != null && st.vw ? o.view : 0) + (o.fo != null ? o.fo : 0);
+      var adj = (o.view != null ? o.view : 0) + (o.fo != null ? o.fo : 0);
       if (adj && o.avg != null) {
         ["typ", "avg", "q25", "q75", "mid"].forEach(function (k) { if (o[k] != null) o[k] += adj; });
         o.avgTot = Math.pow(1 + o.avg, y) - 1;
@@ -649,7 +643,7 @@
 
   // phone-hidden columns are left out of the markup, so their declared widths cannot push the table wider
   var PH = matchMedia("(max-width: 640px)");
-  var VIEWCOL = ["view", "Your View", 100, 1, "Your adjustment from reading the company's reports, in points a year. Model Only turns it off.", function (r) { return "<td class='nph " + sgn(r.view) + "'>" + (r.view == null ? plain(null) : pct(r.view)) + "</td>"; }];
+  var VIEWCOL = ["view", "Your View", 100, 1, "Your adjustment from reading the company's reports, in points a year.", function (r) { return "<td class='nph " + sgn(r.view) + "'>" + (r.view == null ? plain(null) : pct(r.view)) + "</td>"; }];
   function cols() { var V0 = (VIEWS[st.view] || VIEWS.ret); if (st.view === "ret" && hasViews()) V0 = V0.slice(0, 2).concat([VIEWCOL], V0.slice(2)); return V0.filter(function (c) { return !(c[3] && PH.matches); }); }
   function header() {
     var V = cols(), ed = st.pf === "mine";
@@ -725,8 +719,6 @@
     if (!D) return;
     var mineOn = st.pf === "mine";
     if (mineOn) loadH(list().map(function (x) { return x[0]; }), render);
-    var vs = document.getElementById("vwSeg"); vs.hidden = !hasViews();
-    vs.querySelectorAll("[data-vw]").forEach(function (b) { b.setAttribute("aria-pressed", (b.dataset.vw === "1") === st.vw ? "true" : "false"); });
     if (st.view === "tr" && !mineOn) st.view = "ret";
     document.getElementById("trTab").hidden = !mineOn;
     document.getElementById("tbl").hidden = st.view === "tr";
@@ -964,13 +956,13 @@
   }
   // a viewed name may reach 40%, but a repeat of its worst 10-year fall may cost at most 10% of the book
   function capOf(a, B, n) {
-    var c = a.cat === "Bitcoin" ? BTC_CAP : a.view != null && st.vw ? Math.max(CAP_NOVIEW, Math.min(CAP_VIEW, a.mdd ? LOSS_L / Math.abs(a.mdd) : CAP_VIEW)) : CAP_NOVIEW;
+    var c = a.cat === "Bitcoin" ? BTC_CAP : a.view != null ? Math.max(CAP_NOVIEW, Math.min(CAP_VIEW, a.mdd ? LOSS_L / Math.abs(a.mdd) : CAP_VIEW)) : CAP_NOVIEW;
     c = Math.max(c, B / n + 1e-9);
     return a.capx != null ? Math.min(c, a.capx) : c;  // his own cap, for a risk the forecast cannot price
   }
   function maxSharpe(A, B, rf) {
     var n = A.length, cap = A.map(function (a) { return capOf(a, B, n); }), C = A.map(function (a, i) { return A.map(function (b, j) { return (i === j ? 1 : rho(a, b)) * a.vr * b.vr; }); });
-    var mu = A.map(function (a) { return a.avg - (a.view != null && st.vw ? (1 - VIEW_F) * a.view : 0) - rf; }), isG = A.map(function (a) { return a.cat === "Bitcoin"; });
+    var mu = A.map(function (a) { return a.avg - (a.view != null ? (1 - VIEW_F) * a.view : 0) - rf; }), isG = A.map(function (a) { return a.cat === "Bitcoin"; });
     var lv = A.map(lev);
     function proj(v) { return projG(v, isG, cap, B, BTC_CAP, lv); }
     function sh(w) { var m = 0, q = 0, i, j; for (i = 0; i < n; i++) { m += w[i] * mu[i]; for (j = 0; j < n; j++) q += w[i] * w[j] * C[i][j]; } return m / Math.sqrt(q || 1e-12); }
@@ -1032,7 +1024,7 @@
     var H = bHold();
     document.getElementById("bnd").hidden = !H.length; if (!H.length) return;
     if (!H.some(function (r) { return r.id === bSel; })) bSel = H[0].id;
-    var r = H.filter(function (q) { return q.id === bSel; })[0], id = bSel, v = r.view != null && st.vw ? r.view : 0, fr = document.getElementById("bFrame");
+    var r = H.filter(function (q) { return q.id === bSel; })[0], id = bSel, v = r.view != null ? r.view : 0, fr = document.getElementById("bFrame");
     document.getElementById("bName").innerHTML = "<b>" + esc(r.code) + "</b> <span class='co'>" + esc(short(r.co) || "") + "</span>";
     document.querySelectorAll("#trB tr[data-n]").forEach(function (t) { t.style.cursor = "pointer"; t.classList.toggle("hl", t.dataset.n === id); });
     if (bReady) fr.contentWindow.postMessage({ po: { id: id, h: YRS[st.h], v: v } }, location.origin);
@@ -1127,9 +1119,6 @@
   });
   document.querySelectorAll("[data-h]").forEach(function (b) {
     b.addEventListener("click", function () { st.h = +b.dataset.h; save(); render(); });
-  });
-  document.getElementById("vwSeg").addEventListener("click", function (e) {
-    var b = e.target.closest("[data-vw]"); if (!b) return; st.vw = b.dataset.vw === "1"; save(); render();
   });
   document.querySelectorAll(".tab").forEach(function (b) {
     b.addEventListener("click", function () {
