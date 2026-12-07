@@ -430,7 +430,7 @@
 
   <section id="trades" hidden>
   <div class="tophead trhead"><div class="seg" role="group" aria-label="What to trade" id="trMode"></div><button class="info" type="button" aria-expanded="false" aria-controls="hTr" aria-label="About suggested trades"></button>
-    <p class="help" id="hTr" role="tooltip">Within My Holdings: best return for the risk from what you hold. From Anything: also adds large shares. Caps: 10% a holding, 40% with a view, 25% Bitcoin.</p></div>
+    <p class="help" id="hTr" role="tooltip">Within My Holdings: best return for the risk from what you hold. From Anything: also adds the shares in Highest Median Returns, with its filters. Caps: 10% a holding, 40% with a view, 25% Bitcoin.</p></div>
   <table class="top trs"><colgroup><col style="width:5.5rem"><col><col class="nph"><col><col><col class="nph"><col class="nph"></colgroup>
     <thead><tr><th class="l"></th><th>Median</th><th class="nph">Mean</th><th>Volatility</th><th>Sharpe</th><th class="nph">P(Gain)</th><th class="nph">Bad Year</th></tr></thead>
     <tbody id="trS"></tbody></table>
@@ -883,13 +883,8 @@
   try { top.m = localStorage.getItem("er.tm") || "All"; top.cap = +(localStorage.getItem("er.tc") || 1); top.h = +(localStorage.getItem("er.th") || 0); } catch (e) {}
   if (!(top.h >= 0 && top.h <= 2)) top.h = 0;
   if (MKTS.indexOf(top.m) < 0) top.m = "All";
-  function topList() {
-    if (!D) return;
-    document.getElementById("topMkt").innerHTML = MKTS.map(function (m) { return "<button class='pill' type='button' data-m='" + m + "' aria-pressed='" + (top.m === m) + "'>" + m + "</button>"; }).join("");
-    document.getElementById("topCap").innerHTML = CAPS.map(function (c) { return "<button class='pill' type='button' data-c='" + c[1] + "' aria-pressed='" + (top.cap === c[1]) + "'>" + c[0] + "</button>"; }).join("");
-    document.getElementById("topH").innerHTML = ["1 Year", "3 Years", "5 Years"].map(function (t, i) { return "<button class='pill' type='button' data-th='" + i + "' aria-pressed='" + (top.h === i) + "'>" + t + "</button>"; }).join("");
-    var y = YRS[top.h], main = ["US", "Australia", "Japan", "UK", "Canada"], have = {}; mine.forEach(function (x) { have[x[0]] = 1; });
-    var L = [];
+  function topRows() {
+    var y = YRS[top.h], main = ["US", "Australia", "Japan", "UK", "Canada"], L = [];
     for (var id in D.names) {
       var n = D.names[id]; if (!n.b || n.b.indexOf("Stock") !== 0) continue;
       if (top.m !== "All" && (top.m === "Other" ? main.indexOf(n.m) > -1 : n.m !== top.m)) continue;
@@ -899,7 +894,15 @@
       L.push({ id: id, code: code(id), co: n.c, mk: n.m, cat: "Stocks", typ: pa(r[0], y), avg: pa(tmean(r), y), q25: pa(r[2], y), q75: pa(r[3], y), up: r[4] });
     }
     L.sort(function (a, b) { return b.typ - a.typ; });
-    L = L.slice(0, 100);
+    return L.slice(0, 100);
+  }
+  function topList() {
+    if (!D) return;
+    document.getElementById("topMkt").innerHTML = MKTS.map(function (m) { return "<button class='pill' type='button' data-m='" + m + "' aria-pressed='" + (top.m === m) + "'>" + m + "</button>"; }).join("");
+    document.getElementById("topCap").innerHTML = CAPS.map(function (c) { return "<button class='pill' type='button' data-c='" + c[1] + "' aria-pressed='" + (top.cap === c[1]) + "'>" + c[0] + "</button>"; }).join("");
+    document.getElementById("topH").innerHTML = ["1 Year", "3 Years", "5 Years"].map(function (t, i) { return "<button class='pill' type='button' data-th='" + i + "' aria-pressed='" + (top.h === i) + "'>" + t + "</button>"; }).join("");
+    var have = {}; mine.forEach(function (x) { have[x[0]] = 1; });
+    var L = topRows();
     var pages = Math.max(1, Math.ceil(L.length / PER)); top.page = Math.min(top.page, pages - 1);
     var off = top.page * PER;
     document.getElementById("topPg").innerHTML = L.length > PER ? "<button type='button' data-pg='-1' aria-label='Previous ten'" + (top.page ? "" : " disabled") + ">&lsaquo;</button><span>" +
@@ -915,7 +918,7 @@
     if (b.dataset.m) top.m = b.dataset.m; else if (b.dataset.th) top.h = +b.dataset.th; else top.cap = +b.dataset.c;
     top.page = 0;
     try { localStorage.setItem("er.tm", top.m); localStorage.setItem("er.tc", top.cap); localStorage.setItem("er.th", top.h); } catch (x) {}
-    topList();
+    topList(); if (trMode === 1) trades();
   });
   document.getElementById("topPg").addEventListener("click", function (e) {
     var b = e.target.closest("[data-pg]"); if (!b || b.disabled) return; top.page += +b.dataset.pg; topList();
@@ -1036,8 +1039,9 @@
     document.getElementById("trMode").innerHTML = ["Within My Holdings", "From Anything"].map(function (t, i) {
       return "<button class='pill' type='button' data-tm='" + i + "' aria-pressed='" + (trMode === i) + "'>" + t + "</button>"; }).join("");
     var R = rows(), y = YRS[st.h], rf = cashRate(), have = {}, U = R.map(function (r) { have[r.id] = 1; return Object.assign({}, r); });
-    if (trMode === 1 && D.opt) loadH(D.opt.ids, trades);
-    if (trMode === 1 && D.opt) D.opt.ids.forEach(function (id) {
+    var cand = trMode === 1 ? topRows().map(function (r) { return r.id; }) : [];
+    if (cand.length) loadH(cand, trades);
+    cand.forEach(function (id) {
       var n = D.names[id]; if (have[id] || !n || !n.r) return;
       U.push({ id: id, code: code(id), co: n.c || "", mk: n.m || "", cat: cat(n.b), g: n.g || "", mdd: n.mdd, v: n.v, vr: n.v3 != null ? n.v3 : n.v, avg: pa(tmean(n.r[st.h]), y), w: 0 });
     });
