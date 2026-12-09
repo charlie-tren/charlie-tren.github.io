@@ -733,14 +733,14 @@
       return "<tr data-n='" + esc(r.id) + "'><td class='l'>" + hold(r) + "</td><td class='c'>" + weight(r) + "</td>" + V.map(function (c) { return c[5](r); }).join("") +
         "<td>" + (ed ? "<button class='rm' type='button' data-i='" + r.i + "' aria-label='Remove " + esc(r.code) + "'>&times;</button>" : "") + "</td></tr>";
     }).join("");
-    var cov = R.filter(function (r) { return r.avgTot != null; }), cw = cov.reduce(function (s, r) { return s + r.w; }, 0);
-    var avgPa = pa(cw ? cov.reduce(function (s, r) { return s + r.w * r.avgTot; }, 0) / cw : null, y);
+    // one mean for the card, Sharpe and Suggested Trades: the weighted yearly mean (was the weighted 3y/5y total, annualised,
+    // which read 2 points higher on a mixed book; 09/12/2026, "why is mean return in the 2 tables different")
+    var cw = R.filter(function (r) { return r.avgTot != null; }).reduce(function (s, r) { return s + r.w; }, 0), P = pstats(R, y), avgPa = P ? P.mu : null;
     if (!R.length) html = "<tr><td colspan='" + (V.length + 3) + "' class='l' style='color:var(--soft);padding:1.2rem 0'>Add a holding above.</td></tr>";
     document.getElementById("tb").innerHTML = html;
     // headline cards
     var se = document.getElementById("sAvg"); se.textContent = pct(avgPa, false); se.className = "v " + sgn(avgPa);
     document.getElementById("sAvgS").textContent = (y === 1 ? "over the next year" : "per year, over " + y + " years") + (cw < 0.995 && R.length ? ", " + Math.round((1 - cw) * 100) + "% not covered" : "");
-    var P = pstats(R, y);
     function put(id, txt, cls) { var e = document.getElementById(id); e.textContent = txt; e.className = "v " + (cls || ""); }
     put("sVol", P ? Math.round(P.vol * 100) + "%" : "\u2014");
     put("sSh", P ? P.sharpe.toFixed(2) : "\u2014", P ? sgn(P.sharpe) : "");
