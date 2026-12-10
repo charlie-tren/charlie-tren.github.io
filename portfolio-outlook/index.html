@@ -883,14 +883,18 @@
   try { top.m = localStorage.getItem("er.tm") || "All"; top.cap = +(localStorage.getItem("er.tc") || 1); top.h = +(localStorage.getItem("er.th") || 0); } catch (e) {}
   if (!(top.h >= 0 && top.h <= 2)) top.h = 0;
   if (MKTS.indexOf(top.m) < 0) top.m = "All";
+  function topOk(n) {  // Highest Median Returns' market and size filters
+    var main = ["US", "Australia", "Japan", "UK", "Canada"];
+    if (!n || !n.r || !n.b || n.b.indexOf("Stock") !== 0 || n.r[top.h][0] == null) return false;
+    if (top.m !== "All" && (top.m === "Other" ? main.indexOf(n.m) > -1 : n.m !== top.m)) return false;
+    if (top.cap > 0 && !(n.cap >= top.cap)) return false;
+    return !(top.cap < 0 && !(n.cap != null && n.cap < -top.cap));
+  }
   function topRows() {
-    var y = YRS[top.h], main = ["US", "Australia", "Japan", "UK", "Canada"], L = [];
+    var y = YRS[top.h], L = [];
     for (var id in D.names) {
-      var n = D.names[id]; if (!n.b || n.b.indexOf("Stock") !== 0) continue;
-      if (top.m !== "All" && (top.m === "Other" ? main.indexOf(n.m) > -1 : n.m !== top.m)) continue;
-      if (top.cap > 0 && !(n.cap >= top.cap)) continue;
-      if (top.cap < 0 && !(n.cap != null && n.cap < -top.cap)) continue;
-      var r = n.r[top.h]; if (r[0] == null) continue;
+      var n = D.names[id]; if (!topOk(n)) continue;
+      var r = n.r[top.h];
       L.push({ id: id, code: code(id), co: n.c, mk: n.m, cat: "Stocks", typ: pa(r[0], y), avg: pa(tmean(r), y), q25: pa(r[2], y), q75: pa(r[3], y), up: r[4] });
     }
     L.sort(function (a, b) { return b.typ - a.typ; });
@@ -1039,10 +1043,12 @@
     document.getElementById("trMode").innerHTML = ["Within My Holdings", "From Anything"].map(function (t, i) {
       return "<button class='pill' type='button' data-tm='" + i + "' aria-pressed='" + (trMode === i) + "'>" + t + "</button>"; }).join("");
     var R = rows(), y = YRS[st.h], rf = cashRate(), have = {}, U = R.map(function (r) { have[r.id] = 1; return Object.assign({}, r); });
-    var cand = trMode === 1 ? topRows().map(function (r) { return r.id; }) : [];
+    // From Anything: Highest Median Returns plus DCF Studio's Top 50 under the same filters (R83, his call 10/12/2026)
+    var cand = trMode === 1 ? topRows().map(function (r) { return r.id; }).concat((D.dcf || []).filter(function (id) { return topOk(D.names[id]); })) : [];
     if (cand.length) loadH(cand, trades);
     cand.forEach(function (id) {
       var n = D.names[id]; if (have[id] || !n || !n.r) return;
+      have[id] = 1;
       U.push({ id: id, code: code(id), co: n.c || "", mk: n.m || "", cat: cat(n.b), g: n.g || "", mdd: n.mdd, v: n.v, vr: n.v3 != null ? n.v3 : n.v, avg: pa(tmean(n.r[st.h]), y), w: 0 });
     });
     var F = U.filter(function (a) { return a.cat !== "Cash" && !a.pin && a.avg != null && a.vr != null; }), B = F.reduce(function (s0, a) { return s0 + a.w; }, 0);
