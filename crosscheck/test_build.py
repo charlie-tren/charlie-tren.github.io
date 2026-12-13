@@ -792,3 +792,12 @@ class TestOneMonthMove:
         ]
         ev = build.events_for(lines, dates, dates)
         assert ev[0][7] == 0.031 and ev[0][8] == 0.12 and ev[1][7] is None
+
+
+def test_carried_dcf_prices_are_not_todays_price():
+    # DCF Studio keeps a Yahoo-refused name's old price for up to 7 days, under "carried".
+    # Recording it as today's price would date it wrongly and, after 5 flat days, drop
+    # the name as delisted.
+    text = json.dumps({"prices": {"AAA": [10.0, "USD"], "BBB": [20.0, "USD"]},
+                       "carried": {"BBB": "2026-12-12"}})
+    assert build.parse_dcf_prices(text) == {"AAA": [10.0, "USD"]}

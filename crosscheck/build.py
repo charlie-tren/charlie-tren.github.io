@@ -507,8 +507,13 @@ HISTORY = HERE / "history.jsonl"
 
 
 def parse_dcf_prices(text: str) -> dict:
-    """The price each DCF ratio was struck against: {ticker: [price, currency]}."""
-    return json.loads(text).get("prices", {})
+    """Today's price for each DCF ratio: {ticker: [price, currency]}.
+
+    Names in `carried` hold an earlier run's price, so they have no price today.
+    """
+    data = json.loads(text)
+    carried = data.get("carried", {})
+    return {t: p for t, p in data.get("prices", {}).items() if t not in carried}
 
 
 def append_history(rows: list[dict], prices: dict, date: str, path: Path = HISTORY) -> int:
