@@ -714,7 +714,20 @@ class TestFixes1312:
 
     def test_debt_heavy_names_get_no_dcf_ratio(self):
         text = json.dumps({"ratios": {"CHTR": 7.16, "AAPL": 0.5}, "debt_heavy": ["CHTR"]})
-        assert build.parse_dcf(text) == {"AAPL": 0.5}
+        assert build.parse_dcf(text) == {"AAPL": 0.5, "CHTR": None}
+
+    def test_a_row_with_no_applicable_dcf_leg_is_complete_on_three(self):
+        names = [self._name("HBAN", ret_1y=0.1), self._name("CHTR", ret_1y=0.2),
+                 self._name("AAPL", ret_1y=0.3), self._name("NODCF", ret_1y=0.4)]
+        drift = [self._drift("HBAN", "Financial Services"), self._drift("CHTR"),
+                 self._drift("AAPL"), self._drift("NODCF")]
+        dcf = build.parse_dcf(json.dumps({"ratios": {"HBAN": 1.56, "CHTR": 7.16, "AAPL": 0.5},
+                                          "debt_heavy": ["CHTR"]}))
+        by = {r["ticker"]: r for r in build.join(names, drift, dcf)}
+        assert by["HBAN"]["pDcf"] is None and by["HBAN"]["complete"] is True
+        assert by["CHTR"]["pDcf"] is None and by["CHTR"]["complete"] is True
+        assert by["AAPL"]["complete"] is True
+        assert by["NODCF"]["complete"] is False     # a missing reading still counts
 
     def test_banks_reits_and_utilities_have_no_dcf_leg(self):
         secs = ["Financial Services", "Real Estate", "Utilities", "Technology"]

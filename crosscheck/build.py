@@ -140,11 +140,13 @@ def reading(gap: float) -> str:
 
 
 def parse_dcf(text: str) -> dict:
-    """DCF Studio's published ratios: implied value per share over market price, less
-    the names it flags as too indebted for its model (CHTR at 7.16x, 13/12/2026)."""
+    """DCF Studio's published ratios: implied value per share over market price. Names
+    it flags as too indebted for its model map to None (CHTR at 7.16x, 13/12/2026)."""
     data = json.loads(text)
     skip = set(data.get("debt_heavy", []))
-    return {t: v for t, v in data.get("ratios", {}).items() if t not in skip}
+    out = {t: v for t, v in data.get("ratios", {}).items() if t not in skip}
+    out.update(dict.fromkeys(skip))
+    return out
 
 
 # Balance-sheet businesses a free-cash-flow DCF cannot value; they score on their other legs.
@@ -401,7 +403,7 @@ def rank_rows(rows: list[dict]) -> list[dict]:
         # Shipped per row so the page can REWEIGHT live without carrying the whole
         # distribution four times over and re-ranking 609 rows on every slider move.
         r["pStrain"], r["pDrift"], r["pRev"], r["pDcf"], r["pMom"] = s, g, e, d, m
-        r["complete"] = None not in (s, g, d, m)
+        r["complete"] = None not in (s, g, m) and (d is not None or bool(r.get("dcf_na")))
         r["score"] = combine(s, drift_leg(g, e), d, m)
     ordered = sorted(rows, key=lambda r: (-r["score"], r["ticker"]))
     for i, r in enumerate(ordered, 1):
@@ -461,6 +463,8 @@ def join(names: list[dict], drift: list[dict], dcf: dict | None = None) -> list[
             # setting both tails of the drift leg.
             "thin": bool(d.get("thin")),
             "dcf": None if sector in NO_DCF_SECTORS else (dcf or {}).get(n["ticker"]),
+            # No DCF leg applies, so its absence does not make the row incomplete.
+            "dcf_na": sector in NO_DCF_SECTORS or (n["ticker"] in (dcf or {}) and dcf[n["ticker"]] is None),
         })
     # Banded after the loop, because the cuts are a property of a set rather than of
     # any one company - and the SAME set the leg is ranked in, within sector, so a
