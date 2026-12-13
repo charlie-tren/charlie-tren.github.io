@@ -898,7 +898,14 @@
       L.push({ id: id, code: code(id), co: n.c, mk: n.m, cat: "Stocks", typ: pa(r[0], y), avg: pa(tmean(r), y), q25: pa(r[2], y), q75: pa(r[3], y), up: r[4] });
     }
     L.sort(function (a, b) { return b.typ - a.typ; });
-    return L.slice(0, 100);
+    // one row per company: dual listings and share classes (RIO.L / RIO.AX, HEI / HEI-A) share a name and a cap
+    var kept = {};
+    return L.filter(function (r) {
+      var c = D.names[r.id].cap, k = (r.co || r.id).toLowerCase().replace(/[,.]/g, " ").split(/\s+/).filter(Boolean).slice(0, 2).join(" ");
+      if (!(c > 0)) return true;
+      if ((kept[k] || []).some(function (c0) { return Math.max(c, c0) / Math.min(c, c0) < 1.12; })) return false;
+      (kept[k] = kept[k] || []).push(c); return true;
+    }).slice(0, 100);
   }
   function topList() {
     if (!D) return;
