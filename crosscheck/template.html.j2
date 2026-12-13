@@ -452,7 +452,7 @@
         <th data-k="gap" class="num">Drift (pp)<span class="ar">&#9650;</span></th>
         {% if has_dcf %}<th data-k="dcf" class="c-dcf-cell">DCF<span class="ar">&#9650;</span></th>{% endif %}
         <th data-k="ret_1y" class="num c-trend-cell">Past Year<span class="ar">&#9650;</span></th>
-        {% if has_moves %}<th data-k="move" class="num c-move-cell" title="Share price move since first scored here on {{ since }}, without dividends.">Move<span class="ar">&#9650;</span></th>{% endif %}
+        {% if has_moves %}<th data-k="move" class="num c-move-cell" title="Share price move since {{ since }}, without dividends.">Move<span class="ar">&#9650;</span></th>{% endif %}
       </tr></thead>
       <tbody id="tb"></tbody>
     </table>
@@ -1283,7 +1283,7 @@
   // is MADE OF rather than restating it - what the score was computed over, the two
   // moves the drift is the difference between, and what the model actually concluded.
   function strainTip(r) {
-    return "Ranked against " + r.sector + ", on " + r.applicable +
+    return "Ranked against " + r.strain_vs + ", on " + r.applicable +
            " of Shortfall's 6 accounting tests. 100 is the most strained.";
   }
   function driftTip(r) {
@@ -1296,8 +1296,8 @@
            (r.gap > 0 ? "behind" : r.gap < 0 ? "ahead of" : "level with") + " the estimates.";
   }
   function moveTip(r) {
-    if (r.move === null) return "No price on record for this company on two days in one currency.";
-    return "Share price " + (r.move > 0 ? "+" : "") + r.move.toFixed(1) + "% since first scored on " + SINCE + ".";
+    if (r.move === null) return "No price on record for this company on " + SINCE + ".";
+    return "Share price " + (r.move > 0 ? "+" : "") + r.move.toFixed(1) + "% since " + SINCE + ".";
   }
   function trendTip(r) {
     if (r.ret_1y === null || r.ret_1y === undefined) return "No 12-month price history for this company.";

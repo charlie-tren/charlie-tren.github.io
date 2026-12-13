@@ -611,7 +611,7 @@ class TestReviewFindings0510:
 
     def test_the_band_comes_from_the_same_cohort_as_the_score(self):
         # A cell's colour must never disagree with what the leg contributed.
-        rows = ([self._row(f"U{i}", dcf=1.5 + i / 100, sector="Utilities") for i in range(10)]
+        rows = ([self._row(f"U{i}", dcf=1.5 + i / 100, sector="Energy") for i in range(10)]
                 + [self._row(f"T{i}", dcf=0.2 + i / 100, sector="Technology") for i in range(10)])
         names = [{"ticker": r["ticker"], "name": r["ticker"], "sector": r["sector"],
                   "market": "M", "composite": 50.0, "applicable": 6} for r in rows]
@@ -698,6 +698,76 @@ class TestExtendedRecord:
     def test_the_path_still_runs_from_the_earliest_line(self):
         moves, _, _ = build.moves_since_first(self.history())
         assert moves["KO"]["i0"] == 0 and moves["KO"]["mvs"][0] == 0.0
+
+
+class TestFixes1312:
+    """Faults confirmed 13/12/2026."""
+
+    @staticmethod
+    def _name(t, sector="Technology", **kw):
+        return {"ticker": t, "name": t, "sector": sector, "market": "M",
+                "composite": 50.0, "applicable": 6, **kw}
+
+    @staticmethod
+    def _drift(t, sector="Technology"):
+        return {"ticker": t, "sector": sector, "gap": 0.0, "rev": 0.0}
+
+    def test_debt_heavy_names_get_no_dcf_ratio(self):
+        text = json.dumps({"ratios": {"CHTR": 7.16, "AAPL": 0.5}, "debt_heavy": ["CHTR"]})
+        assert build.parse_dcf(text) == {"AAPL": 0.5}
+
+    def test_banks_reits_and_utilities_have_no_dcf_leg(self):
+        secs = ["Financial Services", "Real Estate", "Utilities", "Technology"]
+        names = [self._name(f"N{i}") for i in range(4)]
+        drift = [self._drift(f"N{i}", s) for i, s in enumerate(secs)]
+        by = {r["ticker"]: r for r in build.join(names, drift, {f"N{i}": 1.5 for i in range(4)})}
+        assert [by[f"N{i}"]["pDcf"] for i in range(3)] == [None, None, None]
+        assert by["N3"]["pDcf"] is not None
+
+    def test_sector_is_yahoos_from_drift_with_shortfalls_as_fallback(self):
+        names = [self._name("UNH", "Financials", ranked_against="Financials"),
+                 self._name("MQG.AX", "Financials")]
+        drift = [self._drift("UNH", "Healthcare"), self._drift("MQG.AX", "Unclassified")]
+        by = {r["ticker"]: r for r in build.join(names, drift)}
+        assert by["UNH"]["sector"] == "Healthcare"
+        assert by["UNH"]["strain_vs"] == "Financials"
+        assert by["MQG.AX"]["sector"] == "Financial Services"
+
+    def test_a_dual_listing_is_ranked_once_on_its_primary_line(self):
+        names = [self._name("NEM"), self._name("NEM.AX"), self._name("RMD.AX")]
+        drift = [self._drift("NEM"), self._drift("NEM.AX"), self._drift("RMD.AX")]
+        assert sorted(r["ticker"] for r in build.join(names, drift)) == ["NEM", "RMD.AX"]
+
+    def test_a_price_flat_for_five_trading_days_is_stale(self):
+        # Ten names that move every day and one suspended at 5.12 from day 3.
+        days = [f"2026-12-{d:02d}" for d in range(1, 10)]
+        h = {f"L{k}": [{"d": d, "p": 10 + k + i, "c": "AUD"} for i, d in enumerate(days)]
+             for k in range(10)}
+        h["RWC.AX"] = [{"d": d, "p": 5.0 + (0.01 * i if i < 3 else 0.12), "c": "AUD"}
+                       for i, d in enumerate(days)]
+        prices = {t: [v[-1]["p"] + 1, "AUD"] for t, v in h.items() if t != "RWC.AX"}
+        prices["RWC.AX"] = [5.12, "AUD"]
+        assert build.stale_tickers(h, prices, "2026-12-10") == {"RWC.AX"}
+        # Four flat trading days is not yet five.
+        assert build.stale_tickers(h, {}, "2026-12-08") == set()
+
+    def test_non_trading_days_do_not_count_toward_stale(self):
+        # Every name flat on the same days is a weekend, not a suspension.
+        days = [f"2026-12-{d:02d}" for d in range(1, 10)]
+        h = {f"L{k}": [{"d": d, "p": 10 + k, "c": "USD"} for d in days] for k in range(10)}
+        assert build.stale_tickers(h, {}, days[-1]) == set()
+
+    def test_every_move_runs_from_one_common_date(self):
+        h = {f"E{k}": [{"d": "2026-08-09", "t": f"E{k}", "p": 10.0, "c": "USD"},
+                       {"d": "2026-08-16", "t": f"E{k}", "p": 20.0, "c": "USD"},
+                       {"d": "2026-12-13", "t": f"E{k}", "p": 30.0, "c": "USD"}] for k in range(2)}
+        h.update({f"L{k}": [{"d": "2026-08-16", "t": f"L{k}", "p": 20.0, "c": "USD"},
+                            {"d": "2026-12-13", "t": f"L{k}", "p": 30.0, "c": "USD"}] for k in range(18)})
+        moves, since, _ = build.moves_since_first(h)
+        assert since == "2026-08-16"
+        assert moves["E0"]["move"] == moves["L0"]["move"] == 50.0
+        assert moves["E0"]["from"] == "2026-08-16"
+        assert moves["E0"]["i0"] == 0        # the chart's path still starts at its first day
 
 
 class TestOneMonthMove:

@@ -140,8 +140,63 @@ def reading(gap: float) -> str:
 
 
 def parse_dcf(text: str) -> dict:
-    """DCF Studio's published ratios: implied value per share over market price."""
-    return json.loads(text).get("ratios", {})
+    """DCF Studio's published ratios: implied value per share over market price, less
+    the names it flags as too indebted for its model (CHTR at 7.16x, 13/12/2026)."""
+    data = json.loads(text)
+    skip = set(data.get("debt_heavy", []))
+    return {t: v for t, v in data.get("ratios", {}).items() if t not in skip}
+
+
+# Balance-sheet businesses a free-cash-flow DCF cannot value; they score on their other legs.
+NO_DCF_SECTORS = {"Financial Services", "Real Estate", "Utilities"}
+
+# Rows carry Consensus Drift's Yahoo sector; Shortfall's is the fallback, in Yahoo's spelling.
+SHORTFALL_SECTOR = {"Financials": "Financial Services", "Real estate": "Real Estate"}
+
+# Secondary listing -> primary. The secondary is dropped while the primary is present.
+SECONDARY_LISTING = {"NEM.AX": "NEM", "RMD.AX": "RMD", "AMC.AX": "AMCR", "NWS.AX": "NWSA"}
+
+# Suspended or delisted lines (RWC.AX, 07/12/2026) are not ranked.
+STALE_TRADING_DAYS = 5
+
+
+def stale_tickers(history: dict, prices: dict, today: str, days: int = STALE_TRADING_DAYS) -> set:
+    """Tickers whose recorded price has not changed over the last `days` trading days.
+
+    A trading day is per currency: a recorded date on which most names in that
+    currency moved from the previous recorded date. A name missing a price on any date
+    in the window is not called stale.
+    """
+    px: dict = {}
+    for t, lines in history.items():
+        for r in lines:
+            if r.get("p"):
+                px.setdefault(t, {})[r["d"]] = (r["p"], r.get("c"))
+    for t, (p, c) in prices.items():
+        px.setdefault(t, {})[today] = (p, c)
+    dates = sorted({d for m in px.values() for d in m if d <= today})
+    prev = dict(zip(dates[1:], dates[:-1]))
+    trading: dict = {}
+    for d in dates[1:]:
+        moved: dict = {}
+        for m in px.values():
+            a, b = m.get(prev[d]), m.get(d)
+            if a and b and a[1] == b[1]:
+                moved.setdefault(b[1], []).append(a[0] != b[0])
+        for c, flags in moved.items():
+            if sum(flags) * 2 > len(flags):
+                trading.setdefault(c, []).append(d)
+    out = set()
+    for t, m in px.items():
+        if today not in m:
+            continue
+        tdays = trading.get(m[today][1], [])
+        if len(tdays) < days:
+            continue
+        window = [d for d in dates if prev[tdays[-days]] <= d <= today]
+        if all(m.get(d) == m[today] for d in window):
+            out.add(t)
+    return out
 
 
 def dcf_cuts(ratios: list[float]) -> tuple[float, float]:
@@ -362,16 +417,22 @@ def join(names: list[dict], drift: list[dict], dcf: dict | None = None) -> list[
     needed.
     """
     by_ticker = {d["ticker"]: d for d in drift}
+    both = {n["ticker"] for n in names} & set(by_ticker)
     rows = []
     for n in names:
         d = by_ticker.get(n["ticker"])
-        if d is None:
+        if d is None or SECONDARY_LISTING.get(n["ticker"]) in both:
             continue
         gap = float(d["gap"])
+        sector = d.get("sector")
+        if not sector or sector == "Unclassified":
+            sector = SHORTFALL_SECTOR.get(n["sector"], n["sector"])
         rows.append({
             "ticker": n["ticker"],
             "name": n["name"],
-            "sector": n["sector"],
+            "sector": sector,
+            # The cohort Shortfall ranked the strain score in, for its hover.
+            "strain_vs": n.get("ranked_against") or n["sector"],
             "market": n["market"],
             # Higher = more accounting strain, ranked within a sector cohort by
             # Shortfall itself. Carried across rather than recomputed.
@@ -399,7 +460,7 @@ def join(names: list[dict], drift: list[dict], dcf: dict | None = None) -> list[
             # or two desks the "consensus" is one or two opinions, and those names were
             # setting both tails of the drift leg.
             "thin": bool(d.get("thin")),
-            "dcf": (dcf or {}).get(n["ticker"]),
+            "dcf": None if sector in NO_DCF_SECTORS else (dcf or {}).get(n["ticker"]),
         })
     # Banded after the loop, because the cuts are a property of a set rather than of
     # any one company - and the SAME set the leg is ranked in, within sector, so a
@@ -509,14 +570,17 @@ def read_history(path: Path = HISTORY) -> dict:
     return out
 
 
+MOVE_COVERAGE = 0.9
+
+
 def moves_since_first(history: dict) -> tuple[dict, str | None, int]:
-    """Each name's price move from the first day it was recorded with a price to the
-    latest day it has one, plus the components it carried on that first day, plus the
-    whole path between.
+    """Each name's price move from the common start date to the latest day it has a
+    price, plus the components it carried on its first recorded day, plus the whole
+    path between.
 
     Returns ({ticker: {"move": pct, "from": date, "h0": [s, r, e, v, m], "i0": index of
     the first priced date, "mvs": move at every recorded date, null where there is no
-    price}}, earliest date, number of distinct dates). The move is the price move, not
+    price}}, common start date, number of distinct dates since it). The move is the price move, not
     a return - no dividends, no position - and it is only ever between two prices in
     the same currency; a price in another currency is a gap in the path, and a name
     whose currency changed between first and last gets no move at all.
@@ -533,27 +597,31 @@ def moves_since_first(history: dict) -> tuple[dict, str | None, int]:
             dates.add(r["d"])
     order = sorted(dates)
     index = {d: i for i, d in enumerate(order)}
-    # The table's "move since first scored" starts at a name's first line OUTSIDE the
-    # extended 2021-2024 record ("x": 1), so the column keeps one meaning; the path (mvs)
-    # still runs from the earliest line, which is what the forward-test chart reads.
-    since_main = min((r["d"] for lines in history.values() for r in lines if not r.get("x")), default=None)
+    # The table's move runs from one date for every name: the earliest outside the
+    # extended 2021-2024 record ("x": 1) on which MOVE_COVERAGE of names have a price.
+    # The path (mvs) still runs from each name's earliest line, for the chart.
+    movers = {}
     for t, lines in history.items():
         priced = [r for r in lines if r.get("p")]
-        if len(priced) < 2:
-            continue
+        if len(priced) >= 2 and priced[0]["d"] != priced[-1]["d"] and priced[0].get("c") == priced[-1].get("c"):
+            movers[t] = priced
+    on: dict = {}
+    for priced in movers.values():
+        for r in priced:
+            if not r.get("x"):
+                on[r["d"]] = on.get(r["d"], 0) + 1
+    since_main = next((d for d in sorted(on) if on[d] >= MOVE_COVERAGE * len(movers)), None)
+    for t, priced in movers.items():
         first, last = priced[0], priced[-1]
-        if first["d"] == last["d"] or first.get("c") != last.get("c"):
-            continue
-        main = [r for r in priced if not r.get("x")]
-        start = main[0] if main else first
+        start = next((r for r in priced if r["d"] == since_main), None)
         mvs: list = [None] * len(order)
         for r in priced:
             if r.get("c") == first.get("c"):
                 mvs[index[r["d"]]] = round((r["p"] / first["p"] - 1) * 100, 1)
         out[t] = {
             "move": (round((last["p"] / start["p"] - 1) * 100, 2)
-                     if start["d"] != last["d"] and start.get("c") == last.get("c") else None),
-            "from": start["d"],
+                     if start and start["d"] != last["d"] and start.get("c") == last.get("c") else None),
+            "from": since_main,
             # Last element: 1 if the day was reconstructed ("b": 1). The page scores a
             # reconstructed day on its point-in-time legs only - see events_for.
             "h0": [first.get("s"), first.get("r"), first.get("e"), first.get("v"), first.get("m"),
@@ -666,11 +734,14 @@ def main() -> int:
               f"the column will be omitted", file=sys.stderr)
         dcf = None
 
-    rows = join(names, drift, dcf)
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    stale = stale_tickers(read_history(), prices, today)
+    if stale:
+        print(f"stale prices, not ranked: {', '.join(sorted(stale))}")
+    rows = join([n for n in names if n["ticker"] not in stale], drift, dcf)
     check_universes(len(names), len(drift), len(rows))
     # After the guard, so a collapsed source never writes a day of nonsense into the
     # record. Before the page, so a template error cannot cost the day's line.
-    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     recorded = append_history(rows, prices, today)
     print(f"{HISTORY.name}: {recorded} lines for {today}"
           + ("" if recorded else " (already recorded)"))
@@ -699,7 +770,7 @@ def main() -> int:
         n_dcf=sum(1 for r in rows if r["dcf"] is not None),
         has_dcf=has_dcf(rows),
         corners=corners(rows),
-        since=since,
+        since=f"{datetime.fromisoformat(since).day} {datetime.fromisoformat(since):%b %Y}" if since else "",
         n_days=n_days,
         dates_json=json.dumps(dates),
         backfilled_until=backfilled_until,
