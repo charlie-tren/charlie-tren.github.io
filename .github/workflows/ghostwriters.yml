@@ -63,7 +63,11 @@ jobs:
       # them as "Discovered - currently not indexed".
       - name: Rebuild the sitemap
         if: steps.clone.outputs.ok == 'yes'
-        run: python tools/build_sitemap.py
+        # Stage first: build_sitemap.py lists git-tracked pages only, so the day's new essays were left out
+        # and the next local push failed the sitemap test (14/12/2026).
+        run: |
+          git add ghostwriters
+          python tools/build_sitemap.py
 
       - name: Commit
         if: steps.clone.outputs.ok == 'yes'
