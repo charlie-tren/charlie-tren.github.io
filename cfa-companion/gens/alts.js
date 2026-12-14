@@ -34,16 +34,18 @@
 
   /* al-001 hedge fund fee structure */
   reg("al-001", { g: 20, mf: 2, inc: 20 },
-    function (r) { return { g: r.step(10, 30, 1), mf: r.step(1, 2.5, 0.5), inc: r.pick([10, 15, 20, 25]), k: r.pick([0, 1, 2, 2]) }; },
+    function (r) { return { g: r.step(10, 30, 1), mf: r.step(1, 2.5, 0.5), inc: r.pick([10, 15, 20, 25]), k: r.pick([2, 3, 0]) }; },
     function (p) {
       var G0 = p.g, mf = p.mf, net = G0 - mf, i = p.inc / 100, fee = i * net, tot = mf + fee, keep = G0 - tot;
+      var mfe = mf * (100 + G0) / 100, ke = G0 - mfe - i * (G0 - mfe);
       return build(
         "A fund begins the year with USD100 million and earns a " + tr(G0, 0) + "% gross return. It charges a " + tr(mf, 0) + "% management fee on beginning-of-period assets and a " + p.inc +
         "% incentive fee calculated on the return net of the management fee. There is no hurdle rate. The investor's net return for the year is closest to:",
         [[fix(keep, 1) + "%", ""],
          [fix(G0 - mf - i * G0, 1) + "%", "This charges the incentive fee on the gross gain, " + p.inc + "% of " + fix(G0, 1) + " = " + fix(i * G0, 1) + ", giving total fees of " + fix(mf + i * G0, 1) + ". The question specifies the fee is net of the management fee."],
          [fix(G0 - i * G0, 1) + "%", "This omits the management fee, so the incentive fee is " + p.inc + "% of the full " + fix(G0, 1) + " gain: " + fix(G0, 1) + " - " + fix(i * G0, 1) + " = " + fix(G0 - i * G0, 1) + "."],
-         [fix(G0 - mf, 1) + "%", "This deducts only the management fee, " + fix(G0, 1) + " - " + fix(mf, 1) + ", and omits the incentive fee."]],
+         [fix(G0 - mf, 1) + "%", "This deducts only the management fee, " + fix(G0, 1) + " - " + fix(mf, 1) + ", and omits the incentive fee."],
+         [fix(ke, 1) + "%", "This charges the management fee on end-of-period assets, " + tr(mf, 0) + "% × " + fix(100 + G0, 1) + " = USD" + fix(mfe, 2) + "m, rather than on beginning-of-period assets."]],
         ["Management fee on beginning assets: " + tr(mf, 0) + "% × 100 = USD" + fix(mf, 1) + "m.",
          "Gross gain: " + tr(G0, 0) + "% × 100 = USD" + fix(G0, 1) + "m. Gain net of the management fee: " + fix(G0, 1) + " - " + fix(mf, 1) + " = USD" + fix(net, 1) + "m.",
          "Incentive fee is charged on the net gain, with no hurdle: " + p.inc + "% × " + fix(net, 1) + " = USD" + fix(fee, 1) + "m.",
@@ -52,12 +54,12 @@
     },
     function (p) {
       var i = p.inc / 100;
-      return [p.g * i, (p.g - p.mf) * i, (p.g - p.mf) * i + p.mf, p.g - p.mf - (p.g - p.mf) * i, p.g - p.mf - i * p.g, p.g - i * p.g].every(function (x) { return near(x, 10); });
+      return [p.g * i, (p.g - p.mf) * i, (p.g - p.mf) * i + p.mf, p.g - p.mf - (p.g - p.mf) * i, p.g - p.mf - i * p.g, p.g - i * p.g].every(function (x) { return near(x, 10); }) && p.mf * p.g * (1 - i) / 100 >= 0.15;
     });
 
   /* al-002 direct capitalisation */
   reg("al-002", { noi: 1.80, cap: 6.5 },
-    function (r) { return { noi: r.step(1.0, 4.0, 0.05), cap: r.step(4.5, 9, 0.5), k: r.pick([0, 1, 1, 2]) }; },
+    function (r) { return { noi: r.step(1.0, 4.0, 0.05), cap: r.step(4.5, 9, 0.5), k: r.pick([1, 4, 0]) }; },
     function (p) {
       var v = p.noi / (p.cap / 100), vr = Number(v.toFixed(1));
       return build(
@@ -66,7 +68,8 @@
         [["USD" + m1(vr) + " million", ""],
          ["USD" + m1(p.noi * p.cap) + " million", "This multiplies rather than divides, " + fix(p.noi, 2) + " × " + fix(p.cap, 1) + "."],
          ["USD" + m1(vr * 10) + " million", "This divides by " + tr(p.cap / 1000, 4) + " rather than " + tr(p.cap / 100, 3) + ", a decimal place error of one order of magnitude."],
-         ["USD" + m1(p.noi / (1 + p.cap / 100)) + " million", "This divides by one plus the capitalisation rate, " + fix(p.noi, 2) + " / " + tr(1 + p.cap / 100, 3) + "."]],
+         ["USD" + m1(p.noi / (1 + p.cap / 100)) + " million", "This divides by one plus the capitalisation rate, " + fix(p.noi, 2) + " / " + tr(1 + p.cap / 100, 3) + "."],
+         ["USD" + m1(p.noi * (1 + p.cap / 100) / (p.cap / 100)) + " million", "This grows the income by the capitalisation rate first, as if it were a dividend growth rate: " + fix(p.noi, 2) + " × " + tr(1 + p.cap / 100, 3) + " / " + tr(p.cap / 100, 3) + "."]],
         ["Direct capitalisation values income-producing property as net operating income over the capitalisation rate: V = NOI / cap rate.",
          "Substitute: " + fix(p.noi, 2) + " / " + tr(p.cap / 100, 3) + " = USD" + m1(vr) + " million."], p.k);
     },
@@ -74,7 +77,7 @@
 
   /* al-004 high water mark */
   reg("al-004", { peak: 100, drop: 20, rise: 5, inc: 20 },
-    function (r) { return { peak: r.step(80, 150, 10), drop: r.step(10, 30, 5), rise: r.step(2, 12, 1), inc: r.pick([10, 15, 20, 25]), k: r.pick([0, 1, 2, 2]) }; },
+    function (r) { return { peak: r.step(80, 150, 10), drop: r.step(10, 30, 5), rise: r.step(2, 12, 1), inc: r.pick([10, 15, 20, 25]), k: r.pick([2, 3, 0]) }; },
     function (p) {
       var tro = p.peak - p.drop, fin = p.peak + p.rise, i = p.inc / 100;
       return build(
@@ -83,7 +86,8 @@
         [[fix(i * p.rise, 2) + " per unit", ""],
          ["0.00 per unit", "There is a fee, because the unit finished above the previous peak. It would be nil had the recovery stopped at or below " + p.peak + "."],
          [fix(i * (fin - tro), 2) + " per unit", "This charges " + p.inc + "% of the full " + (fin - tro) + " point recovery, which would have investors paying twice for the same ground."],
-         [fix(i * fin, 2) + " per unit", "This applies the incentive fee to the closing NAV per unit, " + p.inc + "% × " + fin + ", rather than to the gain."]],
+         [fix(i * fin, 2) + " per unit", "This applies the incentive fee to the closing NAV per unit, " + p.inc + "% × " + fin + ", rather than to the gain."],
+         [fix(i * p.rise / (1 + i), 2) + " per unit", "This charges the fee on the gain net of the fee itself, " + fix(p.rise, 2) + " × " + p.inc + "% / " + fix(1 + i, 2) + "."]],
         ["A high water mark means the incentive fee applies only to gains above the previous peak NAV per unit, which is " + p.peak + ".",
          "The unit falls to " + tro + " and recovers to " + fin + ", so the fee-bearing gain is " + fin + " - " + p.peak + " = " + fix(p.rise, 2) + ", not the " + (fin - tro) + " point rise from " + tro + ".",
          "Incentive fee = " + p.inc + "% × " + fix(p.rise, 2) + " = " + fix(i * p.rise, 2) + " per unit."], p.k);
@@ -91,7 +95,7 @@
 
   /* al-008 committed and drawn capital */
   reg("al-008", { c: 20, called: 12, dist: 5 },
-    function (r) { var c = r.step(10, 100, 5); return { c: c, called: r.int(Math.ceil(c * 0.3), Math.floor(c * 0.8)), dist: r.int(2, Math.floor(c * 0.4)), k: r.pick([0, 1, 2]) }; },
+    function (r) { var c = r.step(10, 100, 5); return { c: c, called: r.int(Math.ceil(c * 0.3), Math.ceil(c * 0.5) - 1), dist: r.int(2, Math.floor(c * 0.4)), k: r.pick([1, 4, 0]) }; },
     function (p) {
       var un = p.c - p.called;
       return build(
@@ -100,7 +104,8 @@
         [["USD" + un + " million", ""],
          ["USD" + (un - p.dist) + " million", "This nets the distributions against the commitment, which confuses cash returned with capital still owed."],
          ["USD" + (un + p.dist) + " million", "This adds the distributions back to the unfunded amount."],
-         ["USD" + p.called + " million", "This is the capital already called rather than the amount still to be called."]],
+         ["USD" + p.called + " million", "This is the capital already called rather than the amount still to be called."],
+         ["USD" + (p.c - p.dist) + " million", "This deducts only the distributions from the commitment, " + p.c + " - " + p.dist + ", and ignores the capital called."]],
         ["Unfunded commitment is the commitment less capital called to date, because only called capital has been paid in: " + p.c + " - " + p.called + " = USD" + un + " million.",
          "Distributions of USD" + p.dist + " million do not restore the commitment, so they are ignored.",
          "The investor must keep USD" + un + " million available for future capital calls."], p.k);
@@ -109,7 +114,7 @@
 
   /* al-009 net operating income */
   reg("al-009", { gri: 3.0, vac: 0.2, opx: 0.9, int: 0.6, dep: 0.4 },
-    function (r) { return { gri: r.step(2, 8, 0.5), vac: r.step(0.1, 0.5, 0.1), opx: r.step(0.5, 2, 0.1), int: r.step(0.2, 1, 0.1), dep: r.step(0.2, 0.8, 0.1), k: r.pick([0, 0, 1, 2]) }; },
+    function (r) { return { gri: r.step(2, 8, 0.5), vac: r.step(0.1, 0.5, 0.1), opx: r.step(0.5, 2, 0.1), int: r.step(0.2, 1, 0.1), dep: r.step(0.2, 0.8, 0.1), k: r.pick([0, 5, 1]) }; },
     function (p) {
       var egi = Number((p.gri - p.vac).toFixed(1)), noi = Number((egi - p.opx).toFixed(1));
       return build(
@@ -118,10 +123,11 @@
         [["USD" + fix(noi, 1) + "m", ""],
          ["USD" + fix(noi - p.int - p.dep, 1) + "m", "This deducts interest and depreciation as well, which is closer to a taxable income figure than to net operating income."],
          ["USD" + fix(noi - p.int, 1) + "m", "This deducts the interest but not depreciation."],
-         ["USD" + fix(egi, 1) + "m", "This stops at effective gross income, " + fix(p.gri, 1) + " - " + fix(p.vac, 1) + ", and omits the operating expenses."]],
+         ["USD" + fix(egi, 1) + "m", "This stops at effective gross income, " + fix(p.gri, 1) + " - " + fix(p.vac, 1) + ", and omits the operating expenses."],
+         ["USD" + fix(p.gri - p.opx, 1) + "m", "This omits the vacancy loss, " + fix(p.gri, 1) + " - " + fix(p.opx, 1) + "."]],
         ["Net operating income is income after vacancy and operating expenses, before financing and depreciation, so interest and depreciation are excluded.",
          "Effective gross income = " + fix(p.gri, 1) + " - " + fix(p.vac, 1) + " = USD" + fix(egi, 1) + "m.",
          "NOI = " + fix(egi, 1) + " - " + fix(p.opx, 1) + " = USD" + fix(noi, 1) + "m."], p.k);
     },
-    function (p) { return p.gri - p.vac - p.opx - p.int - p.dep >= 0.3; });
+    function (p) { return p.gri - p.vac - p.opx - p.int - p.dep >= 0.3 && p.vac !== p.opx; });
 })();

@@ -10,8 +10,9 @@ G.add("ci-016", {
       var spread = roic - p.w;
       var pre = p.e * 100 / p.ic - p.w;
       var tw = p.e * p.t / p.ic - p.w;
-      p.k = r.pick([0, 0, 1, 2]);
-      var d = G.keep([spread, pre, roic, tw], p.k).map(function (x) { return G.fix(x, 2); });
+      var gu = roic - p.w / (1 - p.t / 100);
+      p.k = r.pick([0, 5, 1]);
+      var d = G.keep([spread, pre, roic, tw, gu], p.k).map(function (x) { return G.fix(x, 2); });
       if (spread >= 1 && spread <= 5 && new Set(d).size === 3) return p;
     }
     return { e: 84, t: 30, ic: 480, w: 9.0 };
@@ -25,16 +26,19 @@ G.add("ci-016", {
     var pre = preRoic - p.w;
     var pc = function (x) { return f(x, 2) + "%"; };
     var twice = p.e * p.t / p.ic - p.w;
+    var grossW = p.w / (1 - p.t / 100);
+    var gu = roic - grossW;
     var o = G.order(
-      G.keep([pc(spread), pc(pre), pc(roic), pc(twice)], p.k),
+      G.keep([pc(spread), pc(pre), pc(roic), pc(twice), pc(gu)], p.k),
       G.keep([
         "",
         "This uses pre-tax operating profit, " + pc(preRoic) + " - " + f(p.w, 1) + "%, which leaves out the tax on operating profit.",
         "This is ROIC itself, " + nopat + " / " + p.ic + ", without deducting the " + f(p.w, 1) + "% cost of capital.",
-        "This multiplies operating profit by the tax rate rather than one minus the tax rate, " + p.e + " × " + f(p.t / 100, 2) + " / " + p.ic + " - " + f(p.w, 1) + "%."
+        "This multiplies operating profit by the tax rate rather than one minus the tax rate, " + p.e + " × " + f(p.t / 100, 2) + " / " + p.ic + " - " + f(p.w, 1) + "%.",
+        "This deducts the cost of capital grossed up for tax, " + f(p.w, 1) + "% / " + f(1 - p.t / 100, 2) + " = " + pc(grossW) + "."
       ], p.k),
       0,
-      function (i) { return G.keep([spread, pre, roic, twice], p.k)[i]; }
+      function (i) { return G.keep([spread, pre, roic, twice, gu], p.k)[i]; }
     );
     return {
       stem: "A company has operating profit (EBIT) of A$" + p.e + " million, a tax rate of " + p.t + "% and invested capital of A$" + p.ic +

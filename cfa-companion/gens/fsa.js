@@ -9,7 +9,17 @@
   function val(c) { return Number((c.match(/-?[0-9,]*\.?[0-9]+/) || ["NaN"])[0].replace(/,/g, "")); }
   function asc(c) { return c[0] < c[1] && c[1] < c[2]; }
   function build(stem, items, solution, sk) {
-    items = G.keep(items, sk);
+    if (sk == null) items = G.keep(items, 0);
+    else {
+      var a = val(items[0][0]), c = [], t = sk % 3, j = Math.floor(sk / 3), x, y, vx, vy;
+      for (x = 1; x < items.length; x++) for (y = x + 1; y < items.length; y++) {
+        vx = val(items[x][0]); vy = val(items[y][0]);
+        if (vx === a || vy === a || vx === vy) continue;
+        if ((vx > a ? 1 : 0) + (vy > a ? 1 : 0) === 2 - t) c.push([items[0], items[x], items[y]]);
+      }
+      if (!c.length) return { stem: stem, choices: ["", "", ""], answer: 0, distractors: ["", "", ""], solution: solution };
+      items = c[j % c.length];
+    }
     var ch = items.map(function (i) { return i[0]; });
     var ds = items.map(function (i, k) { return k === 0 ? "" : i[1]; });
     var o = G.order(ch, ds, 0, function (i) { return val(ch[i]); });
@@ -19,10 +29,10 @@
     G.add(id, {
       base: base,
       draw: function (r) {
-        var p, n = 0;
+        var p, n = 0, sk = kw ? r.int(0, 29) : undefined;
         do {
           p = gen(r); n++;
-          if (kw) p.sk = r.pick(kw);
+          if (kw) p.sk = sk;
           if (n > 20000) throw new Error(id + ": no valid draw");
         } while (!((!ok || ok(p)) && asc(make(p).choices.map(val))));
         return p;
@@ -44,10 +54,11 @@
         [[usd(dep), ""],
          [usd(p.cost / p.life), "This depreciates the full cost, ignoring the residual value that will not be consumed."],
          [usd((p.cost + p.res) / p.life), "This adds the residual value to cost rather than deducting it."],
-         [usd((p.cost - p.res) / (p.life + 1)), "This spreads the depreciable base over " + (p.life + 1) + " years, counting the year of purchase as an extra period."]],
+         [usd((p.cost - p.res) / (p.life + 1)), "This spreads the depreciable base over " + (p.life + 1) + " years, counting the year of purchase as an extra period."],
+         [usd(dep / 12), "This is the monthly charge, " + fix(base, 0) + " / " + p.life + " / 12, rather than the annual one."]],
         ["Straight-line depreciation spreads the depreciable base evenly over the life, and the base is cost less residual value: " + fix(p.cost, 0) + " - " + fix(p.res, 0) + " = " + usd(base) + ".",
          "Divide the base by the useful life of " + YW[p.life] + " years: " + fix(base, 0) + " / " + p.life + " = " + usd(dep) + " a year."], p.sk);
-    }, null, [0, 0, 1, 2]);
+    }, null, true);
 
   /* fs-006 quick ratio */
   reg("fs-006", { cash: 40, rec: 60, inv: 100, pre: 10, cl: 140 },
@@ -60,16 +71,17 @@
         [[fix(q / p.cl, 2), ""],
          [fix((q + p.inv) / p.cl, 2), "This includes inventory but not prepayments, which is neither the quick ratio nor the current ratio."],
          [fix(ca / p.cl, 2), "This is the current ratio, " + ca + " / " + p.cl + ", which counts every current asset."],
-         [fix(p.cash / p.cl, 2), "This is the cash ratio, " + p.cash + " / " + p.cl + ", which counts cash alone and omits receivables."]],
+         [fix(p.cash / p.cl, 2), "This is the cash ratio, " + p.cash + " / " + p.cl + ", which counts cash alone and omits receivables."],
+         [fix(p.rec / p.cl, 2), "This counts receivables alone, " + p.rec + " / " + p.cl + ", and omits cash."]],
         ["The quick ratio counts only the most liquid current assets, so inventory and prepaid expenses are excluded: quick assets = cash + receivables = " + p.cash + " + " + p.rec + " = USD" + q + "m.",
          "Divide by current liabilities: " + q + " / " + p.cl + " = " + fix(q / p.cl, 2) + "."], p.sk);
     },
-    function (p) { var x = (p.cash + p.rec) / p.cl; return x >= 0.5 && x <= 1.3; }, [0, 0, 1, 2]);
+    function (p) { var x = (p.cash + p.rec) / p.cl; return x >= 0.5 && x <= 1.3; }, true);
 
   /* fs-007 days of inventory on hand */
   reg("fs-007", { rev: 1200, cogs: 900, inv: 150 },
     function (r) {
-      var t = r.step(3, 9, 0.5), inv = r.step(50, 250, 10), cogs = Number((t * inv).toFixed(0)), gp = r.step(50, 400, 10);
+      var t = r.step(3, 9, 0.5), inv = r.step(50, 250, 10), cogs = Number((t * inv).toFixed(0)), gp = r.step(50, 500, 10);
       return { rev: cogs + gp, cogs: cogs, inv: inv };
     },
     function (p) {
@@ -84,7 +96,7 @@
         ["Inventory turnover uses cost of goods sold, because inventory is carried at cost and not at selling price: " + fix(p.cogs, 0) + " / " + fix(p.inv, 0) + " = " + fix(t, 1) + " times.",
          "Days of inventory on hand is the days in the year divided by turnover: 365 / " + fix(t, 1) + " = " + fix(dio, 1) + ", or about " + Math.round(dio) + " days."], p.sk);
     },
-    function (p) { return p.rev - p.cogs < p.cogs * 0.6 && p.cogs / p.inv <= 9; }, [0, 1, 2, 2]);
+    function (p) { return p.rev - p.cogs < p.cogs * 1.6 && p.cogs / p.inv <= 9; }, true);
 
   /* fs-008 DuPont decomposition */
   function near10(x) { return Math.abs(x * 10 - Math.round(x * 10)) < 1e-9; }
@@ -98,12 +110,13 @@
         [[fix(roe, 1) + "%", ""],
          [fix(roa, 1) + "%", "This is return on assets, margin times turnover, before the leverage multiplier."],
          [fix(p.mar * p.lev, 1) + "%", "This multiplies the margin by leverage alone and omits asset turnover."],
-         [fix(roa * (1 + p.lev), 1) + "%", "This treats the leverage ratio as debt to equity, multiplying return on assets by 1 + " + fix(p.lev, 1) + "."]],
+         [fix(roa * (1 + p.lev), 1) + "%", "This treats the leverage ratio as debt to equity, multiplying return on assets by 1 + " + fix(p.lev, 1) + "."],
+         [fix(p.mar * (1 + p.lev), 1) + "%", "This omits asset turnover and treats the leverage ratio as debt to equity, " + fix(p.mar, 1) + "% × (1 + " + fix(p.lev, 1) + ")."]],
         ["The DuPont decomposition multiplies margin, asset turnover and leverage: ROE = " + fix(p.mar, 1) + "% × " + fix(p.t, 2) + " × " + fix(p.lev, 1) + ".",
          "Margin times turnover gives return on assets: " + fix(p.mar, 1) + "% × " + fix(p.t, 2) + " = " + fix(roa, 1) + "%.",
          "Leverage scales return on assets up to return on equity: " + fix(roa, 1) + "% × " + fix(p.lev, 1) + " = " + fix(roe, 1) + "%."], p.sk);
     },
-    function (p) { return near10(p.mar * p.t) && near10(p.mar * p.t * p.lev); }, [0, 0, 1, 2]);
+    function (p) { return near10(p.mar * p.t) && near10(p.mar * p.t * p.lev); }, true);
 
   /* fs-009 cash flow from operations, indirect method */
   reg("fs-009", { ni: 500, dep: 100, ar: 80, ap: 30 },
@@ -116,16 +129,17 @@
         [["USD" + s3 + "m", ""],
          ["USD" + (s1 - p.ar - p.ap) + "m", "This subtracts the payables increase as well as the receivables increase, " + s1 + " - " + p.ar + " - " + p.ap + "."],
          ["USD" + (p.ni - p.ar + p.ap) + "m", "This omits the depreciation add-back, " + p.ni + " - " + p.ar + " + " + p.ap + "."],
-         ["USD" + (s1 + p.ar + p.ap) + "m", "This adds the receivables increase instead of deducting it, " + s1 + " + " + p.ar + " + " + p.ap + "."]],
+         ["USD" + (s1 + p.ar + p.ap) + "m", "This adds the receivables increase instead of deducting it, " + s1 + " + " + p.ar + " + " + p.ap + "."],
+         ["USD" + (s1 + p.ap) + "m", "This leaves the receivables increase out, " + s1 + " + " + p.ap + "."]],
         ["Start from net income and add back the non-cash depreciation charge, because it reduced income without using cash: " + p.ni + " + " + p.dep + " = USD" + s1 + "m.",
          "An increase in receivables means sales not yet collected, so cash is lower: " + s1 + " - " + p.ar + " = USD" + s2 + "m.",
          "An increase in payables means costs not yet paid, so cash is higher: " + s2 + " + " + p.ap + " = USD" + s3 + "m."], p.sk);
-    }, null, [0, 0, 1, 2]);
+    }, null, true);
 
   /* fs-014 weighted average shares */
-  var ISSUE = { 3: ["1 October", "one quarter", "three quarters", "nine"], 9: ["1 April", "three quarters", "one quarter", "three"] };
+  var ISSUE = { 3: ["1 October", "one quarter", "three quarters", "nine"], 4: ["1 September", "one third", "two thirds", "eight"], 5: ["1 August", "five twelfths", "seven twelfths", "seven"] };
   reg("fs-014", { open: 1000000, add: 300000, k: 3 },
-    function (r) { return { open: r.step(500000, 3000000, 100000), add: r.step(100000, 900000, 100000), k: r.pick([3, 9]) }; },
+    function (r) { return { open: r.step(500000, 3000000, 100000), add: r.step(100000, 900000, 100000), k: r.pick([3, 4, 5]) }; },
     function (p) {
       var I = ISSUE[p.k], part = p.add * p.k / 12, wa = p.open + part;
       return build(
@@ -133,11 +147,14 @@
         ". Its weighted average number of shares outstanding for the year is closest to:",
         [[fix(wa, 0), ""],
          [fix(p.open + p.add * (12 - p.k) / 12, 0), "This weights the new shares by " + I[2] + " of the year rather than " + I[1] + "."],
-         [fix(p.open + p.add, 0), "This is the closing share count, which ignores that the new shares were absent for " + I[3] + " months."]],
+         [fix(p.open + p.add, 0), "This is the closing share count, which ignores that the new shares were absent for " + I[3] + " months."],
+         [fix(p.open, 0), "This is the opening share count, which ignores the new shares."],
+         [fix(p.open + p.add / 2, 0), "This averages the opening and closing share counts, giving the new shares a weight of one half."],
+         [fix(p.open + p.add * (p.k - 1) / 12, 0), "This counts the new shares for " + (p.k - 1) + " months, leaving out the month of issue."]],
         ["The " + fix(p.open, 0) + " opening shares are outstanding all year, so they carry a weight of 1.",
          "The " + fix(p.add, 0) + " new shares issued on " + I[0] + " are outstanding for " + p.k + " of 12 months, so they carry a weight of " + p.k + "/12: " + fix(p.add, 0) + " × " + p.k + "/12 = " + fix(part, 0) + ".",
-         "Weighted average shares = " + fix(p.open, 0) + " + " + fix(part, 0) + " = " + fix(wa, 0) + "."]);
-    });
+         "Weighted average shares = " + fix(p.open, 0) + " + " + fix(part, 0) + " = " + fix(wa, 0) + "."], p.sk);
+    }, null, true);
 
   /* fs-015 diluted EPS */
   reg("fs-015", { ni: 10.0, pref: 1.0, sh: 4000000, opt: 200000 },
@@ -150,11 +167,12 @@
         [["USD" + fix(ear * 1e6 / dsh, 2), ""],
          ["USD" + fix(ear * 1e6 / p.sh, 2), "This is basic earnings per share, " + fix(ear, 1) + "m / " + mm(p.sh) + "m, before the options are counted."],
          ["USD" + fix(p.ni * 1e6 / dsh, 2), "This omits the preferred dividend, dividing " + fix(p.ni, 1) + "m by " + mm(dsh) + "m. Preferred dividends are not available to ordinary shareholders."],
-         ["USD" + fix(p.ni * 1e6 / dsh - p.pref, 2), "This deducts the preferred dividend as USD" + fix(p.pref, 1) + " per share rather than USD" + fix(p.pref, 1) + "m in total."]],
+         ["USD" + fix(p.ni * 1e6 / dsh - p.pref, 2), "This deducts the preferred dividend as USD" + fix(p.pref, 1) + " per share rather than USD" + fix(p.pref, 1) + "m in total."],
+         ["USD" + fix(ear * 1e6 / p.sh * (1 - p.opt / p.sh), 2), "This cuts basic earnings per share by the option shares as a proportion of the share count, " + fix(p.opt, 0) + " / " + fix(p.sh, 0) + "."]],
         ["Preferred dividends are not available to ordinary shareholders, so deduct them from net income: " + fix(p.ni, 1) + " - " + fix(p.pref, 1) + " = USD" + fix(ear, 1) + "m.",
          "The in-the-money options add shares to the denominator: " + fix(p.sh, 0) + " + " + fix(p.opt, 0) + " = " + fix(dsh, 0) + ".",
          "Diluted EPS = " + fix(ear, 1) + "m / " + mm(dsh) + "m = USD" + fix(ear * 1e6 / dsh, 2) + "."], p.sk);
-    }, function (p) { return p.ni * 1e6 / (p.sh + p.opt) - p.pref > 0.1; }, [0, 0, 1, 2]);
+    }, function (p) { return p.ni * 1e6 / (p.sh + p.opt) - p.pref > 0.1; }, true);
 
   /* fs-021 retained earnings roll-forward */
   reg("fs-021", { open: 420, ni: 85, div: 30 },
@@ -166,10 +184,11 @@
         [["USD" + (p.open + p.ni - p.div) + "m", ""],
          ["USD" + (p.open + p.ni) + "m", "This omits the dividend, which is a distribution out of retained earnings."],
          ["USD" + (p.open + p.ni + p.div) + "m", "This adds the dividend rather than deducting it."],
-         ["USD" + (p.open - p.div) + "m", "This leaves net income out, deducting the dividend from the opening balance only."]],
+         ["USD" + (p.open - p.div) + "m", "This leaves net income out, deducting the dividend from the opening balance only."],
+         ["USD" + (p.ni - p.div) + "m", "This leaves the opening balance out, reporting the year's net income less dividends."]],
         ["Closing retained earnings = opening + net income - dividends, because profit adds to retained earnings and dividends distribute part of it away.",
          "Substitute: " + p.open + " + " + p.ni + " - " + p.div + " = USD" + (p.open + p.ni - p.div) + "m."], p.sk);
-    }, null, [0, 0, 1, 2]);
+    }, null, true);
 
   /* fs-024 inventory from days on hand */
   reg("fs-024", { rv: 1000, c: 60, d: 73 },
@@ -181,10 +200,12 @@
           p.d + ", measured on cost of sales, using a 365-day year. Forecast inventory at year end is closest to:",
         [[u(cs * p.d / 365), ""],
          [u(gp * p.d / 365), "This applies the days to gross profit, " + fix(gp, 1) + " × " + p.d + " / 365, rather than to cost of sales."],
-         [u(p.rv * p.d / 365), "This applies the days to revenue, " + fix(p.rv, 0) + " × " + p.d + " / 365, though the days are measured on cost of sales."]],
+         [u(p.rv * p.d / 365), "This applies the days to revenue, " + fix(p.rv, 0) + " × " + p.d + " / 365, though the days are measured on cost of sales."],
+         [u(p.rv / (p.c / 100) * p.d / 365), "This divides revenue by the cost percentage instead of multiplying, " + fix(p.rv, 0) + " / " + p.c + "%."],
+         [u(gp * p.c / 100 * p.d / 365), "This takes the cost percentage of gross profit rather than of revenue."]],
         ["Inventory = cost of sales × days of inventory on hand / 365, because the days are measured on cost of sales.",
          "Cost of sales = " + p.c + "% × " + fix(p.rv, 0) + " = USD" + fix(cs, 1) + " million.",
-         "Inventory = " + fix(cs, 1) + " × " + p.d + " / 365 = " + u(cs * p.d / 365) + "."]);
+         "Inventory = " + fix(cs, 1) + " × " + p.d + " / 365 = " + u(cs * p.d / 365) + "."], p.sk);
     },
-    function (p) { return p.c !== 50; });
+    function (p) { return p.c !== 50; }, true);
 })();

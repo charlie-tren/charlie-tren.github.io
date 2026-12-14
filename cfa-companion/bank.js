@@ -32,11 +32,13 @@ window.BANK = {"index":{"curriculum_year":2027,"level":"I","mock_size":180,"seco
     rng: rng,
     fix: fix,
     pct: function (x, dp) { return fix(x, dp) + "%"; },
-    /* items = [right, slip 1, slip 2, slip 3]: keeps the right answer and two slips.
-       k 0 (and the bank question, which has no k) keeps slips 1 and 2. */
+    /* items = [right, slip 1, ...]: keeps the right answer and the k-th pair of slips,
+       pairs in the order [1,2] [1,3] [2,3] [1,4] [2,4] [3,4]. k 0 (and the bank
+       question, which has no k) keeps slips 1 and 2. */
     keep: function (items, k) {
       if (items.length < 4) return items;
-      return [items[0]].concat([[1, 2], [1, 3], [2, 3]][k || 0].map(function (i) { return items[i]; }));
+      var p = [[1, 2], [1, 3], [2, 3], [1, 4], [2, 4], [3, 4]][k || 0];
+      return [items[0], items[p[0]], items[p[1]]];
     },
     /* Sorts figure choices ascending, carrying distractors and the answer. */
     order: function (choices, distractors, answer, value) {
@@ -87,16 +89,18 @@ window.BANK = {"index":{"curriculum_year":2027,"level":"I","mock_size":180,"seco
 
   /* al-001 hedge fund fee structure */
   reg("al-001", { g: 20, mf: 2, inc: 20 },
-    function (r) { return { g: r.step(10, 30, 1), mf: r.step(1, 2.5, 0.5), inc: r.pick([10, 15, 20, 25]), k: r.pick([0, 1, 2, 2]) }; },
+    function (r) { return { g: r.step(10, 30, 1), mf: r.step(1, 2.5, 0.5), inc: r.pick([10, 15, 20, 25]), k: r.pick([2, 3, 0]) }; },
     function (p) {
       var G0 = p.g, mf = p.mf, net = G0 - mf, i = p.inc / 100, fee = i * net, tot = mf + fee, keep = G0 - tot;
+      var mfe = mf * (100 + G0) / 100, ke = G0 - mfe - i * (G0 - mfe);
       return build(
         "A fund begins the year with USD100 million and earns a " + tr(G0, 0) + "% gross return. It charges a " + tr(mf, 0) + "% management fee on beginning-of-period assets and a " + p.inc +
         "% incentive fee calculated on the return net of the management fee. There is no hurdle rate. The investor's net return for the year is closest to:",
         [[fix(keep, 1) + "%", ""],
          [fix(G0 - mf - i * G0, 1) + "%", "This charges the incentive fee on the gross gain, " + p.inc + "% of " + fix(G0, 1) + " = " + fix(i * G0, 1) + ", giving total fees of " + fix(mf + i * G0, 1) + ". The question specifies the fee is net of the management fee."],
          [fix(G0 - i * G0, 1) + "%", "This omits the management fee, so the incentive fee is " + p.inc + "% of the full " + fix(G0, 1) + " gain: " + fix(G0, 1) + " - " + fix(i * G0, 1) + " = " + fix(G0 - i * G0, 1) + "."],
-         [fix(G0 - mf, 1) + "%", "This deducts only the management fee, " + fix(G0, 1) + " - " + fix(mf, 1) + ", and omits the incentive fee."]],
+         [fix(G0 - mf, 1) + "%", "This deducts only the management fee, " + fix(G0, 1) + " - " + fix(mf, 1) + ", and omits the incentive fee."],
+         [fix(ke, 1) + "%", "This charges the management fee on end-of-period assets, " + tr(mf, 0) + "% × " + fix(100 + G0, 1) + " = USD" + fix(mfe, 2) + "m, rather than on beginning-of-period assets."]],
         ["Management fee on beginning assets: " + tr(mf, 0) + "% × 100 = USD" + fix(mf, 1) + "m.",
          "Gross gain: " + tr(G0, 0) + "% × 100 = USD" + fix(G0, 1) + "m. Gain net of the management fee: " + fix(G0, 1) + " - " + fix(mf, 1) + " = USD" + fix(net, 1) + "m.",
          "Incentive fee is charged on the net gain, with no hurdle: " + p.inc + "% × " + fix(net, 1) + " = USD" + fix(fee, 1) + "m.",
@@ -105,12 +109,12 @@ window.BANK = {"index":{"curriculum_year":2027,"level":"I","mock_size":180,"seco
     },
     function (p) {
       var i = p.inc / 100;
-      return [p.g * i, (p.g - p.mf) * i, (p.g - p.mf) * i + p.mf, p.g - p.mf - (p.g - p.mf) * i, p.g - p.mf - i * p.g, p.g - i * p.g].every(function (x) { return near(x, 10); });
+      return [p.g * i, (p.g - p.mf) * i, (p.g - p.mf) * i + p.mf, p.g - p.mf - (p.g - p.mf) * i, p.g - p.mf - i * p.g, p.g - i * p.g].every(function (x) { return near(x, 10); }) && p.mf * p.g * (1 - i) / 100 >= 0.15;
     });
 
   /* al-002 direct capitalisation */
   reg("al-002", { noi: 1.80, cap: 6.5 },
-    function (r) { return { noi: r.step(1.0, 4.0, 0.05), cap: r.step(4.5, 9, 0.5), k: r.pick([0, 1, 1, 2]) }; },
+    function (r) { return { noi: r.step(1.0, 4.0, 0.05), cap: r.step(4.5, 9, 0.5), k: r.pick([1, 4, 0]) }; },
     function (p) {
       var v = p.noi / (p.cap / 100), vr = Number(v.toFixed(1));
       return build(
@@ -119,7 +123,8 @@ window.BANK = {"index":{"curriculum_year":2027,"level":"I","mock_size":180,"seco
         [["USD" + m1(vr) + " million", ""],
          ["USD" + m1(p.noi * p.cap) + " million", "This multiplies rather than divides, " + fix(p.noi, 2) + " × " + fix(p.cap, 1) + "."],
          ["USD" + m1(vr * 10) + " million", "This divides by " + tr(p.cap / 1000, 4) + " rather than " + tr(p.cap / 100, 3) + ", a decimal place error of one order of magnitude."],
-         ["USD" + m1(p.noi / (1 + p.cap / 100)) + " million", "This divides by one plus the capitalisation rate, " + fix(p.noi, 2) + " / " + tr(1 + p.cap / 100, 3) + "."]],
+         ["USD" + m1(p.noi / (1 + p.cap / 100)) + " million", "This divides by one plus the capitalisation rate, " + fix(p.noi, 2) + " / " + tr(1 + p.cap / 100, 3) + "."],
+         ["USD" + m1(p.noi * (1 + p.cap / 100) / (p.cap / 100)) + " million", "This grows the income by the capitalisation rate first, as if it were a dividend growth rate: " + fix(p.noi, 2) + " × " + tr(1 + p.cap / 100, 3) + " / " + tr(p.cap / 100, 3) + "."]],
         ["Direct capitalisation values income-producing property as net operating income over the capitalisation rate: V = NOI / cap rate.",
          "Substitute: " + fix(p.noi, 2) + " / " + tr(p.cap / 100, 3) + " = USD" + m1(vr) + " million."], p.k);
     },
@@ -127,7 +132,7 @@ window.BANK = {"index":{"curriculum_year":2027,"level":"I","mock_size":180,"seco
 
   /* al-004 high water mark */
   reg("al-004", { peak: 100, drop: 20, rise: 5, inc: 20 },
-    function (r) { return { peak: r.step(80, 150, 10), drop: r.step(10, 30, 5), rise: r.step(2, 12, 1), inc: r.pick([10, 15, 20, 25]), k: r.pick([0, 1, 2, 2]) }; },
+    function (r) { return { peak: r.step(80, 150, 10), drop: r.step(10, 30, 5), rise: r.step(2, 12, 1), inc: r.pick([10, 15, 20, 25]), k: r.pick([2, 3, 0]) }; },
     function (p) {
       var tro = p.peak - p.drop, fin = p.peak + p.rise, i = p.inc / 100;
       return build(
@@ -136,7 +141,8 @@ window.BANK = {"index":{"curriculum_year":2027,"level":"I","mock_size":180,"seco
         [[fix(i * p.rise, 2) + " per unit", ""],
          ["0.00 per unit", "There is a fee, because the unit finished above the previous peak. It would be nil had the recovery stopped at or below " + p.peak + "."],
          [fix(i * (fin - tro), 2) + " per unit", "This charges " + p.inc + "% of the full " + (fin - tro) + " point recovery, which would have investors paying twice for the same ground."],
-         [fix(i * fin, 2) + " per unit", "This applies the incentive fee to the closing NAV per unit, " + p.inc + "% × " + fin + ", rather than to the gain."]],
+         [fix(i * fin, 2) + " per unit", "This applies the incentive fee to the closing NAV per unit, " + p.inc + "% × " + fin + ", rather than to the gain."],
+         [fix(i * p.rise / (1 + i), 2) + " per unit", "This charges the fee on the gain net of the fee itself, " + fix(p.rise, 2) + " × " + p.inc + "% / " + fix(1 + i, 2) + "."]],
         ["A high water mark means the incentive fee applies only to gains above the previous peak NAV per unit, which is " + p.peak + ".",
          "The unit falls to " + tro + " and recovers to " + fin + ", so the fee-bearing gain is " + fin + " - " + p.peak + " = " + fix(p.rise, 2) + ", not the " + (fin - tro) + " point rise from " + tro + ".",
          "Incentive fee = " + p.inc + "% × " + fix(p.rise, 2) + " = " + fix(i * p.rise, 2) + " per unit."], p.k);
@@ -144,7 +150,7 @@ window.BANK = {"index":{"curriculum_year":2027,"level":"I","mock_size":180,"seco
 
   /* al-008 committed and drawn capital */
   reg("al-008", { c: 20, called: 12, dist: 5 },
-    function (r) { var c = r.step(10, 100, 5); return { c: c, called: r.int(Math.ceil(c * 0.3), Math.floor(c * 0.8)), dist: r.int(2, Math.floor(c * 0.4)), k: r.pick([0, 1, 2]) }; },
+    function (r) { var c = r.step(10, 100, 5); return { c: c, called: r.int(Math.ceil(c * 0.3), Math.ceil(c * 0.5) - 1), dist: r.int(2, Math.floor(c * 0.4)), k: r.pick([1, 4, 0]) }; },
     function (p) {
       var un = p.c - p.called;
       return build(
@@ -153,7 +159,8 @@ window.BANK = {"index":{"curriculum_year":2027,"level":"I","mock_size":180,"seco
         [["USD" + un + " million", ""],
          ["USD" + (un - p.dist) + " million", "This nets the distributions against the commitment, which confuses cash returned with capital still owed."],
          ["USD" + (un + p.dist) + " million", "This adds the distributions back to the unfunded amount."],
-         ["USD" + p.called + " million", "This is the capital already called rather than the amount still to be called."]],
+         ["USD" + p.called + " million", "This is the capital already called rather than the amount still to be called."],
+         ["USD" + (p.c - p.dist) + " million", "This deducts only the distributions from the commitment, " + p.c + " - " + p.dist + ", and ignores the capital called."]],
         ["Unfunded commitment is the commitment less capital called to date, because only called capital has been paid in: " + p.c + " - " + p.called + " = USD" + un + " million.",
          "Distributions of USD" + p.dist + " million do not restore the commitment, so they are ignored.",
          "The investor must keep USD" + un + " million available for future capital calls."], p.k);
@@ -162,7 +169,7 @@ window.BANK = {"index":{"curriculum_year":2027,"level":"I","mock_size":180,"seco
 
   /* al-009 net operating income */
   reg("al-009", { gri: 3.0, vac: 0.2, opx: 0.9, int: 0.6, dep: 0.4 },
-    function (r) { return { gri: r.step(2, 8, 0.5), vac: r.step(0.1, 0.5, 0.1), opx: r.step(0.5, 2, 0.1), int: r.step(0.2, 1, 0.1), dep: r.step(0.2, 0.8, 0.1), k: r.pick([0, 0, 1, 2]) }; },
+    function (r) { return { gri: r.step(2, 8, 0.5), vac: r.step(0.1, 0.5, 0.1), opx: r.step(0.5, 2, 0.1), int: r.step(0.2, 1, 0.1), dep: r.step(0.2, 0.8, 0.1), k: r.pick([0, 5, 1]) }; },
     function (p) {
       var egi = Number((p.gri - p.vac).toFixed(1)), noi = Number((egi - p.opx).toFixed(1));
       return build(
@@ -171,12 +178,13 @@ window.BANK = {"index":{"curriculum_year":2027,"level":"I","mock_size":180,"seco
         [["USD" + fix(noi, 1) + "m", ""],
          ["USD" + fix(noi - p.int - p.dep, 1) + "m", "This deducts interest and depreciation as well, which is closer to a taxable income figure than to net operating income."],
          ["USD" + fix(noi - p.int, 1) + "m", "This deducts the interest but not depreciation."],
-         ["USD" + fix(egi, 1) + "m", "This stops at effective gross income, " + fix(p.gri, 1) + " - " + fix(p.vac, 1) + ", and omits the operating expenses."]],
+         ["USD" + fix(egi, 1) + "m", "This stops at effective gross income, " + fix(p.gri, 1) + " - " + fix(p.vac, 1) + ", and omits the operating expenses."],
+         ["USD" + fix(p.gri - p.opx, 1) + "m", "This omits the vacancy loss, " + fix(p.gri, 1) + " - " + fix(p.opx, 1) + "."]],
         ["Net operating income is income after vacancy and operating expenses, before financing and depreciation, so interest and depreciation are excluded.",
          "Effective gross income = " + fix(p.gri, 1) + " - " + fix(p.vac, 1) + " = USD" + fix(egi, 1) + "m.",
          "NOI = " + fix(egi, 1) + " - " + fix(p.opx, 1) + " = USD" + fix(noi, 1) + "m."], p.k);
     },
-    function (p) { return p.gri - p.vac - p.opx - p.int - p.dep >= 0.3; });
+    function (p) { return p.gri - p.vac - p.opx - p.int - p.dep >= 0.3 && p.vac !== p.opx; });
 })();
 (function () {
 var G = window.CFA_GEN;
@@ -190,8 +198,9 @@ G.add("ci-016", {
       var spread = roic - p.w;
       var pre = p.e * 100 / p.ic - p.w;
       var tw = p.e * p.t / p.ic - p.w;
-      p.k = r.pick([0, 0, 1, 2]);
-      var d = G.keep([spread, pre, roic, tw], p.k).map(function (x) { return G.fix(x, 2); });
+      var gu = roic - p.w / (1 - p.t / 100);
+      p.k = r.pick([0, 5, 1]);
+      var d = G.keep([spread, pre, roic, tw, gu], p.k).map(function (x) { return G.fix(x, 2); });
       if (spread >= 1 && spread <= 5 && new Set(d).size === 3) return p;
     }
     return { e: 84, t: 30, ic: 480, w: 9.0 };
@@ -205,16 +214,19 @@ G.add("ci-016", {
     var pre = preRoic - p.w;
     var pc = function (x) { return f(x, 2) + "%"; };
     var twice = p.e * p.t / p.ic - p.w;
+    var grossW = p.w / (1 - p.t / 100);
+    var gu = roic - grossW;
     var o = G.order(
-      G.keep([pc(spread), pc(pre), pc(roic), pc(twice)], p.k),
+      G.keep([pc(spread), pc(pre), pc(roic), pc(twice), pc(gu)], p.k),
       G.keep([
         "",
         "This uses pre-tax operating profit, " + pc(preRoic) + " - " + f(p.w, 1) + "%, which leaves out the tax on operating profit.",
         "This is ROIC itself, " + nopat + " / " + p.ic + ", without deducting the " + f(p.w, 1) + "% cost of capital.",
-        "This multiplies operating profit by the tax rate rather than one minus the tax rate, " + p.e + " × " + f(p.t / 100, 2) + " / " + p.ic + " - " + f(p.w, 1) + "%."
+        "This multiplies operating profit by the tax rate rather than one minus the tax rate, " + p.e + " × " + f(p.t / 100, 2) + " / " + p.ic + " - " + f(p.w, 1) + "%.",
+        "This deducts the cost of capital grossed up for tax, " + f(p.w, 1) + "% / " + f(1 - p.t / 100, 2) + " = " + pc(grossW) + "."
       ], p.k),
       0,
-      function (i) { return G.keep([spread, pre, roic, twice], p.k)[i]; }
+      function (i) { return G.keep([spread, pre, roic, twice, gu], p.k)[i]; }
     );
     return {
       stem: "A company has operating profit (EBIT) of A$" + p.e + " million, a tax rate of " + p.t + "% and invested capital of A$" + p.ic +
@@ -254,7 +266,7 @@ G.add("ci-016", {
     base: { wd: 40, kd: 6.5, ke: 11, t: 30 },
     draw: function (r) {
       for (;;) {
-        var p = { wd: r.step(20, 45, 5), kd: r.step(4, 8, 0.5), ke: r.step(9, 14, 0.5), t: r.pick([20, 30]), k: r.pick([0, 0, 1, 2]) };
+        var p = { wd: r.step(20, 45, 5), kd: r.step(4, 8, 0.5), ke: r.step(9, 14, 0.5), t: r.pick([20, 30]), k: r.pick([0, 5, 1]) };
         var c = G.all["ci-001"].make(p).choices;
         if (new Set(c).size === 3) return p;
       }
@@ -263,14 +275,16 @@ G.add("ci-016", {
       var ws = 100 - p.wd, w = p.wd / 100, v = ws / 100, kdA = rd(p.kd * (1 - p.t / 100), 2);
       var d = rd(w * kdA, 2), e = rd(v * p.ke, 2), ans = d + e;
       var swap = v * kdA + w * p.ke, keA = p.ke * (1 - p.t / 100), both = w * kdA + v * keA, pre = w * p.kd + v * p.ke;
+      var up = w * p.kd * (1 + p.t / 100) + v * p.ke;
       return done(
         "A company funds itself with " + p.wd + "% debt and " + ws + "% equity at market values. Its before-tax cost of debt is " + fix(p.kd, 1) +
           "%, its cost of equity is " + fix(p.ke, 1) + "%, and its marginal tax rate is " + p.t + "%. Its weighted average cost of capital is closest to:",
-        [pct(swap, 2), pct(ans, 2), pct(both, 2), pct(pre, 2)],
+        [pct(swap, 2), pct(ans, 2), pct(both, 2), pct(pre, 2), pct(up, 2)],
         ["This swaps the weights, " + fix(v, 2) + " × " + fix(kdA, 2) + "% + " + fix(w, 2) + " × " + fix(p.ke, 1) + "%.", "",
          "This applies the tax shield to equity as well as debt: " + fix(w, 2) + " × " + fix(kdA, 2) + "% + " + fix(v, 2) + " × " + fix(keA, 2) + "% = " + pct(both, 2) + ".",
-         "This uses the before-tax cost of debt, " + fix(w, 2) + " × " + fix(p.kd, 1) + "% + " + fix(v, 2) + " × " + fix(p.ke, 1) + "% = " + pct(pre, 2) + "."],
-        1, [swap, ans, both, pre],
+         "This uses the before-tax cost of debt, " + fix(w, 2) + " × " + fix(p.kd, 1) + "% + " + fix(v, 2) + " × " + fix(p.ke, 1) + "% = " + pct(pre, 2) + ".",
+         "This adds the tax rate to the cost of debt instead of deducting the shield, " + fix(w, 2) + " × " + fix(p.kd * (1 + p.t / 100), 2) + "% + " + fix(v, 2) + " × " + fix(p.ke, 1) + "% = " + pct(up, 2) + "."],
+        1, [swap, ans, both, pre, up],
         ["Only debt earns a tax shield, because interest is deductible and dividends are not: after-tax cost of debt = " + fix(p.kd, 1) + "% × (1 - " +
            fix(p.t / 100, 2) + ") = " + fix(kdA, 2) + "%.",
          "Weight the debt component, because debt is " + p.wd + "% of capital: " + fix(w, 2) + " × " + fix(kdA, 2) + "% = " + pct(d, 2) + ".",
@@ -285,21 +299,23 @@ G.add("ci-016", {
       for (;;) {
         var o = r.step(500000, 2000000, 100000), k = r.step(5, 12, 0.5), n = r.pick([3, 4, 5]), cf = r.step(100000, 700000, 10000);
         var af = rd((1 - Math.pow(1 + k / 100, -n)) / (k / 100), 4), npv = Math.round(cf * af) - o;
-        if (npv >= 5000 && npv <= o * 0.2) return { o: o, cf: cf, r: k, n: n, k: r.pick([0, 1, 2, 2]) };
+        if (npv >= 5000 && npv <= o * 0.2) return { o: o, cf: cf, r: k, n: n, k: r.pick([2, 3, 0]) };
       }
     },
     make: function (p) {
       var words = { 3: "three", 4: "four", 5: "five" }, f = tr(1 + p.r / 100, 2, 3), rt = tr(p.r / 100, 2, 3);
       var af = rd((1 - Math.pow(1 + p.r / 100, -p.n)) / (p.r / 100), 4), pv = Math.round(p.cf * af), npv = pv - p.o;
       var k = function (x) { return Math.round(x / 1000) * 1000; }, raw = p.n * p.cf, due = Math.round(pv * (1 + p.r / 100)) - p.o;
+      var lump = Math.round(p.cf / Math.pow(1 + p.r / 100, p.n)) - p.o;
       return done(
         "A project requires an outlay of USD" + fix(p.o, 0) + " today and is expected to generate USD" + fix(p.cf, 0) + " at the end of each of the next " + words[p.n] +
           " years. At a cost of capital of " + fix(p.r, 1) + "%, its net present value is closest to:",
-        ["negative USD" + fix(k(npv), 0), "positive USD" + fix(k(npv), 0), "positive USD" + fix(k(raw - p.o), 0), "positive USD" + fix(k(due), 0)],
+        ["negative USD" + fix(k(npv), 0), "positive USD" + fix(k(npv), 0), "positive USD" + fix(k(raw - p.o), 0), "positive USD" + fix(k(due), 0), "negative USD" + fix(k(-lump), 0)],
         ["This has the sign the wrong way round. The discounted inflows exceed the outlay.", "",
          "This is the undiscounted sum of the cash flows less the outlay, " + fix(raw, 0) + " - " + fix(p.o, 0) + ", which ignores the time value of money.",
-         "This treats the cash flows as arriving at the start of each year, so the present value of the inflows is multiplied by " + f + "."],
-        1, [-npv, npv, raw - p.o, due],
+         "This treats the cash flows as arriving at the start of each year, so the present value of the inflows is multiplied by " + f + ".",
+         "This discounts only the final cash flow, " + fix(p.cf, 0) + " / " + f + "^" + p.n + ", rather than all " + words[p.n] + " with the annuity factor."],
+        1, [-npv, npv, raw - p.o, due, lump],
         ["Treat the inflows as an ordinary annuity, because they arrive at the end of each of " + words[p.n] + " years: factor = [1 - " + f + "^-" + p.n + "] / " + rt + " = " + fix(af, 4) + ".",
          "Present value of the inflows = " + fix(p.cf, 0) + " × " + fix(af, 4) + " = USD" + fix(pv, 0) + ".",
          "NPV is present value of inflows less the outlay: " + fix(pv, 0) + " - " + fix(p.o, 0) + " = USD" + fix(npv, 0) + ", closest to positive USD" + fix(k(npv), 0) + "."], p.k);
@@ -311,19 +327,20 @@ G.add("ci-016", {
     draw: function (r) {
       for (;;) {
         var s = r.step(25, 70, 5), i = r.step(20, 90, 5), o = r.step(15, 60, 5);
-        if (s + i - o >= 10 && i - o >= 5) return { dso: s, dio: i, dpo: o, k: r.pick([0, 0, 1, 2]) };
+        if (s + i - o >= 10 && i - o >= 5 && s !== i) return { dso: s, dio: i, dpo: o, k: r.pick([0, 5, 1]) };
       }
     },
     make: function (p) {
-      var gross = p.dio + p.dso, ans = gross - p.dpo, all = gross + p.dpo, nor = p.dio - p.dpo;
+      var gross = p.dio + p.dso, ans = gross - p.dpo, all = gross + p.dpo, nor = p.dio - p.dpo, noi = p.dso - p.dpo;
       return done(
         "A company reports days sales outstanding of " + p.dso + ", days of inventory on hand of " + p.dio + " and days payables outstanding of " + p.dpo +
           ". Its cash conversion cycle is closest to:",
-        [ans + " days", gross + " days", all + " days", nor + " days"],
+        [ans + " days", gross + " days", all + " days", nor + " days", noi + " days"],
         ["", "This omits the payables benefit. Supplier credit shortens the cycle because the company holds the cash for longer.",
          "This adds all three figures rather than deducting payables.",
-         "This omits the receivables period, " + p.dio + " - " + p.dpo + "."],
-        0, [ans, gross, all, nor],
+         "This omits the receivables period, " + p.dio + " - " + p.dpo + ".",
+         "This omits the inventory period, " + p.dso + " - " + p.dpo + "."],
+        0, [ans, gross, all, nor, noi],
         ["Cash conversion cycle = DIO + DSO - DPO, because cash is tied up in stock and receivables and funded by payables.",
          "Add the cash-absorbing days: " + p.dio + " + " + p.dso + " = " + gross + ".",
          "Deduct the days of supplier credit: " + gross + " - " + p.dpo + " = " + ans + " days."], p.k);
@@ -342,7 +359,7 @@ G.add("ci-016", {
       for (;;) {
         var p = { s: r.pick([40, 50, 60, 80, 100]), up: r.step(10, 30, 5), dn: r.step(5, 25, 5), r: r.int(2, 6) };
         var u = 1 + p.up / 100, d = 1 - p.dn / 100, pi = (1 + p.r / 100 - d) / (u - d);
-        if (u > 1 + p.r / 100 && pi > 0.1 && pi < 0.9 && Math.abs(pi - 0.5) > 0.06) return p;
+        if (u > 1 + p.r / 100 && pi > 0.1 && pi < 0.9 && pi > 0.56) { p.k = r.pick([1, 4, 0]); var cc = G.all["dv-013"].make(p).choices; if (new Set(cc).size === 3) return p; }
       }
     },
     make: function (p) {
@@ -353,13 +370,19 @@ G.add("ci-016", {
       var noDisc = pi * cu;
       var half = 0.5 * cu / rf;
       var piTxt = G.fix(pi, 4);
-      var ch = [usd(right), usd(noDisc), usd(half)];
+      var allUp = cu / rf, wrongP = (1 - pi) * cu / rf;
+      var ch = [usd(right), usd(noDisc), usd(half), usd(allUp), usd(wrongP)];
       var di = [
         "",
         "This weights the up-state payoff by the risk-neutral probability but forgets to discount the expected payoff one period at the risk-free rate, " + piTxt + " × " + r2(cu) + ".",
-        "This takes the up and down states as equally likely, 50% × " + r2(cu) + " / " + G.fix(rf, 2) + ", instead of using the risk-neutral probability."
+        "This takes the up and down states as equally likely, 50% × " + r2(cu) + " / " + G.fix(rf, 2) + ", instead of using the risk-neutral probability.",
+        "This discounts the up-state payoff without weighting it by a probability, " + r2(cu) + " / " + G.fix(rf, 2) + ".",
+        "This weights the up-state payoff by the down-state probability, " + G.fix(1 - pi, 4) + " × " + r2(cu) + " / " + G.fix(rf, 2) + "."
       ];
-      var o = G.order(ch, di, 0, function (i) { return Number(ch[i].replace(/[^0-9.]/g, "")); });
+      var ix = G.keep([0, 1, 2, 3, 4], p.k);
+      var vv = ch.map(function (c) { return Number(c.replace(/[^0-9.]/g, "")); });
+      ch = ix.map(function (i) { return ch[i]; }); di = ix.map(function (i) { return di[i]; }); vv = ix.map(function (i) { return vv[i]; });
+      var o = G.order(ch, di, 0, function (i) { return vv[i]; });
       return {
         stem: "A share trades at USD" + G.fix(p.s, 0) + ". At the end of one period it will either rise " + p.up + "% or fall " + p.dn + "%. The one-period risk-free rate is " + p.r + "%. A European call on the share with a strike of USD" + G.fix(p.s, 0) + " that expires at the end of the period is worth closest to:",
         choices: o.choices,
@@ -400,19 +423,20 @@ G.add("ci-016", {
     draw: function (r) {
       for (;;) {
         var x = r.pick([50, 60, 80, 100, 120]), k = r.step(2, 6, 0.5), c = r.step(0.5, x * 0.12, 0.25);
-        if (c - x + rd(x / (1 + k / 100), 2) >= 0.5) return { c: c, x: x, r: k, k: r.pick([0, 0, 1, 2]) };
+        if (c - x + rd(x / (1 + k / 100), 2) >= 0.5) return { c: c, x: x, r: k, k: r.pick([0, 5, 1]) };
       }
     },
     make: function (p) {
-      var pv = rd(p.x / (1 + p.r / 100), 2), ans = p.c - p.x + pv, up = p.c + p.x - pv, neg = p.c - p.x - pv, f = tr(1 + p.r / 100, 2, 3);
+      var pv = rd(p.x / (1 + p.r / 100), 2), ans = p.c - p.x + pv, up = p.c + p.x - pv, neg = p.c - p.x - pv, nopv = p.c - p.x, f = tr(1 + p.r / 100, 2, 3);
       return done(
         "A European call on a non-dividend-paying share with a strike of USD" + p.x + " and one year to expiry trades at USD" + fix(p.c, 2) +
           ". The share trades at USD" + p.x + " and the one-year risk-free rate is " + fix(p.r, 1) + "%. The price of the European put with the same strike and expiry is closest to:",
-        [usd(ans), usd(p.c), usd(up), usd(neg)],
+        [usd(ans), usd(p.c), usd(up), usd(neg), usd(nopv)],
         ["", "This assumes the put and call must be equal at the money. They are equal only when the strike carries no time value of money, that is at a zero interest rate.",
          "This adds the present value discount rather than subtracting it, " + fix(p.c, 2) + " + " + fix(p.x, 2) + " - " + fix(pv, 2) + ".",
-         "This deducts the present value of the strike rather than adding it, " + fix(p.c, 2) + " - " + fix(p.x, 2) + " - " + fix(pv, 2) + "."],
-        0, [ans, p.c, up, neg],
+         "This deducts the present value of the strike rather than adding it, " + fix(p.c, 2) + " - " + fix(p.x, 2) + " - " + fix(pv, 2) + ".",
+         "This omits the present value of the strike, " + fix(p.c, 2) + " - " + fix(p.x, 2) + "."],
+        0, [ans, p.c, up, neg, nopv],
         ["Put-call parity: C - P = S - X / (1 + r)^T, so P = C - S + X / (1 + r)^T.",
          "Present value of the strike: " + p.x + " / " + f + " = " + fix(pv, 2) + ".",
          "P = " + fix(p.c, 2) + " - " + fix(p.x, 2) + " + " + fix(pv, 2) + " = " + fix(ans, 2) + ". The answer is " + usd(ans) + "."], p.k);
@@ -421,17 +445,23 @@ G.add("ci-016", {
 
   G.add("dv-002", {
     base: { s: 1500, r: 5 },
-    draw: function (r) { return { s: r.step(400, 3000, 200), r: r.step(2, 6, 0.5), k: r.pick([0, 0, 1, 2]) }; },
+    draw: function (r) {
+      for (;;) {
+        var s = r.step(400, 3000, 200), k = r.step(2, 6, 0.5);
+        if (s * k * k / (1e4 - 100 * k) >= 1.5) return { s: s, r: k, k: r.pick([0, 5, 1]) };
+      }
+    },
     make: function (p) {
-      var f = tr(1 + p.r / 100, 2, 3), ans = p.s * (1 + p.r / 100), low = p.s / (1 + p.r / 100), two = p.s * Math.pow(1 + p.r / 100, 2);
+      var f = tr(1 + p.r / 100, 2, 3), ans = p.s * (1 + p.r / 100), low = p.s / (1 + p.r / 100), two = p.s * Math.pow(1 + p.r / 100, 2), up = p.s / (1 - p.r / 100), g = tr(1 - p.r / 100, 2, 3);
       return done(
         "An asset with no storage cost, no convenience yield and no cash flows trades at USD" + fix(p.s, 0) + ". The one-year risk-free rate is " + fix(p.r, 1) +
           "%. The no-arbitrage one-year forward price is closest to:",
-        [usd(low, 0), usd(p.s, 0), usd(ans, 0), usd(two, 0)],
+        [usd(low, 0), usd(p.s, 0), usd(ans, 0), usd(two, 0), usd(up, 0)],
         ["This discounts the spot, " + fix(p.s, 0) + " / " + f + ", rather than compounding it.",
          "The forward equals the spot only at a zero interest rate, or where a convenience yield exactly offsets the financing cost.", "",
-         "This compounds the spot over two years, " + fix(p.s, 0) + " × " + f + "^2."],
-        2, [low, p.s, ans, two],
+         "This compounds the spot over two years, " + fix(p.s, 0) + " × " + f + "^2.",
+         "This divides the spot by one minus the rate, " + fix(p.s, 0) + " / " + g + "."],
+        2, [low, p.s, ans, two, up],
         ["With no carry costs or benefits, the no-arbitrage forward price = spot × (1 + r)^T.",
          "Substitute: " + fix(p.s, 0) + " × " + f + ".",
          fix(p.s, 0) + " × " + f + " = " + fix(ans, 0) + ". The answer is " + usd(ans, 0) + "."], p.k);
@@ -442,18 +472,19 @@ G.add("ci-016", {
     base: { k: 50, s: 56, prem: 8 },
     draw: function (r) {
       var k = r.step(20, 100, 5), iv = r.int(2, 12);
-      return { k: k, s: k + iv, prem: iv + r.step(0.5, iv - 0.5, 0.25), z: r.pick([0, 0, 1, 2]) };
+      return { k: k, s: k + iv, prem: iv + r.step(0.5, iv - 0.5, 0.25), z: r.pick([0, 5, 1]) };
     },
     make: function (p) {
-      var iv = p.s - p.k, tv = p.prem - iv;
+      var iv = p.s - p.k, tv = p.prem - iv, nk = p.prem - p.s;
       return done(
         "A call option with a strike of USD" + p.k + " trades at a premium of USD" + fix(p.prem, 2) + " when the underlying share is at USD" + p.s +
           ". The time value of the option is closest to:",
-        ["USD" + fix(tv, 2), "USD" + fix(iv, 2), "USD" + fix(p.prem, 2), "negative USD" + fix(tv, 2)],
+        ["USD" + fix(tv, 2), "USD" + fix(iv, 2), "USD" + fix(p.prem, 2), "negative USD" + fix(tv, 2), usd(nk)],
         ["", "This is the intrinsic value rather than the time value.",
          "This is the whole premium, which would be time value only for an option with no intrinsic value.",
-         "This has the sign reversed, intrinsic value less premium, " + fix(iv, 2) + " - " + fix(p.prem, 2) + "."],
-        0, [tv, iv, p.prem, -tv],
+         "This has the sign reversed, intrinsic value less premium, " + fix(iv, 2) + " - " + fix(p.prem, 2) + ".",
+         "This deducts the share price from the premium, " + fix(p.prem, 2) + " - " + p.s + ", rather than the intrinsic value."],
+        0, [tv, iv, p.prem, -tv, nk],
         ["Intrinsic value of a call = max(spot - strike, 0) = " + p.s + " - " + p.k + " = " + fix(iv, 2) + ".",
          "Time value = premium - intrinsic value, because the premium has only those two components.",
          fix(p.prem, 2) + " - " + fix(iv, 2) + " = " + fix(tv, 2) + ". The answer is USD" + fix(tv, 2) + "."], p.z);
@@ -464,18 +495,19 @@ G.add("ci-016", {
     base: { k: 40, prem: 3 },
     draw: function (r) {
       var k = r.step(20, 100, 5);
-      return { k: k, prem: r.step(1, Math.floor(k * 0.12 * 2) / 2, 0.5), z: r.pick([0, 0, 1, 2]) };
+      return { k: k, prem: r.step(1, Math.floor(k * 0.12 * 2) / 2, 0.5), z: r.pick([0, 5, 1]) };
     },
     make: function (p) {
       var be = p.k - p.prem, up = p.k + p.prem, twice = p.prem;
       return done(
         "An investor buys a put with a strike of USD" + p.k + " for a premium of USD" + fix(p.prem, 2) +
           ". Ignoring transaction costs, the share price at expiry at which the position breaks even is closest to:",
-        ["USD" + fix(be, 2), "USD" + fix(p.k, 2), "USD" + fix(up, 2), "USD" + fix(twice, 2)],
+        ["USD" + fix(be, 2), "USD" + fix(p.k, 2), "USD" + fix(up, 2), "USD" + fix(twice, 2), usd(-be)],
         ["", "At the strike the put expires worthless and the investor has lost the full premium.",
          "This adds the premium to the strike, which is the breakeven on a long call rather than a long put.",
-         "This is the premium, the maximum loss on the position, rather than a share price."],
-        0, [be, p.k, up, twice],
+         "This is the premium, the maximum loss on the position, rather than a share price.",
+         "This has the sign reversed, premium less strike, " + fix(p.prem, 2) + " - " + p.k + "."],
+        0, [be, p.k, up, twice, -be],
         ["A long put pays max(strike - spot at expiry, 0) and costs the premium, so profit = " + p.k + " - S - " + fix(p.prem, 2) + ".",
          "Set profit to zero: " + p.k + " - S - " + fix(p.prem, 2) + " = 0.",
          "S = " + p.k + " - " + fix(p.prem, 2) + " = " + fix(be, 2) + ". The answer is USD" + fix(be, 2) + "."], p.z);
@@ -535,9 +567,19 @@ G.add("ec-018", {
     return f.length ? p[0] + "." + f : p[0];
   }
   function rd(x, dp) { return Number(x.toFixed(dp)); }
-  function done(stem, ch, di, ai, vals, sol, k) {
+  function done(stem, ch, di, ai, vals, sol, p) {
     if (ch.length > 3) {
-      var s = [0, 1, 2].filter(function (i) { return i !== ai; }), idx = G.keep([ai, s[0], s[1], 3], k);
+      var ix = ch.map(function (c, i) { return i; }).filter(function (i) { return i !== ai; }), pr = [], a, b, pick;
+      for (a = 0; a < ix.length; a++) for (b = a + 1; b < ix.length; b++) pr.push([ix[a], ix[b]]);
+      pick = pr[0];
+      if (p.k !== undefined) {
+        var ok = pr.filter(function (q) {
+          var n = (vals[q[0]] > vals[ai]) + (vals[q[1]] > vals[ai]);
+          return (n === 2 ? 0 : n === 1 ? 1 : 2) === p.k;
+        });
+        if (ok.length) pick = ok[p.j % ok.length];
+      }
+      var idx = [ai, pick[0], pick[1]];
       ch = idx.map(function (i) { return ch[i]; }); di = idx.map(function (i) { return di[i]; });
       vals = idx.map(function (i) { return vals[i]; }); ai = 0;
     }
@@ -547,18 +589,19 @@ G.add("ec-018", {
 
   G.add("ec-001", {
     base: { a: 0.645, b: 148.2 },
-    draw: function (r) { return { a: r.step(0.6, 0.72, 0.0005), b: r.step(130, 160, 0.05), k: r.pick([0, 1, 2, 2]) }; },
+    draw: function (r) { return { a: r.step(0.6, 0.72, 0.0005), b: r.step(130, 160, 0.05), k: r.int(0, 2), j: r.int(0, 5) }; },
     make: function (p) {
       var ans = rd(p.a * p.b, 2), inv = 1 / ans, div = p.b / p.a;
       return done(
         "A dealer quotes USD/AUD " + fix(p.a, 4) + " and JPY/USD " + fix(p.b, 2) + ", where each quote states the price currency first. The JPY/AUD cross rate is closest to:",
-        [fix(inv, 4), fix(ans, 2), fix(div, 2), fix(p.b, 2)],
+        [fix(inv, 4), fix(ans, 2), fix(div, 2), fix(p.b, 2), fix(p.a, 4)],
         ["This is the reciprocal, 1 / " + fix(ans, 2) + ", which is Australian dollars per yen rather than yen per Australian dollar.", "",
          "This divides rather than multiplies, " + fix(p.b, 2) + " / " + fix(p.a, 4) + ", which is the AUD/JPY relationship inverted and gives an implausible number of yen per Australian dollar.",
-         "This ignores the USD/AUD quote and reports the JPY/USD rate of " + fix(p.b, 2) + " as the cross."],
-        1, [inv, ans, div, p.b],
+         "This ignores the USD/AUD quote and reports the JPY/USD rate of " + fix(p.b, 2) + " as the cross.",
+         "This ignores the JPY/USD quote and reports the USD/AUD rate of " + fix(p.a, 4) + " as the cross."],
+        1, [inv, ans, div, p.b, p.a],
         ["Chain the quotes so USD cancels: JPY/AUD = JPY/USD × USD/AUD.",
-         "Substitute: " + fix(p.b, 2) + " × " + fix(p.a, 4) + " = " + fix(ans, 2) + " yen per Australian dollar."], p.k);
+         "Substitute: " + fix(p.b, 2) + " × " + fix(p.a, 4) + " = " + fix(ans, 2) + " yen per Australian dollar."], p);
     }
   });
 
@@ -567,24 +610,25 @@ G.add("ec-018", {
     draw: function (r) {
       for (;;) {
         var ia = r.step(2, 6, 0.25), iu = ia - r.step(0.5, 3, 0.25);
-        if (iu >= 0.25) return { s: r.step(0.6, 0.75, 0.005), ia: ia, iu: iu, k: r.pick([0, 0, 1, 2]) };
+        if (iu >= 0.25) return { s: r.step(0.6, 0.75, 0.005), ia: ia, iu: iu, k: r.int(0, 2), j: r.int(0, 5) };
       }
     },
     make: function (p) {
-      var u = 1 + p.iu / 100, a = 1 + p.ia / 100, ratio = rd(u / a, 5), ans = p.s * ratio, up = p.s * a / u, raw = p.s * p.iu / p.ia;
+      var u = 1 + p.iu / 100, a = 1 + p.ia / 100, ratio = rd(u / a, 5), ans = p.s * ratio, up = p.s * a / u, raw = p.s * p.iu / p.ia, diff = p.s - (p.ia - p.iu) / 100;
       var f = function (x) { return "USD" + fix(x, 4) + " per AUD"; };
       return done(
         "The spot rate is USD" + fix(p.s, 4) + " per AUD. One-year interest rates are " + fix(p.ia, 2) + "% in Australian dollars and " + fix(p.iu, 2) +
           "% in US dollars. The one-year forward rate consistent with covered interest rate parity is closest to:",
-        [f(ans), f(p.s), f(up), f(raw)],
+        [f(ans), f(p.s), f(up), f(raw), f(diff)],
         ["", "The forward equals the spot only where the two interest rates are equal.",
          "This applies the ratio the wrong way up, " + fix(p.s, 4) + " × (" + tr(a, 2, 4) + " / " + tr(u, 2, 4) +
            "), which would have the high-yielding currency at a forward premium and leave a riskless profit on the table.",
-         "This divides the interest rates directly, " + fix(p.s, 4) + " × " + fix(p.iu, 2) + " / " + fix(p.ia, 2) + ", leaving the 1 out of each interest factor."],
-        0, [ans, p.s, up, raw],
+         "This divides the interest rates directly, " + fix(p.s, 4) + " × " + fix(p.iu, 2) + " / " + fix(p.ia, 2) + ", leaving the 1 out of each interest factor.",
+         "This subtracts the interest rate differential from the spot rate directly, " + fix(p.s, 4) + " - " + fix((p.ia - p.iu) / 100, 4) + "."],
+        0, [ans, p.s, up, raw, diff],
         ["Covered interest parity ties the forward to the spot and the interest factors, with USD the price currency: F = S × (1 + i_USD) / (1 + i_AUD).",
          "Substitute: F = " + fix(p.s, 4) + " × " + tr(u, 2, 4) + " / " + tr(a, 2, 4) + ".",
-         "Compute: " + fix(p.s, 4) + " × " + fix(ratio, 5) + " = USD" + fix(ans, 4) + " per AUD, a forward discount because AUD carries the higher rate."], p.k);
+         "Compute: " + fix(p.s, 4) + " × " + fix(ratio, 5) + " = USD" + fix(ans, 4) + " per AUD, a forward discount because AUD carries the higher rate."], p);
     }
   });
 })();
@@ -597,9 +641,19 @@ G.add("ec-018", {
     return f.length ? p[0] + "." + f : p[0];
   }
   function rd(x, dp) { return Number(x.toFixed(dp)); }
-  function done(stem, ch, di, ai, vals, sol, k) {
+  function done(stem, ch, di, ai, vals, sol, p) {
     if (ch.length > 3) {
-      var s = [0, 1, 2].filter(function (i) { return i !== ai; }), idx = G.keep([ai, s[0], s[1], 3], k);
+      var ix = ch.map(function (c, i) { return i; }).filter(function (i) { return i !== ai; }), pr = [], a, b, pick;
+      for (a = 0; a < ix.length; a++) for (b = a + 1; b < ix.length; b++) pr.push([ix[a], ix[b]]);
+      pick = pr[0];
+      if (p.k !== undefined) {
+        var ok = pr.filter(function (q) {
+          var n = (vals[q[0]] > vals[ai]) + (vals[q[1]] > vals[ai]);
+          return (n === 2 ? 0 : n === 1 ? 1 : 2) === p.k;
+        });
+        if (ok.length) pick = ok[p.j % ok.length];
+      }
+      var idx = [ai, pick[0], pick[1]];
       ch = idx.map(function (i) { return ch[i]; }); di = idx.map(function (i) { return di[i]; });
       vals = idx.map(function (i) { return vals[i]; }); ai = 0;
     }
@@ -612,63 +666,66 @@ G.add("ec-018", {
     draw: function (r) {
       for (;;) {
         var g = r.step(2, 5, 0.5), k = g + r.step(3, 6, 0.5);
-        if (k / 100 > 2 * g / 100 + g * g / 10000) return { d: r.step(1, 4, 0.05), r: k, g: g, k: r.pick([0, 0, 1, 2]) };
+        if (k / 100 > 2 * g / 100 + g * g / 10000) return { d: r.step(1, 4, 0.05), r: k, g: g, k: r.int(0, 2), j: r.int(0, 5) };
       }
     },
     make: function (p) {
-      var sp = rd((p.r - p.g) / 100, 6), v = p.d / sp, grown = p.d * (1 + p.g / 100) / sp, nog = p.d / (p.g / 100), norg = p.d / (p.r / 100);
+      var sp = rd((p.r - p.g) / 100, 6), v = p.d / sp, grown = p.d * (1 + p.g / 100) / sp, nog = p.d / (p.g / 100), norg = p.d / (p.r / 100), plus = p.d / ((p.r + p.g) / 100);
       return done(
         "A share is expected to pay a dividend of USD" + fix(p.d, 2) + " one year from today. The required return on equity is " + fix(p.r, 1) +
           "% and dividends are expected to grow indefinitely at " + fix(p.g, 1) + "%. The intrinsic value of the share is closest to:",
-        ["USD" + fix(v, 2), "USD" + fix(grown, 2), "USD" + fix(nog, 2), "USD" + fix(norg, 2)],
+        ["USD" + fix(v, 2), "USD" + fix(grown, 2), "USD" + fix(nog, 2), "USD" + fix(norg, 2), "USD" + fix(plus, 2)],
         ["", "This grows the dividend a second time, " + fix(p.d, 2) + " × " + tr(1 + p.g / 100, 2, 3) + " / " + tr(sp, 2, 3) +
            ", treating the stated figure as the dividend just paid rather than the one expected next year.",
          "This divides by the growth rate alone, " + fix(p.d, 2) + " / " + tr(p.g / 100, 2, 3) + ", omitting the required return.",
-         "This divides by the required return alone, " + fix(p.d, 2) + " / " + tr(p.r / 100, 2, 3) + ", omitting growth from the denominator."],
-        0, [v, grown, nog, norg],
+         "This divides by the required return alone, " + fix(p.d, 2) + " / " + tr(p.r / 100, 2, 3) + ", omitting growth from the denominator.",
+         "This adds growth to the required return in the denominator, " + fix(p.d, 2) + " / " + tr((p.r + p.g) / 100, 2, 3) + ", instead of subtracting it."],
+        0, [v, grown, nog, norg, plus],
         ["The constant growth model values a share at next year's dividend over the required return less growth: V = D1 / (r - g).",
          "The USD" + fix(p.d, 2) + " is already the dividend expected one year from today, so it is D1 and needs no further growth.",
          "The denominator is r - g = " + tr(p.r / 100, 2, 3) + " - " + tr(p.g / 100, 2, 3) + " = " + tr(sp, 2, 3) + ".",
-         "V = " + fix(p.d, 2) + " / " + tr(sp, 2, 3) + " = USD" + fix(v, 2) + "."], p.k);
+         "V = " + fix(p.d, 2) + " / " + tr(sp, 2, 3) + " = USD" + fix(v, 2) + "."], p);
     }
   });
 
   G.add("eq-003", {
     base: { b: 60, r: 10, g: 5 },
-    draw: function (r) { var k = r.step(8, 12, 0.5); return { b: r.step(55, 75, 5), r: k, g: k - r.step(3, 6, 0.5), k: r.pick([0, 0, 1, 2]) }; },
+    draw: function (r) { var k = r.step(8, 12, 0.5); return { b: r.step(55, 75, 5), r: k, g: k - r.step(3, 6, 0.5), k: r.int(0, 2), j: r.int(0, 5) }; },
     make: function (p) {
       var pay = (100 - p.b) / 100, sp = rd((p.r - p.g) / 100, 6), num = pay * (1 + p.g / 100);
-      var ans = num / sp, lead = pay / sp, wrong = num / (p.r / 100), ret = p.b / 100 * (1 + p.g / 100) / sp;
+      var ans = num / sp, lead = pay / sp, wrong = num / (p.r / 100), ret = p.b / 100 * (1 + p.g / 100) / sp, nopay = (1 + p.g / 100) / sp;
       return done(
         "A company retains " + fix(p.b, 0) + "% of its earnings, has a required return on equity of " + fix(p.r, 1) +
           "%, and is expected to grow at " + fix(p.g, 1) + "% indefinitely. Its justified trailing price to earnings ratio is closest to:",
-        [fix(lead, 2), fix(ans, 2), fix(wrong, 2), fix(ret, 2)],
+        [fix(lead, 2), fix(ans, 2), fix(wrong, 2), fix(ret, 2), fix(nopay, 2)],
         ["This is the justified leading multiple, " + tr(pay, 2, 2) + " / " + tr(sp, 2, 3) + ", which applies to next year's earnings rather than the trailing figure.", "",
          "This divides by the required return alone, " + tr(num, 2, 6) + " / " + tr(p.r / 100, 2, 3) + ", rather than by its spread over growth.",
-         "This uses the retention ratio of " + tr(p.b / 100, 2, 2) + " in place of the payout ratio in the numerator."],
-        1, [lead, ans, wrong, ret],
+         "This uses the retention ratio of " + tr(p.b / 100, 2, 2) + " in place of the payout ratio in the numerator.",
+         "This leaves the payout ratio out of the numerator, " + tr(1 + p.g / 100, 2, 3) + " / " + tr(sp, 2, 3) + ", treating all earnings as paid out."],
+        1, [lead, ans, wrong, ret, nopay],
         ["The payout ratio is one minus the retention ratio, because earnings are either retained or paid out: 1 - " + tr(p.b / 100, 2, 2) + " = " + tr(pay, 2, 2) + ".",
          "The justified trailing P/E is P0/E0 = payout × (1 + g) / (r - g), because the numerator is next year's dividend per unit of current earnings.",
          "Substitute: " + tr(pay, 2, 2) + " × " + tr(1 + p.g / 100, 2, 3) + " / (" + tr(p.r / 100, 2, 3) + " - " + tr(p.g / 100, 2, 3) + ") = " + tr(num, 2, 6) + " / " + tr(sp, 2, 3) + ".",
-         "P0/E0 = " + fix(ans, 2) + "."], p.k);
+         "P0/E0 = " + fix(ans, 2) + "."], p);
     }
   });
 
   G.add("eq-004", {
     base: { b: 60, roe: 15 },
-    draw: function (r) { return { b: r.pick([60, 70, 80]), roe: r.int(8, 24), k: r.pick([0, 1, 2, 2]) }; },
+    draw: function (r) { return { b: r.pick([60, 70, 80]), roe: r.int(8, 24), k: r.int(0, 2), j: r.int(0, 5) }; },
     make: function (p) {
-      var g = p.b * p.roe / 100, low = (100 - p.b) * p.roe / 100, high = p.roe / (p.b / 100);
+      var g = p.b * p.roe / 100, low = (100 - p.b) * p.roe / 100, high = p.roe / (p.b / 100), close = g / (1 + g / 100);
       return done(
         "A company earns a return on equity of " + fix(p.roe, 1) + "% and retains " + fix(p.b, 0) +
           "% of its earnings. Assuming no change in leverage or margins, its sustainable growth rate is closest to:",
-        [pct(low, 1), pct(g, 1), pct(high, 1), pct(p.roe, 1)],
+        [pct(low, 1), pct(g, 1), pct(high, 1), pct(p.roe, 1), pct(close, 1)],
         ["This uses the payout ratio of " + fix(100 - p.b, 0) + "% rather than the retention ratio. Growth comes from the earnings kept, not the earnings paid out.", "",
          "This divides return on equity by the retention ratio rather than multiplying.",
-         "This takes return on equity as the growth rate, " + fix(p.roe, 1) + "%, without scaling it by the retention ratio."],
-        1, [low, g, high, p.roe],
+         "This takes return on equity as the growth rate, " + fix(p.roe, 1) + "%, without scaling it by the retention ratio.",
+         "This restates the growth rate on closing rather than opening equity, " + pct(g, 1) + " / " + tr(1 + g / 100, 2, 3) + "."],
+        1, [low, g, high, p.roe, close],
         ["The sustainable growth rate is the retention ratio times return on equity, because only retained earnings fund growth: g = b × ROE.",
-         "Substitute: " + tr(p.b / 100, 2, 2) + " × " + fix(p.roe, 1) + "% = " + pct(g, 1) + "."], p.k);
+         "Substitute: " + tr(p.b / 100, 2, 2) + " × " + fix(p.roe, 1) + "% = " + pct(g, 1) + "."], p);
     }
   });
 
@@ -678,23 +735,24 @@ G.add("ec-018", {
       for (;;) {
         var k = r.int(8, 12), g = r.int(2, Math.min(5, k - 3)), roe = k + r.int(2, 6);
         var a = Number(fix(roe / k, 1)), b = Number(fix((roe - g) / (k - g), 1)), c = Number(fix((roe - g) / k, 1));
-        if (c < a && a < b) return { roe: roe, g: g, r: k, k: r.pick([0, 0, 1, 2]) };
+        if (c < a && a < b) return { roe: roe, g: g, r: k, k: r.int(0, 2), j: r.int(0, 5) };
       }
     },
     make: function (p) {
-      var ans = (p.roe - p.g) / (p.r - p.g), a = p.roe / p.r, c = (p.roe - p.g) / p.r, d = function (x) { return fix(x / 100, 2); }, nog = p.roe / (p.r - p.g);
+      var ans = (p.roe - p.g) / (p.r - p.g), a = p.roe / p.r, c = (p.roe - p.g) / p.r, d = function (x) { return fix(x / 100, 2); }, nog = p.roe / (p.r - p.g), plus = (p.roe + p.g) / (p.r - p.g);
       return done(
         "A bank is expected to earn a sustainable return on equity of " + fix(p.roe, 1) + "%, grow at " + fix(p.g, 1) + "% indefinitely, and its investors require " +
           fix(p.r, 1) + "%. Its justified price to book ratio is closest to:",
-        [fix(a, 1), fix(ans, 1), fix(c, 1), fix(nog, 1)],
+        [fix(a, 1), fix(ans, 1), fix(c, 1), fix(nog, 1), fix(plus, 1)],
         ["This is return on equity divided by the required return, which ignores growth on both sides.", "",
          "This divides the growth-adjusted return, " + d(p.roe - p.g) + " / " + d(p.r) + ", by the required return alone rather than by its spread over growth.",
-         "This leaves growth out of the numerator, " + d(p.roe) + " / " + d(p.r - p.g) + ", and uses return on equity rather than the growth-adjusted return."],
-        1, [a, ans, c, nog],
+         "This leaves growth out of the numerator, " + d(p.roe) + " / " + d(p.r - p.g) + ", and uses return on equity rather than the growth-adjusted return.",
+         "This adds growth to return on equity in the numerator, " + d(p.roe + p.g) + " / " + d(p.r - p.g) + ", instead of subtracting it."],
+        1, [a, ans, c, nog, plus],
         ["The justified price to book is (ROE - g) / (r - g), because it is the present value of residual income per unit of book value.",
          "Numerator: " + d(p.roe) + " - " + d(p.g) + " = " + d(p.roe - p.g) + ". Denominator: " + d(p.r) + " - " + d(p.g) + " = " + d(p.r - p.g) + ".",
          "P/B = " + d(p.roe - p.g) + " / " + d(p.r - p.g) + " = " + fix(ans, 1) + ", which exceeds 1 because ROE of " + fix(p.roe, 1) +
-           "% is above the " + fix(p.r, 1) + "% required return."], p.k);
+           "% is above the " + fix(p.r, 1) + "% required return."], p);
     }
   });
 
@@ -702,21 +760,22 @@ G.add("ec-018", {
     base: { s: 200, f: 50, g: 30 },
     draw: function (r) {
       var s = r.step(100, 500, 20);   // founders 10-30%, state 5-15%: the non-float share stays under half
-      return { s: s, f: s * r.step(10, 30, 5) / 100, g: s * r.step(5, 15, 5) / 100, k: r.pick([0, 1, 2, 2]) };
+      return { s: s, f: s * r.step(10, 30, 5) / 100, g: s * r.step(5, 15, 5) / 100, k: r.int(0, 2), j: r.int(0, 5) };
     },
     make: function (p) {
       var ff = p.s - p.f - p.g, held = p.f + p.g, part = p.s - p.f, m = function (x) { return fix(x, 0) + " million"; };
       return done(
         "A company has " + m(p.s) + " shares outstanding. Its founders hold " + m(p.f) + " shares under a lock-up and the government holds a strategic stake of " +
           m(p.g) + " shares. The free float is closest to:",
-        [m(held), m(ff), m(part), m(p.s)],
+        [m(held), m(ff), m(part), m(p.s), m(p.f)],
         ["This is the restricted and strategic holdings, which is the part of the share count that is not floating.", "",
          "This removes the founders' locked-up shares but leaves in the government's strategic stake, which is not expected to trade.",
-         "This is the total shares outstanding, with the founders' and government's holdings left in."],
-        1, [held, ff, part, p.s],
+         "This is the total shares outstanding, with the founders' and government's holdings left in.",
+         "This is the founders' locked-up shares alone, leaving out the government's stake and the shares in public hands."],
+        1, [held, ff, part, p.s, p.f],
         ["Free float is the shares available for public trading, so shares held by long-term strategic or restricted holders come out.",
          "Locked-up founder shares are restricted: " + fix(p.s, 0) + " - " + fix(p.f, 0) + " = " + m(part) + ".",
-         "The government's strategic stake is not expected to trade either: " + fix(part, 0) + " - " + fix(p.g, 0) + " = " + m(ff) + "."], p.k);
+         "The government's strategic stake is not expected to trade either: " + fix(part, 0) + " - " + fix(p.g, 0) + " = " + m(ff) + "."], p);
     }
   });
 
@@ -724,21 +783,22 @@ G.add("ec-018", {
     base: { o: 4000, c: 4240, d: 2.5 },
     draw: function (r) {
       var o = r.step(2000, 9000, 200);
-      return { o: o, c: o * (1 + r.step(2, 12, 0.5) / 100), d: r.step(1.5, 4, 0.5), k: r.pick([0, 0, 1, 2]) };
+      return { o: o, c: o * (1 + r.step(2, 12, 0.5) / 100), d: r.step(1.5, 4, 0.5), k: r.int(0, 2), j: r.int(0, 5) };
     },
     make: function (p) {
-      var pr = rd((p.c - p.o) / p.o * 100, 4), tot = pr + p.d, low = pr - p.d, rel = 100 + tot;
+      var pr = rd((p.c - p.o) / p.o * 100, 4), tot = pr + p.d, low = pr - p.d, rel = 100 + tot, price = 100 + pr;
       return done(
         "An index rises from " + fix(p.o, 0) + " to " + fix(p.c, 0) + " over a year, and constituents paid dividends equal to " + fix(p.d, 1) +
           "% of the opening index level. The total return on the index is closest to:",
-        [pct(low, 1), pct(pr, 1), pct(tot, 1), pct(rel, 1)],
+        [pct(low, 1), pct(pr, 1), pct(tot, 1), pct(rel, 1), pct(price, 1)],
         ["This subtracts the dividend yield from the price return rather than adding it.",
          "This is the price return alone, which omits the dividends.", "",
-         "This adds the dividend yield to the closing level as a percentage of the opening level, " + pct(100 + pr, 1) + " + " + pct(p.d, 1) + ", without taking off the opening 100%."],
-        2, [low, pr, tot, rel],
+         "This adds the dividend yield to the closing level as a percentage of the opening level, " + pct(100 + pr, 1) + " + " + pct(p.d, 1) + ", without taking off the opening 100%.",
+         "This is the closing level as a percentage of the opening level, " + pct(price, 1) + ", leaving in the opening 100% and omitting the dividends."],
+        2, [low, pr, tot, rel, price],
         ["Price return is the index change over the opening level: (" + fix(p.c, 0) + " - " + fix(p.o, 0) + ") / " + fix(p.o, 0) + " = " + pct(pr, 1) + ".",
          "The dividend yield is given as " + fix(p.d, 1) + "% of the opening level.",
-         "Total return is price return plus dividend yield, because dividends are income earned on top of the price change: " + pct(pr, 1) + " + " + pct(p.d, 1) + " = " + pct(tot, 1) + "."], p.k);
+         "Total return is price return plus dividend yield, because dividends are income earned on top of the price change: " + pct(pr, 1) + " + " + pct(p.d, 1) + " = " + pct(tot, 1) + "."], p);
     }
   });
 
@@ -747,25 +807,28 @@ G.add("ec-018", {
     draw: function (r) {
       var p, v;
       do {
-        p = { rv: r.step(200, 2000, 50), m: r.step(5, 25, 0.5), g: r.step(2, 12, 0.5), dm: r.step(0.5, 3, 0.5), k: r.pick([0, 0, 1, 2]) };
-        v = [p.rv * (1 + p.g / 100) * p.m / 100, p.rv * (p.m + p.dm) / 100].map(function (x) { return x.toFixed(1); });
-      } while (v[0] === v[1] || p.g <= p.dm);
+        p = { rv: r.step(200, 2000, 50), m: r.step(5, 25, 0.5), g: r.step(2, 12, 0.5), dm: r.step(0.5, 3, 0.5), k: r.int(0, 2), j: r.int(0, 5) };
+        var rev = p.rv * (1 + p.g / 100);
+        v = [rev * p.m / 100, p.rv * (p.m + p.dm) / 100, rev * (p.m + p.dm) / 100, rev * p.m * (1 + p.dm / 100) / 100, rev * (p.m + p.g) / 100, rev * (p.m + p.dm + p.g) / 100].map(function (x) { return x.toFixed(1); });
+      } while (new Set(v).size < 6 || p.g <= p.dm);
       return p;
     },
     make: function (p) {
-      var rev = p.rv * (1 + p.g / 100), nm = p.m + p.dm, ans = rev * nm / 100, old = rev * p.m / 100, flat = p.rv * nm / 100, wrong = rev * (p.m + p.g) / 100,
+      var rev = p.rv * (1 + p.g / 100), nm = p.m + p.dm, ans = rev * nm / 100, old = rev * p.m / 100, flat = p.rv * nm / 100, wrong = rev * (p.m + p.g) / 100, rel = rev * p.m * (1 + p.dm / 100) / 100, both = rev * (nm + p.g) / 100,
         u = function (x) { return "USD" + fix(x, 1) + " million"; };
       return done(
         "A company's revenue this year is USD" + fix(p.rv, 0) + " million and its operating margin is " + fix(p.m, 1) + "%. An analyst forecasts revenue growth of " +
           fix(p.g, 1) + "% next year and a " + fix(p.dm, 1) + " percentage point rise in the operating margin. Forecast operating profit next year is closest to:",
-        [u(old), u(flat), u(ans), u(wrong)],
+        [u(old), u(flat), u(ans), u(wrong), u(rel), u(both)],
         ["This applies this year's " + fix(p.m, 1) + "% margin to next year's revenue, leaving out the margin expansion.",
          "This applies the new " + fix(nm, 1) + "% margin to this year's revenue, leaving out the revenue growth.", "",
-         "This uses the " + fix(p.g, 1) + "% revenue growth rate as the margin rise, applying a " + fix(p.m + p.g, 1) + "% margin to next year's revenue."],
-        2, [old, flat, ans, wrong],
+         "This uses the " + fix(p.g, 1) + "% revenue growth rate as the margin rise, applying a " + fix(p.m + p.g, 1) + "% margin to next year's revenue.",
+         "This takes the " + fix(p.dm, 1) + " percentage point rise as a " + fix(p.dm, 1) + "% increase in the margin, applying " + fix(p.m * (1 + p.dm / 100), 2) + "% to next year's revenue.",
+         "This adds the revenue growth to the new margin as well, applying a " + fix(nm + p.g, 1) + "% margin to next year's revenue."],
+        2, [old, flat, ans, wrong, rel, both],
         ["Forecast revenue = " + fix(p.rv, 0) + " × " + fix(1 + p.g / 100, 3) + " = USD" + fix(rev, 1) + " million.",
          "Forecast operating margin = " + fix(p.m, 1) + "% + " + fix(p.dm, 1) + "% = " + fix(nm, 1) + "%.",
-         "Forecast operating profit = " + fix(rev, 1) + " × " + fix(nm, 1) + "% = USD" + fix(ans, 1) + " million."], p.k);
+         "Forecast operating profit = " + fix(rev, 1) + " × " + fix(nm, 1) + "% = USD" + fix(ans, 1) + " million."], p);
     }
   });
 })();
@@ -778,9 +841,22 @@ G.add("ec-018", {
     return f.length ? p[0] + "." + f : p[0];
   }
   function rd(x, dp) { return Number(x.toFixed(dp)); }
-  function done(stem, ch, di, ai, vals, sol, k) {
+  function done(stem, ch, di, ai, vals, sol, k, j) {
     if (ch.length > 3) {
-      var ix = G.keep([ai].concat(ch.map(function (_, i) { return i; }).filter(function (i) { return i !== ai; })), k);
+      var oth = ch.map(function (_, i) { return i; }).filter(function (i) { return i !== ai; }), ix;
+      if (k === undefined) ix = G.keep([ai].concat(oth), k);
+      else {
+        var up = oth.filter(function (i) { return vals[i] > vals[ai]; }), dn = oth.filter(function (i) { return vals[i] < vals[ai]; });
+        var want = function (t) {
+          var c = [];
+          if (t === 1) up.forEach(function (u) { dn.forEach(function (d) { c.push([u, d]); }); });
+          else (t === 0 ? up : dn).forEach(function (a, x, l) { l.slice(x + 1).forEach(function (b) { c.push([a, b]); }); });
+          return c;
+        };
+        var cand = [k, 1, 0, 2].reduce(function (c, t) { return c.length ? c : want(t); }, []);
+        var pr = cand[(j || 0) % cand.length];
+        ix = [ai, pr[0], pr[1]];
+      }
       ch = ix.map(function (i) { return ch[i]; }); di = ix.map(function (i) { return di[i]; });
       vals = ix.map(function (i) { return vals[i]; }); ai = 0;
     }
@@ -790,228 +866,239 @@ G.add("ec-018", {
 
   G.add("fi-001", {
     base: { d: 7.2, bp: 25 },
-    draw: function (r) { return { d: r.step(4, 12, 0.2), bp: r.pick([15, 20, 25, 30, 35, 40, 50]), k: r.pick([0, 0, 1, 2]) }; },
+    draw: function (r) { return { d: r.step(4, 12, 0.2), bp: r.pick([15, 20, 25, 30, 35, 40, 50]), k: r.int(0, 2), j: r.int(0, 5) }; },
     make: function (p) {
-      var dec = p.bp / 10000, fall = p.d * p.bp / 100, div = p.d / p.bp, pp = p.d * p.bp / 10;
+      var dec = p.bp / 10000, fall = p.d * p.bp / 100, div = p.d / p.bp, pp = p.d * p.bp / 10, raw = p.d * p.bp;
       return done(
         "A bond has a modified duration of " + fix(p.d, 2) + ". Its yield to maturity rises by " + p.bp +
           " basis points. Ignoring convexity, the percentage change in the bond's price is closest to:",
-        [pct(-fall, 2), pct(-div, 2), "+" + pct(fall, 2), pct(-pp, 2)],
+        [pct(-fall, 2), pct(-div, 2), "+" + pct(fall, 2), pct(-pp, 2), pct(-raw, 2)],
         ["",
          "This divides the duration by the " + p.bp + " bp move, " + fix(p.d, 2) + " / " + p.bp + ", rather than multiplying.",
          "This has the sign the wrong way round. A rise in yield lowers price.",
-         "This converts " + p.bp + " bp to " + fix(p.bp / 1000, 3) + " rather than " + fix(dec, 4) + ", dividing by 1,000 instead of 10,000."],
-        0, [-fall, -div, fall, -pp],
+         "This converts " + p.bp + " bp to " + fix(p.bp / 1000, 3) + " rather than " + fix(dec, 4) + ", dividing by 1,000 instead of 10,000.",
+         "This enters the " + p.bp + " bp move as " + p.bp + "%, " + fix(p.d, 2) + " × " + p.bp + "."],
+        0, [-fall, -div, fall, -pp, -raw],
         ["Duration estimate: %change in price = -modified duration × change in yield.",
          "Convert the yield rise to decimal: " + p.bp + " bp = " + fix(dec, 4) + ".",
          "Substitute: -" + fix(p.d, 2) + " × " + fix(dec, 4) + " = " + fix(-p.d * dec, 4) + ".",
-         "A fall of " + pct(fall, 2) + " when convexity is ignored. The answer is " + pct(-fall, 2) + "."], p.k);
+         "A fall of " + pct(fall, 2) + " when convexity is ignored. The answer is " + pct(-fall, 2) + "."], p.k, p.j);
     }
   });
 
   G.add("fi-002", {
     base: { m: 6.5, y: 4 },
-    draw: function (r) { return { m: r.step(4, 12, 0.25), y: r.step(2, 8, 0.5), k: r.pick([0, 0, 1, 2]) }; },
+    draw: function (r) { return { m: r.step(4, 12, 0.25), y: r.step(2, 8, 0.5), k: r.int(0, 2), j: r.int(0, 5) }; },
     make: function (p) {
-      var f = tr(1 + p.y / 100, 2, 3), ans = p.m / (1 + p.y / 100), up = p.m * (1 + p.y / 100), two = p.m / (1 + p.y);
+      var f = tr(1 + p.y / 100, 2, 3), ans = p.m / (1 + p.y / 100), up = p.m * (1 + p.y / 100), two = p.m / (1 + p.y), less = p.m - 1;
       return done(
         "An annual-pay bond has a Macaulay duration of " + fix(p.m, 2) + " years and a yield to maturity of " +
           fix(p.y, 1) + "%. Its modified duration is closest to:",
-        [fix(ans, 2), fix(p.m, 2), fix(up, 2), fix(two, 2)],
+        [fix(ans, 2), fix(p.m, 2), fix(up, 2), fix(two, 2), fix(less, 2)],
         ["", "This is the Macaulay duration itself, undiscounted.",
          "This multiplies by " + f + " instead of dividing, which moves in the wrong direction.",
-         "This divides by " + fix(1 + p.y, 2) + ", entering the yield as " + fix(p.y, 1) + " rather than " + fix(p.y / 100, 3) + "."],
-        0, [ans, p.m, up, two],
+         "This divides by " + fix(1 + p.y, 2) + ", entering the yield as " + fix(p.y, 1) + " rather than " + fix(p.y / 100, 3) + ".",
+         "This takes one year off the Macaulay duration, " + fix(p.m, 2) + " - 1."],
+        0, [ans, p.m, up, two, less],
         ["Modified duration = Macaulay duration / (1 + yield per period), because the bond pays annually and the period is one year.",
          "Substitute: " + fix(p.m, 2) + " / " + f + ".",
-         fix(p.m, 2) + " / " + f + " = " + fix(ans, 2) + ". The answer is " + fix(ans, 2) + "."], p.k);
+         fix(p.m, 2) + " / " + f + " = " + fix(ans, 2) + ". The answer is " + fix(ans, 2) + "."], p.k, p.j);
     }
   });
 
   G.add("fi-003", {
     base: { s1: 3, s2: 4 },
-    draw: function (r) { var s1 = r.step(1, 5, 0.25); return { s1: s1, s2: s1 + r.step(0.5, 2, 0.25), k: r.pick([0, 0, 1, 2]) }; },
+    draw: function (r) { var s1 = r.step(1, 5, 0.25); return { s1: s1, s2: s1 + r.step(0.5, 2, 0.25), k: r.int(0, 2), j: r.int(0, 5) }; },
     make: function (p) {
       var a = 1 + p.s1 / 100, b = 1 + p.s2 / 100, sq = b * b, ratio = sq / a, f = (ratio - 1) * 100;
-      var avg = (p.s1 + p.s2) / 2, over = (sq - a) * 100;
+      var avg = (p.s1 + p.s2) / 2, over = (sq - a) * 100, cum = (sq - 1) * 100;
       return done(
         "The one-year spot rate is " + fix(p.s1, 2) + "% and the two-year spot rate is " + fix(p.s2, 2) +
           "%, both annually compounded. The one-year rate implied one year forward is closest to:",
-        [pct(avg, 2), pct(p.s2, 2), pct(f, 2), pct(over, 2)],
+        [pct(avg, 2), pct(p.s2, 2), pct(f, 2), pct(over, 2), pct(cum, 2)],
         ["This averages the two spot rates, which ignores compounding.",
          "This takes the forward to equal the two-year spot. On an upward sloping curve the forward must exceed it.", "",
-         "This subtracts the one-year growth factor from the squared two-year factor, " + tr(sq, 4, 8) + " - " + tr(a, 2, 4) + ", rather than dividing by it."],
-        2, [avg, p.s2, f, over],
+         "This subtracts the one-year growth factor from the squared two-year factor, " + tr(sq, 4, 8) + " - " + tr(a, 2, 4) + ", rather than dividing by it.",
+         "This is the two-year cumulative return, " + tr(sq, 4, 8) + " - 1, not a rate for the second year."],
+        2, [avg, p.s2, f, over, cum],
         ["No arbitrage: two years at the two-year spot must equal one year at the one-year spot then one year at the forward, so (1 + s2)^2 = (1 + s1)(1 + f).",
          "Rearrange for the forward: f = (" + tr(b, 2, 4) + ")^2 / " + tr(a, 2, 4) + " - 1.",
          "(" + tr(b, 2, 4) + ")^2 = " + tr(sq, 4, 8) + ".",
-         tr(sq, 4, 8) + " / " + tr(a, 2, 4) + " = " + fix(ratio, 5) + ", so f = " + pct(f, 2) + ". The answer is " + pct(f, 2) + "."], p.k);
+         tr(sq, 4, 8) + " / " + tr(a, 2, 4) + " = " + fix(ratio, 5) + ", so f = " + pct(f, 2) + ". The answer is " + pct(f, 2) + "."], p.k, p.j);
     }
   });
 
   G.add("fi-004", {
     base: { c: 5, y: 6 },
-    draw: function (r) { var c = r.step(3, 7, 0.5); return { c: c, y: c + r.step(0.5, 2, 0.5), k: r.pick([0, 0, 1, 2]) }; },
+    draw: function (r) { var c = r.step(3, 7, 0.5); return { c: c, y: c + r.step(0.5, 2, 0.5), k: r.int(0, 2), j: r.int(0, 5) }; },
     make: function (p) {
       var d = 1 + p.y / 100, d2 = d * d, d3 = d2 * d, c = tr(p.c, 0, 2), cf = tr(100 + p.c, 0, 2);
       var t1 = rd(p.c / d, 3), t2 = rd(p.c / d2, 3), t3 = rd((100 + p.c) / d3, 3);
       var ans = t1 + t2 + t3, m = 2 * p.c - p.y, dm = 1 + m / 100;
-      var wrong = p.c / dm + p.c / (dm * dm) + (100 + p.c) / (dm * dm * dm), nop = t1 + t2 + rd(p.c / d3, 3);
+      var wrong = p.c / dm + p.c / (dm * dm) + (100 + p.c) / (dm * dm * dm), nop = t1 + t2 + rd(p.c / d3, 3), noc = t1 + t2 + rd(100 / d3, 3);
       return done(
         "A bond with three years to maturity pays an annual coupon of " + fix(p.c, 1) +
           "% on a face value of 100 and is priced to yield " + fix(p.y, 1) + "%. Its price is closest to:",
-        [fix(ans, 2), "100.00", fix(wrong, 2), fix(nop, 2)],
+        [fix(ans, 2), "100.00", fix(wrong, 2), fix(nop, 2), fix(noc, 2)],
         ["", "A bond prices at par only when its coupon equals its yield.",
          "This discounts at " + fix(m, 1) + "%, moving the yield the wrong way from the coupon, which gives a premium price.",
-         "This omits the repayment of principal in year 3 and discounts the coupons alone."],
-        0, [ans, 100, wrong, nop],
+         "This omits the repayment of principal in year 3 and discounts the coupons alone.",
+         "This omits the coupon in year 3 and discounts only the principal at maturity."],
+        0, [ans, 100, wrong, nop, noc],
         ["Price is the present value of the cash flows at the yield: coupons of " + c + " in years 1 and 2, and " + cf +
            " in year 3, discounted at " + fix(p.y, 1) + "%.",
          "Year 1: " + c + " / " + tr(d, 2, 3) + " = " + fix(t1, 3) + ".",
          "Year 2: " + c + " / " + tr(d, 2, 3) + "^2 = " + c + " / " + fix(d2, 4) + " = " + fix(t2, 3) + ".",
          "Year 3: " + cf + " / " + tr(d, 2, 3) + "^3 = " + cf + " / " + fix(d3, 4) + " = " + fix(t3, 3) + ".",
-         "Sum: " + fix(t1, 3) + " + " + fix(t2, 3) + " + " + fix(t3, 3) + " = " + fix(ans, 2) + ". The answer is " + fix(ans, 2) + "."], p.k);
+         "Sum: " + fix(t1, 3) + " + " + fix(t2, 3) + " + " + fix(t3, 3) + " = " + fix(ans, 2) + ". The answer is " + fix(ans, 2) + "."], p.k, p.j);
     }
   });
 
   G.add("fi-006", {
     base: { y: 6 },
-    draw: function (r) { return { y: r.step(3, 9, 0.25), k: r.pick([0, 0, 1, 2]) }; },
+    draw: function (r) { return { y: r.step(3, 9, 0.25), k: r.int(0, 2), j: r.int(0, 5) }; },
     make: function (p) {
       var a = tr(1 + p.y / 100, 2, 4), root = rd(Math.sqrt(1 + p.y / 100), 5), per = rd(root - 1, 5);
-      var ans = 2 * per * 100, wrong = (Math.pow(1 + p.y / 200, 2) - 1) * 100;
+      var ans = 2 * per * 100, wrong = (Math.pow(1 + p.y / 200, 2) - 1) * 100, cc = Math.log(1 + p.y / 100) * 100;
       return done(
         "A bond's yield to maturity is quoted as " + fix(p.y, 2) + "% on an annual-pay basis. Stated on a semiannual bond basis, the yield is closest to:",
-        [pct(ans, 2), pct(p.y, 2), pct(wrong, 2), pct(per * 100, 2)],
+        [pct(ans, 2), pct(p.y, 2), pct(wrong, 2), pct(per * 100, 2), pct(cc, 2)],
         ["", "This treats the two conventions as interchangeable, which they are not.",
          "This compounds in the wrong direction, treating " + fix(p.y, 0) + "% as the semiannual bond basis figure and converting it to an annual effective rate.",
-         "This is the semiannual periodic rate, not yet doubled to a bond basis yield."],
-        0, [ans, p.y, wrong, per * 100],
+         "This is the semiannual periodic rate, not yet doubled to a bond basis yield.",
+         "This is the continuously compounded rate, ln(1 + " + tr(p.y / 100, 2, 4) + ")."],
+        0, [ans, p.y, wrong, per * 100, cc],
         ["The " + fix(p.y, 2) + "% is an effective annual rate, so find the semiannual periodic rate that compounds to it: (1 + r)^2 = " + a + ".",
          "r = (" + a + ")^0.5 - 1 = " + fix(root, 5) + " - 1 = " + fix(per, 5) + ".",
-         "A semiannual bond basis yield is twice the periodic rate: 2 × " + fix(per, 5) + " = " + pct(ans, 2) + ". The answer is " + pct(ans, 2) + "."], p.k);
+         "A semiannual bond basis yield is twice the periodic rate: 2 × " + fix(per, 5) + " = " + pct(ans, 2) + ". The answer is " + pct(ans, 2) + "."], p.k, p.j);
     }
   });
 
   G.add("fi-007", {
     base: { d: 7, c: 60, bp: 100 },
-    draw: function (r) { return { d: r.step(4, 10, 0.1), c: r.step(20, 100, 10), bp: r.pick([100, 200]), k: r.pick([0, 0, 1, 2]) }; },
+    draw: function (r) { return { d: r.step(4, 10, 0.1), c: r.step(20, 100, 10), bp: r.pick([100, 200]), k: r.int(0, 2), j: r.int(0, 5) }; },
     make: function (p) {
-      var dy = p.bp / 10000, dur = rd(p.d * dy * 100, 2), cv = rd(0.5 * p.c * dy * dy * 100, 2), tot = -dur + cv;
+      var dy = p.bp / 10000, dur = rd(p.d * dy * 100, 2), cv = rd(0.5 * p.c * dy * dy * 100, 2), tot = -dur + cv, nh = -dur + 2 * cv;
       return done(
         "A bond has a modified duration of " + fix(p.d, 1) + " and an annual convexity of " + p.c + ". If its yield rises by " + p.bp +
           " basis points, the estimated percentage change in price, including the convexity adjustment, is closest to:",
-        [pct(-dur - cv, 2), pct(-dur, 2), pct(tot, 2), pct(dur + cv, 2)],
+        [pct(-dur - cv, 2), pct(-dur, 2), pct(tot, 2), pct(dur + cv, 2), pct(nh, 2)],
         ["This subtracts the convexity adjustment. For a positively convex bond the adjustment is added whichever way yields move.",
          "This is the duration-only estimate, before any convexity adjustment.", "",
-         "This is the estimate for a " + p.bp + " bp fall in yield rather than a rise."],
-        2, [-dur - cv, -dur, tot, dur + cv],
+         "This is the estimate for a " + p.bp + " bp fall in yield rather than a rise.",
+         "This leaves the 0.5 out of the convexity term."],
+        2, [-dur - cv, -dur, tot, dur + cv, nh],
         ["Estimate = duration term + convexity term, where duration term = -ModDur × dy and convexity term = 0.5 × Convexity × dy^2.",
          "Convert the yield rise: " + p.bp + " bp = " + tr(dy, 2, 4) + ".",
          "Duration term: -" + fix(p.d, 1) + " × " + tr(dy, 2, 4) + " = " + pct(-dur, 2) + ".",
          "Convexity term: 0.5 × " + p.c + " × (" + tr(dy, 2, 4) + ")^2 = 0.5 × " + p.c + " × " + tr(dy * dy, 4, 8) + " = +" + pct(cv, 2) +
            ", added because convexity helps the holder.",
-         "Total: " + pct(-dur, 2) + " + " + pct(cv, 2) + " = " + pct(tot, 2) + ". The answer is " + pct(tot, 2) + "."], p.k);
+         "Total: " + pct(-dur, 2) + " + " + pct(cv, 2) + " = " + pct(tot, 2) + ". The answer is " + pct(tot, 2) + "."], p.k, p.j);
     }
   });
 
   G.add("fi-008", {
     base: { d: 6, mv: 9800000 },
-    draw: function (r) { return { d: r.step(3, 9, 0.5), mv: r.step(5000000, 20000000, 200000), k: r.pick([0, 1, 2, 2]) }; },
+    draw: function (r) { return { d: r.step(3, 9, 0.5), mv: r.step(5000000, 20000000, 200000), k: r.int(0, 2), j: r.int(0, 5) }; },
     make: function (p) {
-      var md = Math.round(p.d * p.mv), ans = md * 0.0001;
+      var md = Math.round(p.d * p.mv), ans = md * 0.0001, nd = p.mv * 0.0001;
       return done(
         "A portfolio holds a bond position with a full market value of USD" + fix(p.mv, 0) + " and a modified duration of " + fix(p.d, 1) +
           ". The price value of a basis point for the position is closest to:",
-        ["USD" + fix(ans / 10, 0), "USD" + fix(ans, 0), "USD" + fix(ans * 10, 0), "USD" + fix(ans * 100, 0)],
+        ["USD" + fix(ans / 10, 0), "USD" + fix(ans, 0), "USD" + fix(ans * 10, 0), "USD" + fix(ans * 100, 0), "USD" + fix(nd, 0)],
         ["This is the effect of a tenth of a basis point, or the money duration scaled by 0.00001.", "",
          "This is the money duration times 0.001, which is the effect of ten basis points rather than one.",
-         "This is the money duration times 0.01, which is the effect of a 1% change in yield rather than one basis point."],
-        1, [ans / 10, ans, ans * 10, ans * 100],
+         "This is the money duration times 0.01, which is the effect of a 1% change in yield rather than one basis point.",
+         "This applies one basis point to the market value and leaves out the modified duration."],
+        1, [ans / 10, ans, ans * 10, ans * 100, nd],
         ["Money duration = modified duration × full market value, because it converts a percentage sensitivity into currency: " +
            fix(p.d, 1) + " × " + fix(p.mv, 0) + " = " + fix(md, 0) + ".",
          "Scale to one basis point, 0.0001: " + fix(md, 0) + " × 0.0001 = " + fix(ans, 0) + ".",
-         "The price value of a basis point is USD" + fix(ans, 0) + "."], p.k);
+         "The price value of a basis point is USD" + fix(ans, 0) + "."], p.k, p.j);
     }
   });
 
   G.add("fi-009", {
     base: { s1: 3, c: 4 },
-    draw: function (r) { var s1 = r.step(2, 5, 0.25); return { s1: s1, c: s1 + r.step(0.5, 1.5, 0.25), k: r.pick([0, 0, 1, 2]) }; },
+    draw: function (r) { var s1 = r.step(2, 5, 0.25); return { s1: s1, c: s1 + r.step(0.5, 1.5, 0.25), k: r.int(0, 2), j: r.int(0, 5) }; },
     make: function (p) {
       var a = 1 + p.s1 / 100, c = tr(p.c, 0, 2), fv = tr(100 + p.c, 0, 2);
       var c1 = rd(p.c / a, 3), rem = rd(100 - c1, 3), sq = rd((100 + p.c) / rem, 4), root = rd(Math.sqrt(sq), 4), s2 = (root - 1) * 100;
-      var mid = (p.s1 + p.c) / 2, nr = (sq - 1) * 100;
+      var mid = (p.s1 + p.c) / 2, nr = (sq - 1) * 100, sq2 = (100 + p.c) / (100 - p.c), und = (Math.sqrt(sq2) - 1) * 100;
       return done(
         "The one-year spot rate is " + fix(p.s1, 2) + "%. A two-year bond paying an annual coupon of " + fix(p.c, 2) +
           "% trades at par. The two-year spot rate is closest to:",
-        [pct(mid, 2), pct(p.c, 2), pct(s2, 2), pct(nr, 2)],
+        [pct(mid, 2), pct(p.c, 2), pct(s2, 2), pct(nr, 2), pct(und, 2)],
         ["This interpolates between the one-year spot and the par rate rather than solving for the spot.",
          "This is the par rate, which equals the spot rate only for a single-cash-flow instrument.", "",
-         "This stops at (1 + s2)^2 = " + fix(sq, 4) + " and subtracts 1 without taking the square root."],
-        2, [mid, p.c, s2, nr],
+         "This stops at (1 + s2)^2 = " + fix(sq, 4) + " and subtracts 1 without taking the square root.",
+         "This leaves the first coupon undiscounted, so the remaining value is 100 - " + c + " rather than 100 - " + fix(c1, 3) + "."],
+        2, [mid, p.c, s2, nr, und],
         ["Price the par bond off spot rates: 100 = " + c + " / (1 + s1) + " + fv + " / (1 + s2)^2, with s1 = " + fix(p.s1, 2) + "%.",
          "First coupon: " + c + " / " + tr(a, 2, 4) + " = " + fix(c1, 3) + ".",
          "Remaining value to be explained by the final cash flow: 100 - " + fix(c1, 3) + " = " + fix(rem, 3) + ".",
          "(1 + s2)^2 = " + fv + " / " + fix(rem, 3) + " = " + fix(sq, 4) + ".",
-         "1 + s2 = sqrt(" + fix(sq, 4) + ") = " + fix(root, 4) + ", so s2 = " + pct(s2, 2) + ". The answer is " + pct(s2, 2) + "."], p.k);
+         "1 + s2 = sqrt(" + fix(sq, 4) + ") = " + fix(root, 4) + ", so s2 = " + pct(s2, 2) + ". The answer is " + pct(s2, 2) + "."], p.k, p.j);
     }
   });
 
   G.add("fi-013", {
     base: { pd: 2, lgd: 40, e: 10 },
-    draw: function (r) { var l; do { l = r.step(30, 70, 5); } while (l === 50); return { pd: r.step(1, 5, 0.5), lgd: l, e: r.step(5, 50, 5), k: r.pick([0, 1, 2]) }; },
+    draw: function (r) { return { pd: r.step(1, 5, 0.5), lgd: r.step(55, 70, 5), e: r.step(5, 50, 5), k: r.int(0, 2), j: r.int(0, 5) }; },
     make: function (p) {
-      var pd = p.pd / 100, lgd = p.lgd / 100, E = p.e * 1000000, ans = Math.round(pd * lgd * E), a = Math.round(pd * E), b = Math.round(lgd * E), tw = Math.round(pd * (1 - lgd) * E);
+      var pd = p.pd / 100, lgd = p.lgd / 100, E = p.e * 1000000, ans = Math.round(pd * lgd * E), a = Math.round(pd * E), b = Math.round(lgd * E), tw = Math.round(pd * (1 - lgd) * E), dp = Math.round(ans / 10);
       return done(
         "An analyst estimates a " + fix(p.pd, 1) + "% probability of default over the next year on a USD" + p.e + "m exposure, with an expected loss given default of " +
           fix(p.lgd, 0) + "%. The expected credit loss for the year is closest to:",
-        ["USD" + fix(ans, 0), "USD" + fix(a, 0), "USD" + fix(b, 0), "USD" + fix(tw, 0)],
+        ["USD" + fix(ans, 0), "USD" + fix(a, 0), "USD" + fix(b, 0), "USD" + fix(tw, 0), "USD" + fix(dp, 0)],
         ["", "This applies the probability of default to the full exposure and ignores recovery.",
          "This applies loss given default to the exposure without weighting by the probability of default.",
-         "This treats the " + fix(p.lgd, 0) + "% as the recovery rate, applying a loss of " + fix(100 - p.lgd, 0) + "%."],
-        0, [ans, a, b, tw],
+         "This treats the " + fix(p.lgd, 0) + "% as the recovery rate, applying a loss of " + fix(100 - p.lgd, 0) + "%.",
+         "This converts the " + fix(p.pd, 1) + "% probability of default to " + tr(pd / 10, 3, 5) + " rather than " + tr(pd, 2, 4) + "."],
+        0, [ans, a, b, tw, dp],
         ["Expected credit loss = probability of default × loss given default × exposure.",
          "Substitute: " + tr(pd, 2, 4) + " × " + tr(lgd, 2, 4) + " × " + fix(E, 0) + ".",
          tr(pd, 2, 4) + " × " + tr(lgd, 2, 4) + " = " + tr(pd * lgd, 3, 8) + ", and " + tr(pd * lgd, 3, 8) + " × " + fix(E, 0) + " = " + fix(ans, 0) +
-           ". The answer is USD" + fix(ans, 0) + "."], p.k);
+           ". The answer is USD" + fix(ans, 0) + "."], p.k, p.j);
     }
   });
 
   G.add("fi-018", {
     base: { c: 1.5, i: 3 },
-    draw: function (r) { return { c: r.step(1, 3, 0.5), i: r.int(1, 6), k: r.pick([0, 1, 2, 2]) }; },
+    draw: function (r) { return { c: r.step(1, 3, 0.5), i: r.int(1, 6), k: r.int(0, 2), j: r.int(0, 5) }; },
     make: function (p) {
-      var P = 1000 + 10 * p.i, ans = P * p.c / 100, un = 1000 * p.c / 100, sum = (p.c + p.i) * 10, cmp = ((1 + p.c / 100) * (1 + p.i / 100) - 1) * 1000;
+      var P = 1000 + 10 * p.i, ans = P * p.c / 100, un = 1000 * p.c / 100, sum = (p.c + p.i) * 10, cmp = ((1 + p.c / 100) * (1 + p.i / 100) - 1) * 1000, dfl = 1000 / (1 + p.i / 100) * p.c / 100;
       return done(
         "An inflation-linked bond has a par value of 1,000, indexed to a price index, and pays a real coupon of " + fix(p.c, 1) +
           "% a year. Over the first year the index rises " + fix(p.i, 1) + "%. The coupon paid at the end of that year is closest to:",
-        [fix(un, 2), fix(ans, 2), fix(sum, 2), fix(cmp, 2)],
+        [fix(un, 2), fix(ans, 2), fix(sum, 2), fix(cmp, 2), fix(dfl, 2)],
         ["This applies the coupon to the unindexed par value, which is what a conventional bond would pay.", "",
          "This adds the " + fix(p.i, 1) + "% inflation rate to the " + fix(p.c, 1) + "% real coupon rate and applies the sum to unindexed par, " +
            fix(p.c + p.i, 1) + "% × 1,000.",
-         "This compounds the coupon rate and the inflation rate, (1 + " + tr(p.c / 100, 3, 4) + ") × (1 + " + tr(p.i / 100, 2, 3) + ") - 1, and applies it to unindexed par."],
-        1, [un, ans, sum, cmp],
+         "This compounds the coupon rate and the inflation rate, (1 + " + tr(p.c / 100, 3, 4) + ") × (1 + " + tr(p.i / 100, 2, 3) + ") - 1, and applies it to unindexed par.",
+         "This divides par by the index ratio, 1,000 / " + tr(1 + p.i / 100, 2, 3) + ", rather than multiplying."],
+        1, [un, ans, sum, cmp, dfl],
         ["Index the principal first, because the real coupon rate applies to the inflation-adjusted principal: 1,000 × " + tr(1 + p.i / 100, 2, 3) + " = " + fix(P, 0) + ".",
-         "Apply the real coupon rate: " + fix(P, 0) + " × " + tr(p.c / 100, 3, 4) + " = " + fix(ans, 2) + ". The answer is " + fix(ans, 2) + "."], p.k);
+         "Apply the real coupon rate: " + fix(P, 0) + " × " + tr(p.c / 100, 3, 4) + " = " + fix(ans, 2) + ". The answer is " + fix(ans, 2) + "."], p.k, p.j);
     }
   });
 
   G.add("fi-021", {
     base: { r: 4, days: 90 },
-    draw: function (r) { return { r: r.step(2, 6, 0.25), days: r.pick([30, 60, 90, 120, 180]), k: r.pick([0, 1, 1, 2]) }; },
+    draw: function (r) { var q, dd; do { q = r.step(2, 6, 0.25); dd = r.pick([30, 60, 90, 120, 180]); } while (q * dd < 360); return { r: q, days: dd, k: r.int(0, 2), j: r.int(0, 5) }; },
     make: function (p) {
-      var disc = rd(p.r * p.days / 360, 2), ans = 100 - disc, full = 100 - p.r, up = 100 + disc, yr = 100 / (1 + p.r / 100);
+      var disc = rd(p.r * p.days / 360, 2), ans = 100 - disc, full = 100 - p.r, up = 100 + disc, yr = 100 / (1 + p.r / 100), ao = 100 / (1 + p.r / 100 * p.days / 360);
       return done(
         "A " + p.days + "-day Treasury bill with a face value of 100 is quoted at a discount rate of " + fix(p.r, 2) + "% on a 360-day basis. Its purchase price is closest to:",
-        [fix(full, 2), fix(ans, 2), fix(up, 2), fix(yr, 2)],
+        [fix(full, 2), fix(ans, 2), fix(up, 2), fix(yr, 2), fix(ao, 2)],
         ["This applies the " + fix(p.r, 2) + "% for a full year rather than for the " + p.days + " days the bill runs.", "",
          "This adds the discount to face rather than deducting it.",
-         "This divides face by 1 plus the " + fix(p.r, 2) + "% for a full year, ignoring the " + p.days + " days."],
-        1, [full, ans, up, yr],
+         "This divides face by 1 plus the " + fix(p.r, 2) + "% for a full year, ignoring the " + p.days + " days.",
+         "This treats the " + fix(p.r, 2) + "% as an add-on yield, 100 / (1 + " + tr(p.r / 100, 2, 4) + " × " + p.days + "/360), rather than a discount rate."],
+        1, [full, ans, up, yr, ao],
         ["Bank discount basis: discount = face × discount rate × days / 360.",
          "Substitute: 100 × " + tr(p.r / 100, 2, 4) + " × " + p.days + "/360 = " + fix(disc, 2) + ".",
-         "Price = face - discount = 100 - " + fix(disc, 2) + " = " + fix(ans, 2) + ". The answer is " + fix(ans, 2) + "."], p.k);
+         "Price = face - discount = 100 - " + fix(disc, 2) + " = " + fix(ans, 2) + ". The answer is " + fix(ans, 2) + "."], p.k, p.j);
     }
   });
 
@@ -1023,22 +1110,23 @@ G.add("ec-018", {
       var p;
       do {
         p = { e: r.step(40, 400, 5), da: r.step(10, 120, 5), i: r.step(5, 60, 1), pr: r.step(5, 80, 5) };
-      } while (!(p.da < p.e * 0.6 && p.e / p.i >= 2 && p.e / p.i <= 15 && dist([p.e / (p.i + p.pr), (p.e - p.da) / p.i, p.e / p.i, (p.e + p.da) / p.i])));
-      p.k = r.pick([0, 0, 1, 2]);
+      } while (!(p.da < p.e * 0.6 && p.e / p.i >= 2 && p.e / p.i <= 15 && dist([p.e / (p.i + p.pr), (p.e - p.da) / p.i, p.e / p.i, (p.e + p.da) / p.i, (p.e + p.pr) / p.i])));
+      p.k = r.int(0, 2); p.j = r.int(0, 5);
       return p;
     },
     make: function (p) {
-      var ans = p.e / p.i, ebit = p.e - p.da, eb = ebit / p.i, ds = p.e / (p.i + p.pr), ad = (p.e + p.da) / p.i, x = function (v) { return fix(v, 1) + "x"; };
+      var ans = p.e / p.i, ebit = p.e - p.da, eb = ebit / p.i, ds = p.e / (p.i + p.pr), ad = (p.e + p.da) / p.i, ep = (p.e + p.pr) / p.i, x = function (v) { return fix(v, 1) + "x"; };
       return done(
         "An issuer reports EBITDA of USD" + p.e + " million, depreciation and amortisation of USD" + p.da + " million, interest expense of USD" + p.i +
           " million and scheduled principal repayments of USD" + p.pr + " million. Its EBITDA interest coverage ratio is closest to:",
-        [x(ds), x(eb), x(ans), x(ad)],
+        [x(ds), x(eb), x(ans), x(ad), x(ep)],
         ["This divides EBITDA by interest plus principal, " + p.e + " / (" + p.i + " + " + p.pr + "), which is a debt service coverage measure rather than interest coverage.",
          "This uses EBIT, " + p.e + " - " + p.da + " = " + ebit + ", so " + ebit + " / " + p.i + " = " + x(eb) + ", which is EBIT interest coverage.", "",
-         "This adds depreciation and amortisation to EBITDA, " + p.e + " + " + p.da + ", before dividing by interest."],
-        2, [ds, eb, ans, ad],
+         "This adds depreciation and amortisation to EBITDA, " + p.e + " + " + p.da + ", before dividing by interest.",
+         "This adds the principal repayments to EBITDA, " + p.e + " + " + p.pr + ", before dividing by interest."],
+        2, [ds, eb, ans, ad, ep],
         ["EBITDA interest coverage = EBITDA / interest expense.",
-         p.e + " / " + p.i + " = " + x(ans) + "."], p.k);
+         p.e + " / " + p.i + " = " + x(ans) + "."], p.k, p.j);
     }
   });
 
@@ -1049,23 +1137,25 @@ G.add("ec-018", {
       do {
         var m = r.step(10, 30, 5), b = r.step(4, 15, 1);
         p = { s: r.step(50, 85, 5), m: m, b: b, l: b + r.step(1, m, 1) };
-      } while (!(p.l <= p.m && dist([p.l / (p.s + p.m + p.b) * 100, (p.l - p.b) / p.m * 100, (p.l - p.b) / (p.s + p.m + p.b) * 100, p.l / p.m * 100])));
-      p.k = r.pick([0, 0, 1, 2]);
+      } while (!(p.l < p.m && dist([p.l / (p.s + p.m + p.b) * 100, (p.l - p.b) / p.m * 100, (p.l - p.b) / (p.s + p.m + p.b) * 100, p.l / p.m * 100, (p.l - p.b) / (p.m + p.b) * 100, (p.l - p.b) / p.l * 100])));
+      p.k = r.int(0, 2); p.j = r.int(0, 5);
       return p;
     },
     make: function (p) {
-      var t = p.s + p.m + p.b, hit = p.l - p.b, ans = hit / p.m * 100, pro = p.l / t * 100, all = hit / t * 100, ig = p.l / p.m * 100;
+      var t = p.s + p.m + p.b, hit = p.l - p.b, ans = hit / p.m * 100, pro = p.l / t * 100, all = hit / t * 100, ig = p.l / p.m * 100, sh = hit / p.l * 100, cb = hit / (p.m + p.b) * 100;
       return done(
         "An asset-backed security has a senior tranche of USD" + p.s + " million, a mezzanine tranche of USD" + p.m + " million and a subordinated tranche of USD" + p.b +
           " million. The collateral pool suffers losses of USD" + p.l + " million. The loss to the mezzanine tranche as a percentage of its par value is closest to:",
-        [pct(pro, 1), pct(ans, 1), pct(all, 1), pct(ig, 1)],
+        [pct(pro, 1), pct(ans, 1), pct(all, 1), pct(ig, 1), pct(cb, 1), pct(sh, 1)],
         ["This shares the losses pro rata across all tranches, " + p.l + " / " + t + ", which ignores subordination.", "",
          "This measures the USD" + hit + " million mezzanine loss against the whole deal, " + hit + " / " + t + ", rather than against the mezzanine tranche.",
-         "This charges the whole USD" + p.l + " million to the mezzanine tranche, " + p.l + " / " + p.m + ", ignoring the first loss taken by the subordinated tranche."],
-        1, [pro, ans, all, ig],
+         "This charges the whole USD" + p.l + " million to the mezzanine tranche, " + p.l + " / " + p.m + ", ignoring the first loss taken by the subordinated tranche.",
+         "This measures the USD" + hit + " million mezzanine loss against the mezzanine and subordinated tranches together, " + hit + " / " + (p.m + p.b) + ".",
+         "This expresses the USD" + hit + " million mezzanine loss as a share of the USD" + p.l + " million pool loss, " + hit + " / " + p.l + "."],
+        1, [pro, ans, all, ig, cb, sh],
         ["Losses are absorbed from the bottom of the structure up, so the subordinated tranche takes the first USD" + p.b + " million.",
          "The remaining " + p.l + " - " + p.b + " = USD" + hit + " million falls on the mezzanine tranche.",
-         "Loss to the mezzanine tranche = " + hit + " / " + p.m + " = " + pct(ans, 1) + "."], p.k);
+         "Loss to the mezzanine tranche = " + hit + " / " + p.m + " = " + pct(ans, 1) + "."], p.k, p.j);
     }
   });
 })();
@@ -1080,7 +1170,17 @@ G.add("ec-018", {
   function val(c) { return Number((c.match(/-?[0-9,]*\.?[0-9]+/) || ["NaN"])[0].replace(/,/g, "")); }
   function asc(c) { return c[0] < c[1] && c[1] < c[2]; }
   function build(stem, items, solution, sk) {
-    items = G.keep(items, sk);
+    if (sk == null) items = G.keep(items, 0);
+    else {
+      var a = val(items[0][0]), c = [], t = sk % 3, j = Math.floor(sk / 3), x, y, vx, vy;
+      for (x = 1; x < items.length; x++) for (y = x + 1; y < items.length; y++) {
+        vx = val(items[x][0]); vy = val(items[y][0]);
+        if (vx === a || vy === a || vx === vy) continue;
+        if ((vx > a ? 1 : 0) + (vy > a ? 1 : 0) === 2 - t) c.push([items[0], items[x], items[y]]);
+      }
+      if (!c.length) return { stem: stem, choices: ["", "", ""], answer: 0, distractors: ["", "", ""], solution: solution };
+      items = c[j % c.length];
+    }
     var ch = items.map(function (i) { return i[0]; });
     var ds = items.map(function (i, k) { return k === 0 ? "" : i[1]; });
     var o = G.order(ch, ds, 0, function (i) { return val(ch[i]); });
@@ -1090,10 +1190,10 @@ G.add("ec-018", {
     G.add(id, {
       base: base,
       draw: function (r) {
-        var p, n = 0;
+        var p, n = 0, sk = kw ? r.int(0, 29) : undefined;
         do {
           p = gen(r); n++;
-          if (kw) p.sk = r.pick(kw);
+          if (kw) p.sk = sk;
           if (n > 20000) throw new Error(id + ": no valid draw");
         } while (!((!ok || ok(p)) && asc(make(p).choices.map(val))));
         return p;
@@ -1115,10 +1215,11 @@ G.add("ec-018", {
         [[usd(dep), ""],
          [usd(p.cost / p.life), "This depreciates the full cost, ignoring the residual value that will not be consumed."],
          [usd((p.cost + p.res) / p.life), "This adds the residual value to cost rather than deducting it."],
-         [usd((p.cost - p.res) / (p.life + 1)), "This spreads the depreciable base over " + (p.life + 1) + " years, counting the year of purchase as an extra period."]],
+         [usd((p.cost - p.res) / (p.life + 1)), "This spreads the depreciable base over " + (p.life + 1) + " years, counting the year of purchase as an extra period."],
+         [usd(dep / 12), "This is the monthly charge, " + fix(base, 0) + " / " + p.life + " / 12, rather than the annual one."]],
         ["Straight-line depreciation spreads the depreciable base evenly over the life, and the base is cost less residual value: " + fix(p.cost, 0) + " - " + fix(p.res, 0) + " = " + usd(base) + ".",
          "Divide the base by the useful life of " + YW[p.life] + " years: " + fix(base, 0) + " / " + p.life + " = " + usd(dep) + " a year."], p.sk);
-    }, null, [0, 0, 1, 2]);
+    }, null, true);
 
   /* fs-006 quick ratio */
   reg("fs-006", { cash: 40, rec: 60, inv: 100, pre: 10, cl: 140 },
@@ -1131,16 +1232,17 @@ G.add("ec-018", {
         [[fix(q / p.cl, 2), ""],
          [fix((q + p.inv) / p.cl, 2), "This includes inventory but not prepayments, which is neither the quick ratio nor the current ratio."],
          [fix(ca / p.cl, 2), "This is the current ratio, " + ca + " / " + p.cl + ", which counts every current asset."],
-         [fix(p.cash / p.cl, 2), "This is the cash ratio, " + p.cash + " / " + p.cl + ", which counts cash alone and omits receivables."]],
+         [fix(p.cash / p.cl, 2), "This is the cash ratio, " + p.cash + " / " + p.cl + ", which counts cash alone and omits receivables."],
+         [fix(p.rec / p.cl, 2), "This counts receivables alone, " + p.rec + " / " + p.cl + ", and omits cash."]],
         ["The quick ratio counts only the most liquid current assets, so inventory and prepaid expenses are excluded: quick assets = cash + receivables = " + p.cash + " + " + p.rec + " = USD" + q + "m.",
          "Divide by current liabilities: " + q + " / " + p.cl + " = " + fix(q / p.cl, 2) + "."], p.sk);
     },
-    function (p) { var x = (p.cash + p.rec) / p.cl; return x >= 0.5 && x <= 1.3; }, [0, 0, 1, 2]);
+    function (p) { var x = (p.cash + p.rec) / p.cl; return x >= 0.5 && x <= 1.3; }, true);
 
   /* fs-007 days of inventory on hand */
   reg("fs-007", { rev: 1200, cogs: 900, inv: 150 },
     function (r) {
-      var t = r.step(3, 9, 0.5), inv = r.step(50, 250, 10), cogs = Number((t * inv).toFixed(0)), gp = r.step(50, 400, 10);
+      var t = r.step(3, 9, 0.5), inv = r.step(50, 250, 10), cogs = Number((t * inv).toFixed(0)), gp = r.step(50, 500, 10);
       return { rev: cogs + gp, cogs: cogs, inv: inv };
     },
     function (p) {
@@ -1155,7 +1257,7 @@ G.add("ec-018", {
         ["Inventory turnover uses cost of goods sold, because inventory is carried at cost and not at selling price: " + fix(p.cogs, 0) + " / " + fix(p.inv, 0) + " = " + fix(t, 1) + " times.",
          "Days of inventory on hand is the days in the year divided by turnover: 365 / " + fix(t, 1) + " = " + fix(dio, 1) + ", or about " + Math.round(dio) + " days."], p.sk);
     },
-    function (p) { return p.rev - p.cogs < p.cogs * 0.6 && p.cogs / p.inv <= 9; }, [0, 1, 2, 2]);
+    function (p) { return p.rev - p.cogs < p.cogs * 1.6 && p.cogs / p.inv <= 9; }, true);
 
   /* fs-008 DuPont decomposition */
   function near10(x) { return Math.abs(x * 10 - Math.round(x * 10)) < 1e-9; }
@@ -1169,12 +1271,13 @@ G.add("ec-018", {
         [[fix(roe, 1) + "%", ""],
          [fix(roa, 1) + "%", "This is return on assets, margin times turnover, before the leverage multiplier."],
          [fix(p.mar * p.lev, 1) + "%", "This multiplies the margin by leverage alone and omits asset turnover."],
-         [fix(roa * (1 + p.lev), 1) + "%", "This treats the leverage ratio as debt to equity, multiplying return on assets by 1 + " + fix(p.lev, 1) + "."]],
+         [fix(roa * (1 + p.lev), 1) + "%", "This treats the leverage ratio as debt to equity, multiplying return on assets by 1 + " + fix(p.lev, 1) + "."],
+         [fix(p.mar * (1 + p.lev), 1) + "%", "This omits asset turnover and treats the leverage ratio as debt to equity, " + fix(p.mar, 1) + "% × (1 + " + fix(p.lev, 1) + ")."]],
         ["The DuPont decomposition multiplies margin, asset turnover and leverage: ROE = " + fix(p.mar, 1) + "% × " + fix(p.t, 2) + " × " + fix(p.lev, 1) + ".",
          "Margin times turnover gives return on assets: " + fix(p.mar, 1) + "% × " + fix(p.t, 2) + " = " + fix(roa, 1) + "%.",
          "Leverage scales return on assets up to return on equity: " + fix(roa, 1) + "% × " + fix(p.lev, 1) + " = " + fix(roe, 1) + "%."], p.sk);
     },
-    function (p) { return near10(p.mar * p.t) && near10(p.mar * p.t * p.lev); }, [0, 0, 1, 2]);
+    function (p) { return near10(p.mar * p.t) && near10(p.mar * p.t * p.lev); }, true);
 
   /* fs-009 cash flow from operations, indirect method */
   reg("fs-009", { ni: 500, dep: 100, ar: 80, ap: 30 },
@@ -1187,16 +1290,17 @@ G.add("ec-018", {
         [["USD" + s3 + "m", ""],
          ["USD" + (s1 - p.ar - p.ap) + "m", "This subtracts the payables increase as well as the receivables increase, " + s1 + " - " + p.ar + " - " + p.ap + "."],
          ["USD" + (p.ni - p.ar + p.ap) + "m", "This omits the depreciation add-back, " + p.ni + " - " + p.ar + " + " + p.ap + "."],
-         ["USD" + (s1 + p.ar + p.ap) + "m", "This adds the receivables increase instead of deducting it, " + s1 + " + " + p.ar + " + " + p.ap + "."]],
+         ["USD" + (s1 + p.ar + p.ap) + "m", "This adds the receivables increase instead of deducting it, " + s1 + " + " + p.ar + " + " + p.ap + "."],
+         ["USD" + (s1 + p.ap) + "m", "This leaves the receivables increase out, " + s1 + " + " + p.ap + "."]],
         ["Start from net income and add back the non-cash depreciation charge, because it reduced income without using cash: " + p.ni + " + " + p.dep + " = USD" + s1 + "m.",
          "An increase in receivables means sales not yet collected, so cash is lower: " + s1 + " - " + p.ar + " = USD" + s2 + "m.",
          "An increase in payables means costs not yet paid, so cash is higher: " + s2 + " + " + p.ap + " = USD" + s3 + "m."], p.sk);
-    }, null, [0, 0, 1, 2]);
+    }, null, true);
 
   /* fs-014 weighted average shares */
-  var ISSUE = { 3: ["1 October", "one quarter", "three quarters", "nine"], 9: ["1 April", "three quarters", "one quarter", "three"] };
+  var ISSUE = { 3: ["1 October", "one quarter", "three quarters", "nine"], 4: ["1 September", "one third", "two thirds", "eight"], 5: ["1 August", "five twelfths", "seven twelfths", "seven"] };
   reg("fs-014", { open: 1000000, add: 300000, k: 3 },
-    function (r) { return { open: r.step(500000, 3000000, 100000), add: r.step(100000, 900000, 100000), k: r.pick([3, 9]) }; },
+    function (r) { return { open: r.step(500000, 3000000, 100000), add: r.step(100000, 900000, 100000), k: r.pick([3, 4, 5]) }; },
     function (p) {
       var I = ISSUE[p.k], part = p.add * p.k / 12, wa = p.open + part;
       return build(
@@ -1204,11 +1308,14 @@ G.add("ec-018", {
         ". Its weighted average number of shares outstanding for the year is closest to:",
         [[fix(wa, 0), ""],
          [fix(p.open + p.add * (12 - p.k) / 12, 0), "This weights the new shares by " + I[2] + " of the year rather than " + I[1] + "."],
-         [fix(p.open + p.add, 0), "This is the closing share count, which ignores that the new shares were absent for " + I[3] + " months."]],
+         [fix(p.open + p.add, 0), "This is the closing share count, which ignores that the new shares were absent for " + I[3] + " months."],
+         [fix(p.open, 0), "This is the opening share count, which ignores the new shares."],
+         [fix(p.open + p.add / 2, 0), "This averages the opening and closing share counts, giving the new shares a weight of one half."],
+         [fix(p.open + p.add * (p.k - 1) / 12, 0), "This counts the new shares for " + (p.k - 1) + " months, leaving out the month of issue."]],
         ["The " + fix(p.open, 0) + " opening shares are outstanding all year, so they carry a weight of 1.",
          "The " + fix(p.add, 0) + " new shares issued on " + I[0] + " are outstanding for " + p.k + " of 12 months, so they carry a weight of " + p.k + "/12: " + fix(p.add, 0) + " × " + p.k + "/12 = " + fix(part, 0) + ".",
-         "Weighted average shares = " + fix(p.open, 0) + " + " + fix(part, 0) + " = " + fix(wa, 0) + "."]);
-    });
+         "Weighted average shares = " + fix(p.open, 0) + " + " + fix(part, 0) + " = " + fix(wa, 0) + "."], p.sk);
+    }, null, true);
 
   /* fs-015 diluted EPS */
   reg("fs-015", { ni: 10.0, pref: 1.0, sh: 4000000, opt: 200000 },
@@ -1221,11 +1328,12 @@ G.add("ec-018", {
         [["USD" + fix(ear * 1e6 / dsh, 2), ""],
          ["USD" + fix(ear * 1e6 / p.sh, 2), "This is basic earnings per share, " + fix(ear, 1) + "m / " + mm(p.sh) + "m, before the options are counted."],
          ["USD" + fix(p.ni * 1e6 / dsh, 2), "This omits the preferred dividend, dividing " + fix(p.ni, 1) + "m by " + mm(dsh) + "m. Preferred dividends are not available to ordinary shareholders."],
-         ["USD" + fix(p.ni * 1e6 / dsh - p.pref, 2), "This deducts the preferred dividend as USD" + fix(p.pref, 1) + " per share rather than USD" + fix(p.pref, 1) + "m in total."]],
+         ["USD" + fix(p.ni * 1e6 / dsh - p.pref, 2), "This deducts the preferred dividend as USD" + fix(p.pref, 1) + " per share rather than USD" + fix(p.pref, 1) + "m in total."],
+         ["USD" + fix(ear * 1e6 / p.sh * (1 - p.opt / p.sh), 2), "This cuts basic earnings per share by the option shares as a proportion of the share count, " + fix(p.opt, 0) + " / " + fix(p.sh, 0) + "."]],
         ["Preferred dividends are not available to ordinary shareholders, so deduct them from net income: " + fix(p.ni, 1) + " - " + fix(p.pref, 1) + " = USD" + fix(ear, 1) + "m.",
          "The in-the-money options add shares to the denominator: " + fix(p.sh, 0) + " + " + fix(p.opt, 0) + " = " + fix(dsh, 0) + ".",
          "Diluted EPS = " + fix(ear, 1) + "m / " + mm(dsh) + "m = USD" + fix(ear * 1e6 / dsh, 2) + "."], p.sk);
-    }, function (p) { return p.ni * 1e6 / (p.sh + p.opt) - p.pref > 0.1; }, [0, 0, 1, 2]);
+    }, function (p) { return p.ni * 1e6 / (p.sh + p.opt) - p.pref > 0.1; }, true);
 
   /* fs-021 retained earnings roll-forward */
   reg("fs-021", { open: 420, ni: 85, div: 30 },
@@ -1237,10 +1345,11 @@ G.add("ec-018", {
         [["USD" + (p.open + p.ni - p.div) + "m", ""],
          ["USD" + (p.open + p.ni) + "m", "This omits the dividend, which is a distribution out of retained earnings."],
          ["USD" + (p.open + p.ni + p.div) + "m", "This adds the dividend rather than deducting it."],
-         ["USD" + (p.open - p.div) + "m", "This leaves net income out, deducting the dividend from the opening balance only."]],
+         ["USD" + (p.open - p.div) + "m", "This leaves net income out, deducting the dividend from the opening balance only."],
+         ["USD" + (p.ni - p.div) + "m", "This leaves the opening balance out, reporting the year's net income less dividends."]],
         ["Closing retained earnings = opening + net income - dividends, because profit adds to retained earnings and dividends distribute part of it away.",
          "Substitute: " + p.open + " + " + p.ni + " - " + p.div + " = USD" + (p.open + p.ni - p.div) + "m."], p.sk);
-    }, null, [0, 0, 1, 2]);
+    }, null, true);
 
   /* fs-024 inventory from days on hand */
   reg("fs-024", { rv: 1000, c: 60, d: 73 },
@@ -1252,12 +1361,14 @@ G.add("ec-018", {
           p.d + ", measured on cost of sales, using a 365-day year. Forecast inventory at year end is closest to:",
         [[u(cs * p.d / 365), ""],
          [u(gp * p.d / 365), "This applies the days to gross profit, " + fix(gp, 1) + " × " + p.d + " / 365, rather than to cost of sales."],
-         [u(p.rv * p.d / 365), "This applies the days to revenue, " + fix(p.rv, 0) + " × " + p.d + " / 365, though the days are measured on cost of sales."]],
+         [u(p.rv * p.d / 365), "This applies the days to revenue, " + fix(p.rv, 0) + " × " + p.d + " / 365, though the days are measured on cost of sales."],
+         [u(p.rv / (p.c / 100) * p.d / 365), "This divides revenue by the cost percentage instead of multiplying, " + fix(p.rv, 0) + " / " + p.c + "%."],
+         [u(gp * p.c / 100 * p.d / 365), "This takes the cost percentage of gross profit rather than of revenue."]],
         ["Inventory = cost of sales × days of inventory on hand / 365, because the days are measured on cost of sales.",
          "Cost of sales = " + p.c + "% × " + fix(p.rv, 0) + " = USD" + fix(cs, 1) + " million.",
-         "Inventory = " + fix(cs, 1) + " × " + p.d + " / 365 = " + u(cs * p.d / 365) + "."]);
+         "Inventory = " + fix(cs, 1) + " × " + p.d + " / 365 = " + u(cs * p.d / 365) + "."], p.sk);
     },
-    function (p) { return p.c !== 50; });
+    function (p) { return p.c !== 50; }, true);
 })();
 /* Portfolio management generators. */
 (function () {
@@ -1271,7 +1382,17 @@ G.add("ec-018", {
   function asc(c) { return c[0] < c[1] && c[1] < c[2]; }
   function near(x, k) { return Math.abs(x * k - Math.round(x * k)) < 1e-7; }
   function build(stem, items, solution, sk) {
-    items = G.keep(items, sk);
+    if (sk == null) items = G.keep(items, 0);
+    else {
+      var a = val(items[0][0]), c = [], t = sk % 3, j = Math.floor(sk / 3), x, y, vx, vy;
+      for (x = 1; x < items.length; x++) for (y = x + 1; y < items.length; y++) {
+        vx = val(items[x][0]); vy = val(items[y][0]);
+        if (vx === a || vy === a || vx === vy) continue;
+        if ((vx > a ? 1 : 0) + (vy > a ? 1 : 0) === 2 - t) c.push([items[0], items[x], items[y]]);
+      }
+      if (!c.length) return { stem: stem, choices: ["", "", ""], answer: 0, distractors: ["", "", ""], solution: solution };
+      items = c[j % c.length];
+    }
     var ch = items.map(function (i) { return i[0]; });
     var ds = items.map(function (i, k) { return k === 0 ? "" : i[1]; });
     var o = G.order(ch, ds, 0, function (i) { return val(ch[i]); });
@@ -1281,10 +1402,10 @@ G.add("ec-018", {
     G.add(id, {
       base: base,
       draw: function (r) {
-        var p, n = 0;
+        var p, n = 0, sk = kw ? r.int(0, 29) : undefined;
         do {
           p = gen(r); n++;
-          if (kw) p.sk = r.pick(kw);
+          if (kw) p.sk = sk;
           if (n > 20000) throw new Error(id + ": no valid draw");
         } while (!((!ok || ok(p)) && asc(make(p).choices.map(val))));
         return p;
@@ -1303,12 +1424,15 @@ G.add("ec-018", {
         ". The required return on the share under the capital asset pricing model is closest to:",
         [[pct(ans, 2), ""],
          [pct(sum, 2), "This omits the beta adjustment, simply adding the premium to the risk-free rate."],
-         [pct(prem, 2), "This omits the risk-free rate, leaving beta × premium alone, " + fix(p.beta, 2) + " × " + fix(p.erp, 1) + "%."]],
+         [pct(prem, 2), "This omits the risk-free rate, leaving beta × premium alone, " + fix(p.beta, 2) + " × " + fix(p.erp, 1) + "%."],
+         [pct(p.rf + p.beta * (p.erp - p.rf), 2), "This treats the equity risk premium as the market return and deducts the risk-free rate from it, " + fix(p.rf, 1) + "% + " + fix(p.beta, 2) + " × (" + fix(p.erp, 1) + "% - " + fix(p.rf, 1) + "%)."],
+         [pct(p.beta * (p.rf + p.erp), 2), "This applies beta to the risk-free rate as well as the premium, " + fix(p.beta, 2) + " × (" + fix(p.rf, 1) + "% + " + fix(p.erp, 1) + "%)."],
+         [pct(p.beta * p.rf + p.erp, 2), "This applies beta to the risk-free rate instead of the premium, " + fix(p.beta, 2) + " × " + fix(p.rf, 1) + "% + " + fix(p.erp, 1) + "%."]],
         ["CAPM: required return = risk-free rate + beta × equity risk premium.",
          "Beta applies to the premium only: " + fix(p.beta, 2) + " × " + fix(p.erp, 1) + "% = " + fix(prem, 1) + "%.",
-         "Add the risk-free rate: " + fix(p.rf, 1) + "% + " + fix(prem, 1) + "% = " + pct(ans, 2) + ". The answer is " + pct(ans, 2) + "."]);
+         "Add the risk-free rate: " + fix(p.rf, 1) + "% + " + fix(prem, 1) + "% = " + pct(ans, 2) + ". The answer is " + pct(ans, 2) + "."], p.sk);
     },
-    function (p) { return Math.abs(p.beta - 1) > 0.04 && near(p.beta * p.erp, 10); });
+    function (p) { return Math.abs(p.beta - 1) > 0.04 && near(p.beta * p.erp, 10); }, true);
 
   /* pm-002 two asset portfolio standard deviation */
   reg("pm-002", { w1: 0.6, s1: 20, s2: 10, rho: 0.30 },
@@ -1322,14 +1446,15 @@ G.add("ec-018", {
         [[pct(Math.sqrt(v), 2), ""],
          [pct(Math.sqrt(a + b), 2), "This assumes zero correlation, dropping the covariance term: the square root of " + tr(a + b, 0) + "."],
          [pct(p.w1 * p.s1 + w2 * p.s2, 2), "This is the weighted average of the two standard deviations, which holds only at a correlation of exactly one."],
-         [pct(Math.sqrt(a + b - c), 2), "This subtracts the covariance term instead of adding it."]],
+         [pct(Math.sqrt(a + b - c), 2), "This subtracts the covariance term instead of adding it."],
+         [pct(Math.sqrt(a + b + 2 * p.rho * p.s1 * p.s2), 2), "This leaves the weights out of the covariance term, 2 × " + fix(p.rho, 2) + " × " + p.s1 + " × " + p.s2 + "."]],
         ["Portfolio variance = w1^2 s1^2 + w2^2 s2^2 + 2 w1 w2 rho s1 s2, because the correlation term captures the covariance.",
          "Asset 1 term: " + tr(p.w1, 1) + "^2 × " + p.s1 + "^2 = " + fix(p.w1 * p.w1, 2) + " × " + p.s1 * p.s1 + " = " + tr(a, 0) + ".",
          "Asset 2 term: " + tr(w2, 1) + "^2 × " + p.s2 + "^2 = " + fix(w2 * w2, 2) + " × " + p.s2 * p.s2 + " = " + tr(b, 0) + ".",
          "Covariance term: 2 × " + tr(p.w1, 1) + " × " + tr(w2, 1) + " × " + fix(p.rho, 2) + " × " + p.s1 + " × " + p.s2 + " = " + tr(c, 1) + ".",
          "Variance = " + tr(a, 0) + " + " + tr(b, 0) + " + " + tr(c, 1) + " = " + tr(v, 1) + ".",
          "Standard deviation = sqrt(" + tr(v, 1) + ") = " + pct(Math.sqrt(v), 2) + ". The answer is " + pct(Math.sqrt(v), 2) + "."], p.sk);
-    }, null, [0, 1, 1, 2]);
+    }, null, true);
 
   /* pm-004 Sharpe ratio */
   reg("pm-004", { ret: 12.0, sd: 15.0, rf: 3.0 },
@@ -1341,12 +1466,13 @@ G.add("ec-018", {
         [[fix(ex / p.sd, 2), ""],
          [fix(p.rf / p.sd, 2), "This divides the risk-free rate by the standard deviation, or otherwise omits the portfolio return."],
          [fix(p.ret / p.sd, 2), "This divides the total return rather than the excess return by standard deviation, " + fix(p.ret, 1) + " / " + fix(p.sd, 1) + "."],
-         [fix(ex / (p.sd * p.sd), 2), "This divides the excess return by variance rather than standard deviation, " + fix(ex, 1) + " / " + fix(p.sd, 1) + "^2."]],
+         [fix(ex / (p.sd * p.sd), 2), "This divides the excess return by variance rather than standard deviation, " + fix(ex, 1) + " / " + fix(p.sd, 1) + "^2."],
+         [fix((p.ret + p.rf) / p.sd, 2), "This adds the risk-free rate to the return instead of deducting it, " + fix(p.ret + p.rf, 1) + " / " + fix(p.sd, 1) + "."]],
         ["Sharpe ratio = (portfolio return - risk-free rate) / portfolio standard deviation.",
          "Excess return: " + pct(p.ret, 1) + " - " + pct(p.rf, 1) + " = " + pct(ex, 1) + ".",
          fix(ex, 1) + " / " + fix(p.sd, 1) + " = " + fix(ex / p.sd, 2) + ". The answer is " + fix(ex / p.sd, 2) + "."], p.sk);
     },
-    function (p) { return p.ret - p.rf >= 3; }, [0, 1, 1, 2]);
+    function (p) { return p.ret - p.rf >= 3 && p.ret - p.rf > p.rf; }, true);
 
   /* pm-005 portfolio beta */
   reg("pm-005", { w: 0.4, b1: 1.4, b2: 0.8 },
@@ -1358,13 +1484,16 @@ G.add("ec-018", {
         ". The portfolio beta is closest to:",
         [[fix(bp, 2), ""],
          [fix((p.b1 + p.b2) / 2, 2), "This is the simple average of the two betas, which would apply only at equal weights."],
-         [fix(p.b1 + p.b2, 2), "This sums the two betas without weighting them."]],
+         [fix(p.b1 + p.b2, 2), "This sums the two betas without weighting them."],
+         [fix(t1 + p.b2, 2), "This weights the first fund but takes the second beta in full, " + fix(t1, 2) + " + " + fix(p.b2, 2) + "."],
+         [fix(t1, 2), "This counts the first fund alone, " + fix(p.w, 2) + " × " + fix(p.b1, 2) + ", and leaves out the second."],
+         [fix(t2, 2), "This counts the second fund alone, " + fix(w2, 2) + " × " + fix(p.b2, 2) + ", and leaves out the first."]],
         ["Portfolio beta is the weighted average of the component betas, because beta is linear in weights and needs no correlation term.",
          "Fund 1: " + fix(p.w, 2) + " × " + fix(p.b1, 2) + " = " + fix(t1, 2) + ".",
          "Fund 2: " + fix(w2, 2) + " × " + fix(p.b2, 2) + " = " + fix(t2, 2) + ".",
-         "Sum: " + fix(t1, 2) + " + " + fix(t2, 2) + " = " + fix(bp, 2) + ". The answer is " + fix(bp, 2) + "."]);
+         "Sum: " + fix(t1, 2) + " + " + fix(t2, 2) + " = " + fix(bp, 2) + ". The answer is " + fix(bp, 2) + "."], p.sk);
     },
-    function (p) { return Math.abs(p.w - 0.5) > 0.05 && Math.abs(p.b1 - p.b2) >= 0.3; });
+    function (p) { return Math.abs(p.w - 0.5) > 0.05 && Math.abs(p.b1 - p.b2) >= 0.3; }, true);
 
   /* pm-006 Treynor ratio */
   reg("pm-006", { ret: 12.0, beta: 1.20, rf: 3.0 },
@@ -1375,15 +1504,17 @@ G.add("ec-018", {
         "A portfolio returns " + pct(p.ret, 1) + " and has a beta of " + fix(p.beta, 2) + ". The risk-free rate is " + pct(p.rf, 1) + ". Its Treynor ratio is closest to:",
         [[fix(ex / p.beta, 3), ""],
          [fix(R / p.beta, 3), "This divides the total return by beta, " + tr(R, 2) + " / " + fix(p.beta, 2) + ", rather than the excess return."],
-         [fix(ex * p.beta, 3), "This multiplies the excess return by beta, " + tr(ex, 2) + " × " + fix(p.beta, 2) + ", rather than dividing."]],
+         [fix(ex * p.beta, 3), "This multiplies the excess return by beta, " + tr(ex, 2) + " × " + fix(p.beta, 2) + ", rather than dividing."],
+         [fix(p.rf / 100 / p.beta, 3), "This divides the risk-free rate by beta, " + tr(p.rf / 100, 2) + " / " + fix(p.beta, 2) + ", and omits the portfolio return."],
+         [fix(p.beta / ex, 3), "This inverts the ratio, " + fix(p.beta, 2) + " / " + tr(ex, 2) + "."]],
         ["Treynor ratio = (portfolio return - risk-free rate) / beta.",
          "Excess return: " + tr(R, 2) + " - " + tr(p.rf / 100, 2) + " = " + tr(ex, 2) + ".",
-         tr(ex, 2) + " / " + fix(p.beta, 2) + " = " + fix(ex / p.beta, 3) + ". The answer is " + fix(ex / p.beta, 3) + "."]);
+         tr(ex, 2) + " / " + fix(p.beta, 2) + " = " + fix(ex / p.beta, 3) + ". The answer is " + fix(ex / p.beta, 3) + "."], p.sk);
     },
     function (p) {
       var ex = (p.ret - p.rf) / 100, a = p.ret / 100 / p.beta, b = ex * p.beta;
-      return Math.abs(a - b) >= 0.003;
-    });
+      return Math.abs(a - b) >= 0.003 && p.ret - p.rf > p.rf;
+    }, true);
 
   /* pm-010 capital allocation line */
   reg("pm-010", { w: 0.7, er: 11.0, sd: 18, rf: 3.0 },
@@ -1395,11 +1526,13 @@ G.add("ec-018", {
         ", and " + fix(wr * 100, 0) + "% in the risk-free asset at " + pct(p.rf, 1) + ". The standard deviation of the combined holding is closest to:",
         [[pct(p.w * p.sd, 1), ""],
          [pct(wr * p.sd, 1), "This weights the risky portfolio at " + fix(wr * 100, 0) + "% rather than " + fix(p.w * 100, 0) + "%, " + fix(wr, 2) + " × " + fix(p.sd, 1) + "%."],
-         [pct(p.w * p.w * p.sd, 1), "This squares the risky weight, " + fix(p.w, 2) + "^2 × " + fix(p.sd, 1) + "%, as if the weighting applied to variance."]],
+         [pct(p.w * p.w * p.sd, 1), "This squares the risky weight, " + fix(p.w, 2) + "^2 × " + fix(p.sd, 1) + "%, as if the weighting applied to variance."],
+         [pct(p.sd, 1), "This ignores the risk-free holding and quotes the standard deviation of the risky portfolio on its own."],
+         [pct(p.w * p.sd + wr * p.rf, 1), "This weights the risk-free rate into the standard deviation as if it were a volatility, " + fix(p.w, 2) + " × " + fix(p.sd, 1) + "% + " + fix(wr, 2) + " × " + fix(p.rf, 1) + "%."]],
         ["The risk-free asset has zero volatility and zero covariance with the risky portfolio, so portfolio standard deviation = risky weight × risky standard deviation.",
-         "Substitute: " + fix(p.w, 2) + " × " + fix(p.sd, 1) + "% = " + pct(p.w * p.sd, 1) + ". The answer is " + pct(p.w * p.sd, 1) + "."]);
+         "Substitute: " + fix(p.w, 2) + " × " + fix(p.sd, 1) + "% = " + pct(p.w * p.sd, 1) + ". The answer is " + pct(p.w * p.sd, 1) + "."], p.sk);
     },
-    function (p) { return Math.abs(p.w - 0.5) > 0.05; });
+    function (p) { return Math.abs(p.w - 0.5) > 0.05; }, true);
 })();
 /* Quantitative methods generators. */
 (function () {
@@ -1412,9 +1545,28 @@ G.add("ec-018", {
   function rd(x, dp) { var k = Math.pow(10, dp); return Math.round(x * k) / k; }
   function val(c) { return Number((c.match(/-?[0-9,]*\.?[0-9]+/) || ["NaN"])[0].replace(/,/g, "")); }
   function asc(c) { return c[0] < c[1] && c[1] < c[2]; }
-  var K;
+  var P, BAD;
+  function pairOf(items) {
+    if (P.k == null) return G.keep(items, 0);
+    var a = val(items[0][0]), up = [], dn = [], pairs = [], i, j, x, y;
+    for (i = 1; i < items.length; i++) {
+      x = val(items[i][0]);
+      if (x > a) up.push(i); else if (x < a) dn.push(i);
+    }
+    function add(u, v) {
+      if (items[u][0] !== items[v][0] && val(items[u][0]) !== val(items[v][0])) pairs.push([u, v]);
+    }
+    if (P.k === 1) { for (i = 0; i < up.length; i++) for (j = 0; j < dn.length; j++) add(up[i], dn[j]); }
+    else {
+      var s = P.k === 0 ? up : dn;
+      for (i = 0; i < s.length; i++) for (j = i + 1; j < s.length; j++) add(s[i], s[j]);
+    }
+    if (!pairs.length) { BAD = true; return items.slice(0, 3); }
+    var q = pairs[(P.j || 0) % pairs.length];
+    return [items[0], items[q[0]], items[q[1]]];
+  }
   function build(stem, items, solution) {
-    items = G.keep(items, K);
+    items = pairOf(items);
     var ch = items.map(function (i) { return i[0]; });
     var ds = items.map(function (i, k) { return k === 0 ? "" : i[1]; });
     var o = G.order(ch, ds, 0, function (i) { return val(ch[i]); });
@@ -1422,7 +1574,7 @@ G.add("ec-018", {
   }
   function reg(id, base, gen, make, ok) {
     var raw = make;
-    make = function (p) { K = p.k; return raw(p); };
+    make = function (p) { P = p; return raw(p); };
     G.add(id, {
       base: base,
       draw: function (r) {
@@ -1430,7 +1582,8 @@ G.add("ec-018", {
         do {
           p = gen(r); n++;
           if (n > 20000) throw new Error(id + ": no valid draw");
-        } while (!((!ok || ok(p)) && asc(make(p).choices.map(val))));
+          BAD = false;
+        } while (!((!ok || ok(p)) && asc(make(p).choices.map(val)) && !BAD));
         return p;
       },
       make: make
@@ -1441,7 +1594,7 @@ G.add("ec-018", {
   reg("qm-002", { p0: 50, div: 2, p1: 54 },
     function (r) {
       var p0 = r.pick([20, 25, 40, 50, 80, 100]), hpr = r.step(0.06, 0.18, 0.01), div = r.step(0.5, 3, 0.5);
-      return { p0: p0, div: div, p1: Number((p0 * hpr + p0 - div).toFixed(2)), k: r.pick([0, 0, 1, 2]) };
+      return { p0: p0, div: div, p1: Number((p0 * hpr + p0 - div).toFixed(2)), k: r.int(0, 2), j: r.int(0, 11) };
     },
     function (p) {
       var num = Number((p.p1 - p.p0 + p.div).toFixed(2)), hpr = num / p.p0;
@@ -1453,7 +1606,8 @@ G.add("ec-018", {
         [[pct(cc * 100, 2), ""],
          [pct(hpr * 100, 2), "This is the holding period return itself, before converting to a continuously compounded basis."],
          [pct((Math.exp(hpr) - 1) * 100, 2), "This is exp(" + fix(hpr, 2) + ") - 1, which converts in the wrong direction."],
-         [pct(Math.log(1 + (p.p1 - p.p0) / p.p0) * 100, 2), "This leaves the dividend out of the holding period return before taking the logarithm."]],
+         [pct(Math.log(1 + (p.p1 - p.p0) / p.p0) * 100, 2), "This leaves the dividend out of the holding period return before taking the logarithm."],
+         [pct(Math.log(1 + (p.p1 - p.p0 - p.div) / p.p0) * 100, 2), "This subtracts the dividend from the price change instead of adding it before taking the logarithm."]],
         ["Holding period return = (ending price - beginning price + dividend) / beginning price.",
          "Substitute: (" + fix(p.p1, 2) + " - " + fix(p.p0, 2) + " + " + fix(p.div, 2) + ") / " + fix(p.p0, 2) + " = " +
            fix(num, 2) + " / " + fix(p.p0, 2) + " = " + fix(hpr, 2) + ", or " + pct(hpr * 100, 2) + ".",
@@ -1466,7 +1620,7 @@ G.add("ec-018", {
   reg("qm-003", { n: 100, mean: 6.5, sd: 2.0, mu: 6.0 },
     function (r) {
       var mu = r.step(4, 8, 0.5);
-      return { n: r.pick([25, 100, 400]), mean: Number((mu + r.step(0.2, 1.0, 0.1)).toFixed(1)), sd: r.step(1, 4, 0.5), mu: mu, k: r.pick([0, 1, 1, 2]) };
+      return { n: r.pick([25, 100, 400]), mean: Number((mu + r.step(0.2, 1.0, 0.1)).toFixed(1)), sd: r.step(1, 4, 0.5), mu: mu, k: r.int(0, 2), j: r.int(0, 11) };
     },
     function (p) {
       var sq = FOLD[p.n][1], se = p.sd / sq, diff = Number((p.mean - p.mu).toFixed(1)), t = diff / se;
@@ -1476,7 +1630,8 @@ G.add("ec-018", {
         [[fix(t, 2), ""],
          [fix(diff / p.sd, 2), "This divides by the sample standard deviation rather than the standard error, omitting the square root of the sample size."],
          [fix(t * sq, 2), "This divides by a standard error expressed in the wrong units, inflating the statistic " + FOLD[p.n][0] + "fold."],
-         [fix(diff / (p.sd * sq), 2), "This multiplies the standard deviation by the square root of the sample size instead of dividing."]],
+         [fix(diff / (p.sd * sq), 2), "This multiplies the standard deviation by the square root of the sample size instead of dividing."],
+         [fix(p.mean * sq / p.sd, 2), "This divides the sample mean, rather than its difference from the hypothesised mean, by the standard error."]],
         ["Test statistic = (sample mean - hypothesised mean) / standard error.",
          "Standard error = sample standard deviation / sqrt(n) = " + pct(p.sd, 1) + " / sqrt(" + p.n + ") = " + pct(p.sd, 1) + " / " + sq + " = " + tr(se, 1) + "%" + ".",
          "Numerator: " + pct(p.mean, 1) + " - " + pct(p.mu, 1) + " = " + pct(diff, 1) + ".",
@@ -1490,14 +1645,17 @@ G.add("ec-018", {
   /* qm-004 effective annual rate */
   var COMP = { 2: ["semiannually", "semiannual"], 4: ["quarterly", "quarterly"] };
   reg("qm-004", { r: 6.0, m: 4 },
-    function (r) { return { r: r.step(4, 12, 0.5), m: r.pick([2, 4]) }; },
+    function (r) { return { r: r.step(4, 12, 0.5), m: r.pick([2, 4]), k: r.int(0, 2), j: r.int(0, 11) }; },
     function (p) {
       var alt = 6 - p.m, per = p.r / p.m, g = 1 + per / 100, pw = rd(Math.pow(g, p.m), 5), ear = Number((pw - 1).toFixed(5));
       return build(
         "A loan carries a stated annual rate of " + pct(p.r, 1) + " compounded " + COMP[p.m][0] + ". Its effective annual rate is closest to:",
         [[pct(ear * 100, 2), ""],
          [pct(p.r, 2), "This is the stated rate, which ignores compounding within the year."],
-         [pct((Math.pow(1 + p.r / 100 / alt, alt) - 1) * 100, 2), "This compounds " + COMP[alt][0] + ", (1 + " + tr(p.r / 100 / alt, 3, 6) + ")^" + alt + " - 1, rather than " + COMP[p.m][0] + "."]],
+         [pct((Math.pow(1 + p.r / 100 / alt, alt) - 1) * 100, 2), "This compounds " + COMP[alt][0] + ", (1 + " + tr(p.r / 100 / alt, 3, 6) + ")^" + alt + " - 1, rather than " + COMP[p.m][0] + "."],
+         [pct((Math.exp(p.r / 100) - 1) * 100, 2), "This applies continuous compounding, exp(" + tr(p.r / 100, 3, 4) + ") - 1, rather than " + COMP[p.m][0] + " compounding."],
+         [pct((Math.pow(1 + p.r / 1200, 12) - 1) * 100, 2), "This compounds monthly, (1 + " + tr(p.r / 1200, 3, 6) + ")^12 - 1, rather than " + COMP[p.m][0] + "."],
+         [pct(per, 2), "This is the periodic rate, " + pct(p.r, 1) + " / " + p.m + ", which has not been annualised."]],
         ["Periodic rate = stated rate / compounding periods = " + pct(p.r, 1) + " / " + p.m + " = " + tr(per, 1) + "%" + ".",
          "Effective annual rate = (1 + periodic rate)^periods - 1 = (" + tr(g, 3, 6) + ")^" + p.m + " - 1.",
          "(" + tr(g, 3, 6) + ")^" + p.m + " = " + fix(pw, 5) + ", so the rate is " + fix(ear, 5) + ", or " + pct(ear * 100, 2) + ". The answer is " + pct(ear * 100, 2) + "."]);
@@ -1507,7 +1665,7 @@ G.add("ec-018", {
   /* qm-005 present value of an ordinary annuity */
   var NW = { 5: "five", 6: "six", 7: "seven", 8: "eight", 10: "ten", 12: "twelve", 15: "fifteen", 20: "twenty" };
   reg("qm-005", { pmt: 5000, r: 6.0, n: 10 },
-    function (r) { return { pmt: r.step(2000, 10000, 500), r: r.step(3, 9, 0.5), n: r.pick([5, 6, 7, 8, 10, 12, 15, 20]), k: r.pick([0, 0, 1, 2]) }; },
+    function (r) { return { pmt: r.step(2000, 10000, 500), r: r.step(3, 9, 0.5), n: r.pick([5, 6, 7, 8, 10, 12, 15, 20]), k: r.int(0, 2), j: r.int(0, 11) }; },
     function (p) {
       var i = p.r / 100, f = Math.pow(1 + i, -p.n), af = rd((1 - f) / i, 4), pv = Math.round(p.pmt * (1 - f) / i);
       var due = Math.round(pv * (1 + i));
@@ -1517,7 +1675,8 @@ G.add("ec-018", {
         [["USD" + fix(pv, 0), ""],
          ["USD" + fix(due, 0), "This is the annuity due value, " + fix(pv, 0) + " × " + tr(1 + i, 2) + ", which assumes the first payment arrives today rather than in a year."],
          ["USD" + fix(p.pmt * p.n, 0), "This is the sum of the undiscounted payments."],
-         ["USD" + fix(Math.round(p.pmt * (1 - Math.pow(1 + i, 1 - p.n)) / i), 0), "This uses " + (p.n - 1) + " payment periods in the annuity factor, dropping the final payment."]],
+         ["USD" + fix(Math.round(p.pmt * (1 - Math.pow(1 + i, 1 - p.n)) / i), 0), "This uses " + (p.n - 1) + " payment periods in the annuity factor, dropping the final payment."],
+         ["USD" + fix(Math.round(pv / (1 + i)), 0), "This discounts the ordinary annuity value a further year, as if the first payment arrived in two years."]],
         ["Payments are at each year end, so this is an ordinary annuity: PV = payment × [1 - (1 + r)^-n] / r.",
          "Annuity factor: (" + tr(1 + i, 2) + ")^-" + p.n + " = " + fix(f, 5) + ", so [1 - " + fix(f, 5) + "] / " + tr(i, 2) + " = " + fix(af, 4) + ".",
          "PV = " + fix(p.pmt, 0) + " × " + fix(af, 4) + " = " + fix(pv, 0) + ". The answer is USD" + fix(pv, 0) + "."]);
@@ -1525,7 +1684,7 @@ G.add("ec-018", {
 
   /* qm-006 geometric and arithmetic mean */
   reg("qm-006", { u: 50, d: 50 },
-    function (r) { return { u: r.step(10, 60, 5), d: r.step(10, 60, 5), k: r.pick([0, 1, 2, 2]) }; },
+    function (r) { return { u: r.step(10, 60, 5), d: r.step(10, 60, 5), k: r.int(0, 2), j: r.int(0, 11) }; },
     function (p) {
       var a = 1 + p.u / 100, b = 1 - p.d / 100, w = Number((a * b).toFixed(6)), s = rd(Math.sqrt(w), 4);
       return build(
@@ -1533,7 +1692,8 @@ G.add("ec-018", {
         [[pct((s - 1) * 100, 1), ""],
          [pct((w - 1) * 100, 1), "This is the cumulative two-year return rather than the annual rate."],
          [pct((p.u - p.d) / 2, 1), "This is the arithmetic mean of the two returns. It always exceeds the geometric mean where returns vary, and it does not tie back to ending wealth."],
-         [pct(s * 100, 1), "This leaves out the subtraction of 1, reporting the two-year growth factor as a return."]],
+         [pct(s * 100, 1), "This leaves out the subtraction of 1, reporting the two-year growth factor as a return."],
+         [pct((2 * w / (a + b) - 1) * 100, 1), "This is the harmonic mean of the two wealth relatives less 1, rather than the geometric mean."]],
         ["Cumulative growth is the product of the wealth relatives: " + fix(a, 2) + " × " + fix(b, 2) + " = " + tr(w, 2) + ".",
          "The compound annual rate is the geometric mean: " + tr(w, 2) + "^(1/2) - 1.",
          "sqrt(" + tr(w, 2) + ") = " + fix(s, 4) + ", so the rate is " + fix(s, 4) + " - 1 = " + pct((s - 1) * 100, 1) + ". The answer is " + pct((s - 1) * 100, 1) + "."]);
@@ -1542,14 +1702,16 @@ G.add("ec-018", {
 
   /* qm-007 coefficient of variation */
   reg("qm-007", { m: 8.0, s: 12.0 },
-    function (r) { var m = r.step(4, 12, 0.5); return { m: m, s: r.step(m + 1, 24, 0.5), k: r.pick([0, 1, 1, 2]) }; },
+    function (r) { var m = r.step(4, 12, 0.5); return { m: m, s: r.step(m + 1, 24, 0.5), k: r.int(0, 2), j: r.int(0, 11) }; },
     function (p) {
       return build(
         "A fund has an average annual return of " + pct(p.m, 1) + " and a standard deviation of returns of " + pct(p.s, 1) + ". Its coefficient of variation is closest to:",
         [[fix(p.s / p.m, 2), ""],
          [fix(p.m / p.s, 2), "This inverts the ratio, dividing the mean by the standard deviation, which is a return-per-unit-of-risk measure rather than the coefficient of variation."],
          [fix(p.s - p.m, 2), "This subtracts rather than divides, or otherwise mixes the two figures. The measure is a simple ratio."],
-         [fix(p.m / (p.s * p.s), 2), "This divides the mean by the variance rather than dividing the standard deviation by the mean."]],
+         [fix(p.m / (p.s * p.s), 2), "This divides the mean by the variance rather than dividing the standard deviation by the mean."],
+         [fix(p.s * p.m, 2), "This multiplies the standard deviation by the mean rather than dividing."],
+         [fix(p.s * p.s / p.m, 2), "This divides the variance by the mean rather than dividing the standard deviation by the mean."]],
         ["Coefficient of variation = standard deviation / mean return.",
          fix(p.s, 1) + " / " + fix(p.m, 1) + " = " + fix(p.s / p.m, 2) + ". The answer is " + fix(p.s / p.m, 2) + "."]);
     });
@@ -1558,7 +1720,7 @@ G.add("ec-018", {
   var RT = { 16: 4, 25: 5, 64: 8, 100: 10, 144: 12 };
   function span(c, w) { return fix(c - w, 2) + "% to " + fix(c + w, 2) + "%"; }
   reg("qm-008", { n: 64, mean: 10.0, sd: 4.0 },
-    function (r) { return { n: r.pick([16, 25, 64, 100, 144]), mean: r.step(6, 14, 0.5), sd: r.step(2, 6, 0.5), k: r.pick([0, 1, 1, 2]) }; },
+    function (r) { return { n: r.pick([16, 25, 64, 100, 144]), mean: r.step(6, 14, 0.5), sd: r.step(2, 6, 0.5), k: r.int(0, 2), j: r.int(0, 11) }; },
     function (p) {
       var sq = RT[p.n], se = p.sd / sq, mg = rd(1.96 * se, 2), wide = rd(1.96 * p.sd, 2);
       return build(
@@ -1567,7 +1729,9 @@ G.add("ec-018", {
         [[span(p.mean, mg), ""],
          [span(p.mean, se), "This uses one standard error either side rather than 1.96 of them, which gives roughly a 68% interval."],
          [span(p.mean, wide), "This uses the sample standard deviation in place of the standard error, so the interval describes the spread of individual observations rather than the precision of the mean."],
-         [span(p.mean, rd(1.96 * p.sd / p.n, 2)), "This divides the standard deviation by n rather than by the square root of n when forming the standard error."]],
+         [span(p.mean, rd(1.96 * p.sd / p.n, 2)), "This divides the standard deviation by n rather than by the square root of n when forming the standard error."],
+         [span(p.mean, rd(2.576 * se, 2)), "This uses the 99% critical value, 2.576, in place of 1.96."],
+         [span(p.mean, rd(1.645 * se, 2)), "This uses the 90% critical value, 1.645, in place of 1.96."]],
         ["Confidence interval = mean +/- critical value × standard error.",
          "Standard error = " + pct(p.sd, 1) + " / sqrt(" + p.n + ") = " + pct(p.sd, 1) + " / " + sq + " = " + tr(se, 1) + "%.",
          "Margin = 1.96 × " + tr(se, 1) + "% = " + fix(mg, 2) + "%.",
@@ -1578,7 +1742,7 @@ G.add("ec-018", {
 
   /* qm-010 total probability */
   reg("qm-010", { pr: 30, d1: 20, d2: 5 },
-    function (r) { return { pr: r.pick([10, 20, 30, 40]), d1: r.step(10, 30, 5), d2: r.step(2, 8, 1), k: r.pick([0, 0, 1, 2]) }; },
+    function (r) { return { pr: r.pick([10, 20, 30, 40]), d1: r.step(10, 30, 5), d2: r.step(2, 8, 1), k: r.int(0, 2), j: r.int(0, 11) }; },
     function (p) {
       var t1 = p.pr * p.d1, t2 = (100 - p.pr) * p.d2, tot = (t1 + t2) / 10000;
       return build(
@@ -1587,7 +1751,8 @@ G.add("ec-018", {
         [[pct(tot * 100, 1), ""],
          [pct((p.d1 + p.d2) / 2, 1), "This is the simple average of the two conditional probabilities, which ignores that the recession scenario carries only " + p.pr + "% weight."],
          [pct(p.d1 + p.d2, 1), "This adds the two conditional probabilities. Probabilities of mutually exclusive scenarios are weighted, not summed."],
-         [pct(t1 / 100, 1), "This is the recession branch alone, " + p.pr + "% × " + p.d1 + "%, and omits the no-recession branch."]],
+         [pct(t1 / 100, 1), "This is the recession branch alone, " + p.pr + "% × " + p.d1 + "%, and omits the no-recession branch."],
+         [pct(t2 / 100, 1), "This is the no-recession branch alone, " + (100 - p.pr) + "% × " + p.d2 + "%, and omits the recession branch."]],
         ["Total probability: P(default) = P(recession) × P(default | recession) + P(no recession) × P(default | no recession).",
          "Recession branch: " + fix(p.pr / 100, 2) + " × " + fix(p.d1 / 100, 2) + " = " + fix(t1 / 10000, 3) + ".",
          "No recession branch: " + fix((100 - p.pr) / 100, 2) + " × " + fix(p.d2 / 100, 2) + " = " + fix(t2 / 10000, 3) + ".",
@@ -1596,7 +1761,7 @@ G.add("ec-018", {
 
   /* qm-011 standard deviation of a discrete distribution */
   reg("qm-011", { q: 25, m: 5, s: 15 },
-    function (r) { return { q: r.pick([20, 25, 30]), m: r.step(2, 8, 1), s: r.pick([10, 15, 20]), k: r.pick([0, 1, 1, 2]) }; },
+    function (r) { return { q: r.pick([20, 25, 30]), m: r.step(2, 8, 1), s: r.pick([10, 15, 20]), k: r.int(0, 2), j: r.int(0, 11) }; },
     function (p) {
       var q = p.q / 100, mid = 1 - 2 * q, up = p.m + p.s, dn = p.s - p.m, s2 = p.s * p.s, v = 2 * q * s2, sd = Math.sqrt(v);
       return build(
@@ -1605,7 +1770,10 @@ G.add("ec-018", {
         [[pct(sd, 2), ""],
          [pct(2 * q * p.s, 2), "This is the probability-weighted absolute deviation rather than the square root of the weighted squared deviations."],
          [pct(Math.sqrt(2 * s2 / 3), 2), "This weights the three outcomes equally and ignores the probabilities: the square root of (" + s2 + " + 0 + " + s2 + ") / 3."],
-         [pct(Math.sqrt(q * s2), 2), "This counts only one of the two tails, the square root of " + fix(q, 2) + " × " + s2 + "."]],
+         [pct(Math.sqrt(q * s2), 2), "This counts only one of the two tails, the square root of " + fix(q, 2) + " × " + s2 + "."],
+         [pct(v, 2), "This is the variance, " + tr(v, 1) + ", and has not been square rooted."],
+         [pct(q * p.s, 2), "This is the absolute deviation of one tail alone, " + fix(q, 2) + " × " + p.s + ", rather than the root of the weighted squared deviations."],
+         [pct(Math.sqrt(v + p.m * p.m), 2), "This measures the squared deviations from zero rather than from the expected return."]],
         ["Expected return = sum of probability × return = " + fix(q, 2) + "(" + up + ") + " + fix(mid, 2) + "(" + p.m + ") + " + fix(q, 2) + "(-" + dn + ") = " +
            tr(q * up, 1) + " + " + tr(mid * p.m, 1) + " - " + tr(q * dn, 1) + " = " + tr(p.m, 1) + "%.",
          "Deviations from the mean: " + p.s + ", 0 and -" + p.s + ".",
@@ -1621,7 +1789,7 @@ G.add("ec-018", {
   }
   var ZW = { "-0.5": "0.5 standard deviations", "-1": "one standard deviation", "-1.5": "1.5 standard deviations" };
   reg("qm-012", { mean: 8, sd: 12, z: -1 },
-    function (r) { return { mean: r.step(4, 12, 1), sd: r.step(6, 16, 2), z: r.pick([-0.5, -1, -1.5]), k: r.int(0, 2) }; },
+    function (r) { return { mean: r.step(4, 12, 1), sd: r.step(6, 16, 2), z: r.pick([-0.5, -1, -1.5]), k: r.int(0, 2), j: r.int(0, 11) }; },
     function (p) {
       var x = Number((p.mean + p.z * p.sd).toFixed(1)), tail = pct(phi(p.z) * 100, 1);
       return build(
@@ -1630,16 +1798,18 @@ G.add("ec-018", {
         [[tail, ""],
          [pct(phi(-2) * 100, 1), "This is the area beyond two standard deviations, which would correspond to a return below negative " + fix(2 * p.sd - p.mean, 0) + "%."],
          [pct((0.5 - phi(p.z)) * 100, 1), "This is the area between the mean and " + ZW[String(p.z)] + " below it, not the tail beyond it."],
-         [pct((1 - phi(p.z)) * 100, 1), "This is the probability of a return above negative " + fix(-x, 1) + "%, the upper tail rather than the lower."]],
+         [pct((1 - phi(p.z)) * 100, 1), "This is the probability of a return above negative " + fix(-x, 1) + "%, the upper tail rather than the lower."],
+         [pct(phi((x - p.mean) / p.mean) * 100, 1), "This standardises using the mean rather than the standard deviation as the divisor."],
+         [pct(2 * phi(p.z) * 100, 1), "This doubles the lower tail probability to give a two-tailed area."]],
         ["Standardise the return: z = (x - mean) / standard deviation.",
          "z = (" + fix(x, 1) + " - " + fix(p.mean, 1) + ") / " + fix(p.sd, 1) + " = " + fix(p.z, 2) + ".",
          "The lower tail beyond z = " + fix(p.z, 2) + " under the normal distribution is about " + tail + ". The answer is " + tail + "."]);
     },
-    function (p) { return p.mean + p.z * p.sd <= -1; });
+    function (p) { return p.mean + p.z * p.sd <= -1 && p.sd > p.mean; });
 
   /* qm-014 coefficient of determination */
   reg("qm-014", { r2: 0.36 },
-    function (r) { return { r2: r.step(0.16, 0.49, 0.01), k: r.pick([0, 0, 1, 2]) }; },
+    function (r) { return { r2: r.step(0.16, 0.49, 0.01), k: r.int(0, 2), j: r.int(0, 11) }; },
     function (p) {
       var rr = Math.sqrt(p.r2);
       return build(
@@ -1648,7 +1818,9 @@ G.add("ec-018", {
         [[fix(rr, 2), ""],
          [fix(p.r2 * p.r2, 2), "This squares the coefficient of determination rather than taking its square root."],
          [fix(p.r2, 2), "This reports the coefficient of determination itself, which is the share of variation explained rather than the correlation."],
-         [fix(Math.sqrt(1 - p.r2), 2), "This takes the square root of the unexplained share of variation, 1 - " + fix(p.r2, 2) + "."]],
+         [fix(Math.sqrt(1 - p.r2), 2), "This takes the square root of the unexplained share of variation, 1 - " + fix(p.r2, 2) + "."],
+         [fix(-rr, 2), "This takes the negative square root, which has the wrong sign for a positive slope coefficient."],
+         [fix(Math.sqrt(p.r2 / (1 - p.r2)), 2), "This takes the square root of explained over unexplained variation, " + fix(p.r2, 2) + " / " + fix(1 - p.r2, 2) + "."]],
         ["In a simple linear regression, R^2 = r^2, so the correlation is the square root of the coefficient of determination.",
          "sqrt(" + fix(p.r2, 2) + ") = " + fix(rr, 2) + ".",
          "The positive slope means the correlation is positive. The answer is " + fix(rr, 2) + "."]);
@@ -1656,7 +1828,7 @@ G.add("ec-018", {
 
   /* qm-015 Bayesian updating */
   reg("qm-015", { p: 40, a: 80, b: 30 },
-    function (r) { return { p: r.step(20, 60, 10), a: r.step(60, 90, 5), b: r.step(10, 40, 5), k: r.pick([0, 1, 2]) }; },
+    function (r) { return { p: r.step(20, 40, 10), a: r.step(60, 90, 5), b: r.step(10, 40, 5), k: r.int(0, 2), j: r.int(0, 11) }; },
     function (p) {
       var joint = p.p * p.a / 100, other = (100 - p.p) * p.b / 100, sig = joint + other, post = joint / sig * 100;
       return build(
@@ -1665,7 +1837,11 @@ G.add("ec-018", {
         [[pct(post, 1), ""],
          [pct(joint, 1), "This is the joint probability of outperforming and a positive signal, before dividing by the probability of a positive signal."],
          [pct(sig, 1), "This is the unconditional probability of a positive signal, " + pct(sig, 1) + ", which is the denominator rather than the updated probability."],
-         [pct(p.a, 1), "This is the probability of a positive signal given outperformance, " + p.a + "%, which is the reverse of the conditional probability required."]],
+         [pct(p.a, 1), "This is the probability of a positive signal given outperformance, " + p.a + "%, which is the reverse of the conditional probability required."],
+         [pct(p.p, 1), "This is the prior probability, which has not been updated for the positive signal."],
+         [pct(p.a / (p.a + p.b) * 100, 1), "This ignores the prior probability, treating outperformance and non-outperformance as equally likely."],
+         [pct(100 - post, 1), "This is the probability that the fund does not outperform given a positive signal."],
+         [pct(p.p + other, 1), "This is the probability of outperforming or a positive signal, a union rather than a conditional probability."]],
         ["Bayes' formula: P(outperform | positive) = P(positive | outperform) × P(outperform) / P(positive).",
          "P(positive) by total probability: " + p.a + "% × " + p.p + "% + " + p.b + "% × " + (100 - p.p) + "% = " + pct(joint, 1) + " + " + pct(other, 1) + " = " + pct(sig, 1) + ".",
          "P(outperform | positive) = " + pct(joint, 1) + " / " + pct(sig, 1) + " = " + pct(post, 1) + "."]);
@@ -1674,7 +1850,7 @@ G.add("ec-018", {
 
   /* qm-019 estimating the CAPM by regression */
   reg("qm-019", { a: 0.2, b: 1.3, m: 2.0 },
-    function (r) { return { a: r.step(0.1, 0.6, 0.1), b: r.step(0.5, 1.8, 0.1), m: r.step(0.5, 4, 0.5) }; },
+    function (r) { return { a: r.step(0.1, 0.6, 0.1), b: r.step(0.5, 1.8, 0.1), m: r.step(0.5, 4, 0.5), k: r.int(0, 2), j: r.int(0, 11) }; },
     function (p) {
       var slope = rd(p.b * p.m, 4), ans = rd(p.a + slope, 4), naive = rd(p.a + p.m, 4);
       return build(
@@ -1682,7 +1858,10 @@ G.add("ec-018", {
           ". If the market's excess return next month is " + fix(p.m, 1) + "%, the predicted excess return on the share is closest to:",
         [[pct(ans, 2), ""],
          [pct(naive, 2), "This adds the intercept to the market's excess return without scaling it by the slope."],
-         [pct(slope, 2), "This is the slope term alone, which leaves out the intercept."]],
+         [pct(slope, 2), "This is the slope term alone, which leaves out the intercept."],
+         [pct(rd(slope - p.a, 4), 2), "This subtracts the intercept rather than adding it."],
+         [pct(rd(12 * p.a + slope, 4), 2), "This annualises the monthly intercept, 12 × " + fix(p.a, 1) + "%, but not the slope term."],
+         [pct(rd((p.a + p.b) * p.m, 4), 2), "This multiplies the sum of the intercept and slope by the market's excess return."]],
         ["The fitted line is predicted excess return = intercept + slope × market excess return, and the slope is the estimate of beta.",
          "Slope term: " + fix(p.b, 2) + " × " + fix(p.m, 1) + "% = " + pct(slope, 2) + ".",
          "Add the intercept: " + fix(p.a, 1) + "% + " + pct(slope, 2) + " = " + pct(ans, 2) + "."]);
@@ -1692,7 +1871,7 @@ G.add("ec-018", {
   reg("qm-020", { p1: 20, p2: 40, p3: 90, c: 10 },
     function (r) {
       var p1 = r.step(10, 40, 5), p2 = p1 + r.step(10, 40, 5);
-      return { p1: p1, p2: p2, p3: p2 + r.step(20, 80, 10), c: r.step(4, 15, 1), k: r.pick([0, 0, 1, 2]) };
+      return { p1: p1, p2: p2, p3: p2 + r.step(20, 80, 10), c: r.step(4, 15, 1), k: r.int(0, 2), j: r.int(0, 11) };
     },
     function (p) {
       var sum = p.p1 + p.p2 + p.p3, up = p.p3 * p.c / 100, ret = up / sum * 100;
@@ -1702,7 +1881,9 @@ G.add("ec-018", {
         [[pct(ret, 1), ""],
          [pct(p.c / 3, 1), "This is the equal-weighted return, averaging " + p.c + "%, 0% and 0%, rather than weighting by price."],
          [pct(up / (sum + up) * 100, 1), "This divides the rise by the closing sum of prices, " + fix(up, 1) + " / " + tr(sum + up, 0, 2) + ", rather than the opening sum."],
-         [pct(p.c, 1), "This is the return on the USD" + p.p3 + " share itself rather than on the index."]],
+         [pct(p.c, 1), "This is the return on the USD" + p.p3 + " share itself rather than on the index."],
+         [pct(3 * ret, 1), "This divides the rise by the average price, " + tr(sum / 3, 0, 2) + ", rather than the sum of the prices."],
+         [pct(p.p1 * p.c / sum, 1), "This weights the rise by the price of the USD" + p.p1 + " share instead of the USD" + p.p3 + " share."]],
         ["A price-weighted index moves with the sum of the share prices, so each share's weight is its price over the total.",
          "Sum of prices: " + p.p1 + " + " + p.p2 + " + " + p.p3 + " = " + sum + ". The USD" + p.p3 + " share rises by " + fix(up, 1) + ", to " + fix(p.p3 + up, 1) + ".",
          "Index return = " + fix(up, 1) + " / " + sum + " = " + pct(ret, 1) + "."]);

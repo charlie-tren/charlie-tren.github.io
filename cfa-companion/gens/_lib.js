@@ -29,11 +29,13 @@
     rng: rng,
     fix: fix,
     pct: function (x, dp) { return fix(x, dp) + "%"; },
-    /* items = [right, slip 1, slip 2, slip 3]: keeps the right answer and two slips.
-       k 0 (and the bank question, which has no k) keeps slips 1 and 2. */
+    /* items = [right, slip 1, ...]: keeps the right answer and the k-th pair of slips,
+       pairs in the order [1,2] [1,3] [2,3] [1,4] [2,4] [3,4]. k 0 (and the bank
+       question, which has no k) keeps slips 1 and 2. */
     keep: function (items, k) {
       if (items.length < 4) return items;
-      return [items[0]].concat([[1, 2], [1, 3], [2, 3]][k || 0].map(function (i) { return items[i]; }));
+      var p = [[1, 2], [1, 3], [2, 3], [1, 4], [2, 4], [3, 4]][k || 0];
+      return [items[0], items[p[0]], items[p[1]]];
     },
     /* Sorts figure choices ascending, carrying distractors and the answer. */
     order: function (choices, distractors, answer, value) {

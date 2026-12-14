@@ -39,6 +39,7 @@ function mulberry(seed) {
 const value = c => (/^negative/.test(c) ? -1 : 1) * Number((c.match(NUM) || ["NaN"])[0].replace(/,/g, ""));
 
 let fails = 0;
+const total = [0, 0, 0];
 function fail(id, msg) { fails += 1; console.log("FAIL  " + id + ": " + msg); }
 
 for (const id of Object.keys(gens).sort()) {
@@ -79,8 +80,13 @@ for (const id of Object.keys(gens).sort()) {
   }
   if (stems.size < 20) fail(id, "only " + stems.size + " distinct stems in 3,000 draws");
   // A repeat must not give the answer away by its position.
-  if (Math.max(...slot) > 0.7 * 3000) fail(id, "answer slots A/B/C over 3,000 draws " + JSON.stringify(slot));
+  if (Math.max(...slot) > 0.45 * 3000) fail(id, "answer slots A/B/C over 3,000 draws " + JSON.stringify(slot));
+  slot.forEach((n, i) => { total[i] += n; });
 }
+
+// Across the whole bank, no slot may be the safe guess on a repeat.
+const all = total[0] + total[1] + total[2];
+if (!only && all && Math.max(...total) > 0.38 * all) fail("all", "answer slots A/B/C across generators " + JSON.stringify(total));
 
 const calc = Object.values(bank).filter(q => q.calc).map(q => q.id);
 const missing = calc.filter(id => !gens[id]);
