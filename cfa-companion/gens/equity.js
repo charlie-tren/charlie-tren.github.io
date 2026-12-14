@@ -77,21 +77,29 @@
   });
 
   G.add("eq-004", {
-    base: { b: 60, roe: 15 },
-    draw: function (r) { return { b: r.pick([60, 70, 80]), roe: r.int(8, 24), k: r.int(0, 2), j: r.int(0, 5) }; },
+    base: { ni: 60, div: 24, e0: 400 },
+    draw: function (r) {
+      for (;;) {
+        var roe = r.int(8, 18), e0 = r.step(200, 1000, 100), ni = roe * e0 / 100, pay = r.pick([20, 30, 40]), div = ni * pay / 100;
+        if (div === Math.round(div)) return { ni: ni, div: div, e0: e0, k: r.int(0, 2), j: r.int(0, 5) };
+      }
+    },
     make: function (p) {
-      var g = p.b * p.roe / 100, low = (100 - p.b) * p.roe / 100, high = p.roe / (p.b / 100), close = g / (1 + g / 100);
+      var e1 = p.e0 + p.ni - p.div, b = (p.ni - p.div) / p.ni, roe = p.ni / p.e0 * 100, g = b * roe;
+      var low = p.div / p.ni * roe, high = roe / b, close = b * p.ni / e1 * 100, usd = function (x) { return "USD" + fix(x, 0) + "m"; };
       return done(
-        "A company earns a return on equity of " + fix(p.roe, 1) + "% and retains " + fix(p.b, 0) +
-          "% of its earnings. Assuming no change in leverage or margins, its sustainable growth rate is closest to:",
-        [pct(low, 1), pct(g, 1), pct(high, 1), pct(p.roe, 1), pct(close, 1)],
-        ["This uses the payout ratio of " + fix(100 - p.b, 0) + "% rather than the retention ratio. Growth comes from the earnings kept, not the earnings paid out.", "",
+        "A company reports net income of " + usd(p.ni) + " and pays dividends of " + usd(p.div) + ". Its equity was " + usd(p.e0) + " at the start of the year and " + usd(e1) +
+          " at the end. Assuming no change in leverage or margins, and measuring return on equity on opening equity, its sustainable growth rate is closest to:",
+        [pct(low, 1), pct(g, 1), pct(high, 1), pct(roe, 1), pct(close, 1)],
+        ["This uses the payout ratio of " + tr(1 - b, 2, 2) + " in place of the retention ratio of " + tr(b, 2, 2) + ".", "",
          "This divides return on equity by the retention ratio rather than multiplying.",
-         "This takes return on equity as the growth rate, " + fix(p.roe, 1) + "%, without scaling it by the retention ratio.",
-         "This restates the growth rate on closing rather than opening equity, " + pct(g, 1) + " / " + tr(1 + g / 100, 2, 3) + "."],
-        1, [low, g, high, p.roe, close],
+         "This takes return on equity as the growth rate, " + pct(roe, 1) + ", without scaling it by the retention ratio.",
+         "This measures return on equity on closing equity, " + fix(p.ni, 0) + " / " + fix(e1, 0) + " = " + pct(p.ni / e1 * 100, 1) + ", rather than on opening equity."],
+        1, [low, g, high, roe, close],
         ["The sustainable growth rate is the retention ratio times return on equity, because only retained earnings fund growth: g = b × ROE.",
-         "Substitute: " + tr(p.b / 100, 2, 2) + " × " + fix(p.roe, 1) + "% = " + pct(g, 1) + "."], p);
+         "Retention ratio = (" + fix(p.ni, 0) + " - " + fix(p.div, 0) + ") / " + fix(p.ni, 0) + " = " + tr(b, 2, 2) + ".",
+         "Return on opening equity = " + fix(p.ni, 0) + " / " + fix(p.e0, 0) + " = " + pct(roe, 1) + ".",
+         "g = " + tr(b, 2, 2) + " × " + pct(roe, 1) + " = " + pct(g, 1) + "."], p);
     }
   });
 
@@ -123,25 +131,32 @@
   });
 
   G.add("eq-023", {
-    base: { s: 200, f: 50, g: 30 },
+    base: { s: 200, t: 10, f: 40, g: 30, i: 20 },
     draw: function (r) {
-      var s = r.step(100, 500, 20);   // founders 10-30%, state 5-15%: the non-float share stays under half
-      return { s: s, f: s * r.step(10, 30, 5) / 100, g: s * r.step(5, 15, 5) / 100, k: r.int(0, 2), j: r.int(0, 5) };
+      for (;;) {
+        var s = r.step(100, 500, 20);   // founders 10-25%, treasury 5-10%, state 5-10%: the non-float share stays under half
+        var p = { s: s, t: s * r.step(5, 10, 5) / 100, f: s * r.step(10, 25, 5) / 100, g: s * r.step(5, 10, 5) / 100, i: s * r.step(5, 15, 5) / 100, k: r.int(0, 2), j: r.int(0, 5) };
+        var ff = p.s - p.t - p.f - p.g;
+        if (p.t !== p.g && ff - p.i !== p.f + p.g + p.t) return p;
+      }
     },
     make: function (p) {
-      var ff = p.s - p.f - p.g, held = p.f + p.g, part = p.s - p.f, m = function (x) { return fix(x, 0) + " million"; };
+      var out = p.s - p.t, ex = out - p.f, ff = ex - p.g, held = p.f + p.g + p.t, m = function (x) { return fix(x, 0) + " million"; };
+      var idx = ff - p.i, nogov = ex, notr = p.s - p.f - p.g;
       return done(
-        "A company has " + m(p.s) + " shares outstanding. Its founders hold " + m(p.f) + " shares under a lock-up and the government holds a strategic stake of " +
-          m(p.g) + " shares. The free float is closest to:",
-        [m(held), m(ff), m(part), m(p.s), m(p.f)],
-        ["This is the restricted and strategic holdings, which is the part of the share count that is not floating.", "",
-         "This removes the founders' locked-up shares but leaves in the government's strategic stake, which is not expected to trade.",
-         "This is the total shares outstanding, with the founders' and government's holdings left in.",
-         "This is the founders' locked-up shares alone, leaving out the government's stake and the shares in public hands."],
-        1, [held, ff, part, p.s, p.f],
-        ["Free float is the shares available for public trading, so shares held by long-term strategic or restricted holders come out.",
-         "Locked-up founder shares are restricted: " + fix(p.s, 0) + " - " + fix(p.f, 0) + " = " + m(part) + ".",
-         "The government's strategic stake is not expected to trade either: " + fix(part, 0) + " - " + fix(p.g, 0) + " = " + m(ff) + "."], p);
+        "A company has issued " + m(p.s) + " shares, of which " + m(p.t) + " are held in treasury. Its founders hold " + m(p.f) + " shares under a lock-up, the government holds a strategic stake of " +
+          m(p.g) + " shares, and a passive index fund holds " + m(p.i) + " shares. The free float is closest to:",
+        [m(held), m(ff), m(nogov), m(idx), m(notr)],
+        ["This is the shares that are not floating, the founders', government's and treasury holdings, " + p.f + " + " + p.g + " + " + p.t + ".", "",
+         "This removes the treasury shares and the founders' locked-up shares but leaves in the government's strategic stake.",
+         "This also removes the index fund's " + m(p.i) + ", " + fix(ff, 0) + " - " + fix(p.i, 0) + ".",
+         "This leaves the treasury shares in the count, " + fix(p.s, 0) + " - " + fix(p.f, 0) + " - " + fix(p.g, 0) + "."],
+        1, [held, ff, nogov, idx, notr],
+        ["Free float is the shares available for public trading, so treasury shares and shares held by long-term strategic or restricted holders come out.",
+         "Treasury shares are issued but not outstanding: " + fix(p.s, 0) + " - " + fix(p.t, 0) + " = " + m(out) + ".",
+         "Locked-up founder shares are restricted: " + fix(out, 0) + " - " + fix(p.f, 0) + " = " + m(ex) + ".",
+         "The government's strategic stake is not expected to trade either: " + fix(ex, 0) + " - " + fix(p.g, 0) + " = " + m(ff) + ".",
+         "The index fund's shares trade freely, so they stay in the free float: " + m(ff) + "."], p);
     }
   });
 

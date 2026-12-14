@@ -66,22 +66,23 @@
     "id": "al-004",
     "ref": "High water mark",
     "calc": true,
-    "stem": "A fund charges a 20% incentive fee subject to a high water mark, and no management fee. Net asset value per unit falls from 100 to 80 in one year, then recovers to 105 the next. The incentive fee charged in the second year is closest to:",
+    "stem": "A fund has a high water mark of 100 per unit. It charges a 2% management fee on beginning-of-year net asset value per unit and a 20% incentive fee, calculated on the gain above the high water mark net of the management fee. Net asset value per unit, before fees, falls from 100 to 80 in the first year, then rises to 105 in the second. The total of management and incentive fees charged in the second year is closest to:",
     "choices": [
-      "0.00 per unit",
-      "1.00 per unit",
-      "5.00 per unit"
+      "0.68 per unit",
+      "2.28 per unit",
+      "2.60 per unit"
     ],
     "answer": 1,
     "solution": [
-      "A high water mark means the incentive fee applies only to gains above the previous peak NAV per unit, which is 100.",
-      "The unit falls to 80 and recovers to 105, so the fee-bearing gain is 105 - 100 = 5.00, not the 25 point rise from 80.",
-      "Incentive fee = 20% × 5.00 = 1.00 per unit."
+      "The management fee is charged on beginning-of-year NAV per unit, 80: 2% × 80 = 1.60 per unit.",
+      "A high water mark means the incentive fee applies only to gains above the previous peak of 100. Net of the management fee, the gain is 105 - 1.60 - 100 = 3.40.",
+      "Incentive fee = 20% × 3.40 = 0.68 per unit.",
+      "Total fees = 1.60 + 0.68 = 2.28 per unit."
     ],
     "distractors": [
-      "There is a fee, because the unit finished above the previous peak. It would be nil had the recovery stopped at or below 100.",
+      "This is the incentive fee alone, 20% × 3.40, and leaves out the management fee.",
       "",
-      "This charges 20% of the full 25 point recovery, which would have investors paying twice for the same ground."
+      "This charges the incentive fee on the gain before the management fee, 20% × 5.00."
     ]
   },
   {

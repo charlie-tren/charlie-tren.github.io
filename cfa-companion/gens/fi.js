@@ -56,18 +56,18 @@
     base: { m: 6.5, y: 4 },
     draw: function (r) { return { m: r.step(4, 12, 0.25), y: r.step(2, 8, 0.5), k: r.int(0, 2), j: r.int(0, 5) }; },
     make: function (p) {
-      var f = tr(1 + p.y / 100, 2, 3), ans = p.m / (1 + p.y / 100), up = p.m * (1 + p.y / 100), two = p.m / (1 + p.y), less = p.m - 1;
+      var f = tr(1 + p.y / 200, 2, 4), ans = p.m / (1 + p.y / 200), up = p.m * (1 + p.y / 200), ann = p.m / (1 + p.y / 100), pcs = p.m / (1 + p.y / 2);
       return done(
-        "An annual-pay bond has a Macaulay duration of " + fix(p.m, 2) + " years and a yield to maturity of " +
-          fix(p.y, 1) + "%. Its modified duration is closest to:",
-        [fix(ans, 2), fix(p.m, 2), fix(up, 2), fix(two, 2), fix(less, 2)],
-        ["", "This is the Macaulay duration itself, undiscounted.",
-         "This multiplies by " + f + " instead of dividing, which moves in the wrong direction.",
-         "This divides by " + fix(1 + p.y, 2) + ", entering the yield as " + fix(p.y, 1) + " rather than " + fix(p.y / 100, 3) + ".",
-         "This takes one year off the Macaulay duration, " + fix(p.m, 2) + " - 1."],
-        0, [ans, p.m, up, two, less],
-        ["Modified duration = Macaulay duration / (1 + yield per period), because the bond pays annually and the period is one year.",
-         "Substitute: " + fix(p.m, 2) + " / " + f + ".",
+        "A semiannual-pay bond has a Macaulay duration of " + fix(p.m, 2) + " years and a yield to maturity of " +
+          fix(p.y, 1) + "%, quoted as an annual rate. Its modified duration is closest to:",
+        [fix(ans, 2), fix(p.m, 2), fix(up, 2), fix(ann, 2), fix(pcs, 2)],
+        ["", "This is the Macaulay duration, not converted to modified.",
+         "This multiplies by " + f + " instead of dividing.",
+         "This divides by " + tr(1 + p.y / 100, 2, 3) + ", using the annual yield rather than the semiannual yield of " + fix(p.y / 2, 2) + "%.",
+         "This divides by " + fix(1 + p.y / 2, 2) + ", entering the semiannual yield as " + fix(p.y / 2, 2) + " rather than " + tr(p.y / 200, 3, 4) + "."],
+        0, [ans, p.m, up, ann, pcs],
+        ["Modified duration = Macaulay duration / (1 + yield per period), because the bond pays semiannually and the yield per period is half the annual yield.",
+         "Yield per period = " + fix(p.y, 1) + "% / 2 = " + fix(p.y / 2, 2) + "%. Substitute: " + fix(p.m, 2) + " / " + f + ".",
          fix(p.m, 2) + " / " + f + " = " + fix(ans, 2) + ". The answer is " + fix(ans, 2) + "."], p.k, p.j);
     }
   });
@@ -271,26 +271,27 @@
   function dist(v) { return v.map(function (x) { return x.toFixed(1); }).filter(function (s, i, a) { return a.indexOf(s) === i; }).length === v.length; }
 
   G.add("fi-026", {
-    base: { e: 90, da: 30, i: 15, pr: 15 },
+    base: { e: 90, da: 30, i: 15, ii: 3, pr: 15 },
     draw: function (r) {
       var p;
       do {
-        p = { e: r.step(40, 400, 5), da: r.step(10, 120, 5), i: r.step(5, 60, 1), pr: r.step(5, 80, 5) };
-      } while (!(p.da < p.e * 0.6 && p.e / p.i >= 2 && p.e / p.i <= 15 && dist([p.e / (p.i + p.pr), (p.e - p.da) / p.i, p.e / p.i, (p.e + p.da) / p.i, (p.e + p.pr) / p.i])));
+        var i = r.step(5, 60, 1);
+        p = { e: r.step(40, 400, 5), da: r.step(10, 120, 5), i: i, ii: r.int(1, Math.max(1, Math.floor(i * 0.4))), pr: r.step(5, 80, 5) };
+      } while (!(p.da < p.e * 0.6 && p.e / p.i >= 2 && p.e / p.i <= 15 && dist([p.e / (p.i + p.pr), (p.e - p.da) / p.i, p.e / p.i, (p.e + p.da) / p.i, p.e / (p.i - p.ii)])));
       p.k = r.int(0, 2); p.j = r.int(0, 5);
       return p;
     },
     make: function (p) {
-      var ans = p.e / p.i, ebit = p.e - p.da, eb = ebit / p.i, ds = p.e / (p.i + p.pr), ad = (p.e + p.da) / p.i, ep = (p.e + p.pr) / p.i, x = function (v) { return fix(v, 1) + "x"; };
+      var ans = p.e / p.i, ebit = p.e - p.da, eb = ebit / p.i, ds = p.e / (p.i + p.pr), ad = (p.e + p.da) / p.i, net = p.e / (p.i - p.ii), x = function (v) { return fix(v, 1) + "x"; };
       return done(
         "An issuer reports EBITDA of USD" + p.e + " million, depreciation and amortisation of USD" + p.da + " million, interest expense of USD" + p.i +
-          " million and scheduled principal repayments of USD" + p.pr + " million. Its EBITDA interest coverage ratio is closest to:",
-        [x(ds), x(eb), x(ans), x(ad), x(ep)],
-        ["This divides EBITDA by interest plus principal, " + p.e + " / (" + p.i + " + " + p.pr + "), which is a debt service coverage measure rather than interest coverage.",
-         "This uses EBIT, " + p.e + " - " + p.da + " = " + ebit + ", so " + ebit + " / " + p.i + " = " + x(eb) + ", which is EBIT interest coverage.", "",
-         "This adds depreciation and amortisation to EBITDA, " + p.e + " + " + p.da + ", before dividing by interest.",
-         "This adds the principal repayments to EBITDA, " + p.e + " + " + p.pr + ", before dividing by interest."],
-        2, [ds, eb, ans, ad, ep],
+          " million, interest income of USD" + p.ii + " million and scheduled principal repayments of USD" + p.pr + " million. Its EBITDA interest coverage ratio is closest to:",
+        [x(ds), x(eb), x(ans), x(net), x(ad)],
+        ["This divides EBITDA by interest plus principal, " + p.e + " / (" + p.i + " + " + p.pr + ").",
+         "This uses EBIT, " + p.e + " - " + p.da + " = " + ebit + ", so " + ebit + " / " + p.i + " = " + x(eb) + ".", "",
+         "This divides EBITDA by interest expense net of interest income, " + p.e + " / (" + p.i + " - " + p.ii + ").",
+         "This adds depreciation and amortisation to EBITDA, " + p.e + " + " + p.da + ", before dividing by interest."],
+        2, [ds, eb, ans, net, ad],
         ["EBITDA interest coverage = EBITDA / interest expense.",
          p.e + " / " + p.i + " = " + x(ans) + "."], p.k, p.j);
     }

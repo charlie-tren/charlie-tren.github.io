@@ -117,7 +117,7 @@
     "id": "fs-007",
     "ref": "Days of inventory on hand",
     "calc": true,
-    "stem": "A company reports revenue of USD1,200m, cost of goods sold of USD900m and average inventory of USD150m. Its days of inventory on hand is closest to:",
+    "stem": "A company reports revenue of USD1,200m and cost of goods sold of USD900m. Inventory was USD130m at the start of the year and USD170m at the end. Its days of inventory on hand, using average inventory, is closest to:",
     "choices": [
       "46 days",
       "61 days",
@@ -125,13 +125,14 @@
     ],
     "answer": 1,
     "solution": [
+      "Average inventory = (130 + 170) / 2 = USD150m.",
       "Inventory turnover uses cost of goods sold, because inventory is carried at cost and not at selling price: 900 / 150 = 6.0 times.",
       "Days of inventory on hand is the days in the year divided by turnover: 365 / 6.0 = 60.8, or about 61 days."
     ],
     "distractors": [
-      "This uses revenue rather than cost of goods sold in the turnover, which overstates turnover because revenue carries a margin.",
+      "This uses revenue rather than cost of goods sold in the turnover, 365 × 150 / 1,200.",
       "",
-      "This uses gross profit of 300 in place of cost of goods sold, 365 × 150 / 300, which understates turnover."
+      "This uses gross profit of 300 in place of cost of goods sold, 365 × 150 / 300."
     ]
   },
   {
@@ -276,22 +277,23 @@
     "id": "fs-015",
     "ref": "Diluted earnings per share",
     "calc": true,
-    "stem": "A company reports net income of USD10.0m, pays preferred dividends of USD1.0m, and has 4,000,000 weighted average ordinary shares outstanding. Employee options in the money would add 200,000 shares. Diluted earnings per share is closest to:",
+    "stem": "A company reports net income of USD10.0m, pays preferred dividends of USD1.0m, and has 4,000,000 weighted average ordinary shares outstanding. It has 400,000 options outstanding with an exercise price of USD30. The average share price for the year was USD40 and the year-end price was USD60. Diluted earnings per share is closest to:",
     "choices": [
-      "USD2.14",
+      "USD2.20",
       "USD2.25",
-      "USD2.38"
+      "USD2.44"
     ],
     "answer": 0,
     "solution": [
       "Preferred dividends are not available to ordinary shareholders, so deduct them from net income: 10.0 - 1.0 = USD9.0m.",
-      "The in-the-money options add shares to the denominator: 4,000,000 + 200,000 = 4,200,000.",
-      "Diluted EPS = 9.0m / 4.2m = USD2.14."
+      "Under the treasury stock method the exercise proceeds buy back shares at the average price: 400,000 × USD30 / USD40 = 300,000 shares.",
+      "The options add 400,000 - 300,000 = 100,000 shares, so diluted shares are 4,000,000 + 100,000 = 4,100,000.",
+      "Diluted EPS = 9.0m / 4.1m = USD2.20."
     ],
     "distractors": [
       "",
       "This is basic earnings per share, 9.0m / 4.0m, before the options are counted.",
-      "This omits the preferred dividend, dividing 10.0m by 4.2m. Preferred dividends are not available to ordinary shareholders."
+      "This omits the preferred dividend, dividing 10.0m by 4.1m."
     ]
   },
   {

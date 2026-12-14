@@ -76,21 +76,29 @@
     function (p) { var v = p.noi / (p.cap / 100); return v >= 10 && v < 99.95 && p.noi * p.cap >= 10; });
 
   /* al-004 high water mark */
-  reg("al-004", { peak: 100, drop: 20, rise: 5, inc: 20 },
-    function (r) { return { peak: r.step(80, 150, 10), drop: r.step(10, 30, 5), rise: r.step(2, 12, 1), inc: r.pick([10, 15, 20, 25]), k: r.pick([2, 3, 0]) }; },
+  reg("al-004", { peak: 100, drop: 20, rise: 5, inc: 20, mf: 2 },
+    function (r) { return { peak: r.step(80, 150, 10), drop: r.step(10, 30, 5), rise: r.step(2, 12, 1), inc: r.pick([10, 20, 25]), mf: r.pick([1, 2]), k: r.pick([4, 1, 0]) }; },
     function (p) {
-      var tro = p.peak - p.drop, fin = p.peak + p.rise, i = p.inc / 100;
+      var tro = p.peak - p.drop, fin = p.peak + p.rise, i = p.inc / 100, mg = p.mf * tro / 100, net = fin - mg - p.peak, fee = i * net;
+      var gross = i * p.rise, rec = i * (fin - mg - tro);
       return build(
-        "A fund charges a " + p.inc + "% incentive fee subject to a high water mark, and no management fee. Net asset value per unit falls from " + p.peak + " to " + tro +
-        " in one year, then recovers to " + fin + " the next. The incentive fee charged in the second year is closest to:",
-        [[fix(i * p.rise, 2) + " per unit", ""],
-         ["0.00 per unit", "There is a fee, because the unit finished above the previous peak. It would be nil had the recovery stopped at or below " + p.peak + "."],
-         [fix(i * (fin - tro), 2) + " per unit", "This charges " + p.inc + "% of the full " + (fin - tro) + " point recovery, which would have investors paying twice for the same ground."],
-         [fix(i * fin, 2) + " per unit", "This applies the incentive fee to the closing NAV per unit, " + p.inc + "% × " + fin + ", rather than to the gain."],
-         [fix(i * p.rise / (1 + i), 2) + " per unit", "This charges the fee on the gain net of the fee itself, " + fix(p.rise, 2) + " × " + p.inc + "% / " + fix(1 + i, 2) + "."]],
-        ["A high water mark means the incentive fee applies only to gains above the previous peak NAV per unit, which is " + p.peak + ".",
-         "The unit falls to " + tro + " and recovers to " + fin + ", so the fee-bearing gain is " + fin + " - " + p.peak + " = " + fix(p.rise, 2) + ", not the " + (fin - tro) + " point rise from " + tro + ".",
-         "Incentive fee = " + p.inc + "% × " + fix(p.rise, 2) + " = " + fix(i * p.rise, 2) + " per unit."], p.k);
+        "A fund has a high water mark of " + p.peak + " per unit. It charges a " + p.mf + "% management fee on beginning-of-year net asset value per unit and a " + p.inc +
+        "% incentive fee, calculated on the gain above the high water mark net of the management fee. Net asset value per unit, before fees, falls from " + p.peak + " to " + tro +
+        " in the first year, then rises to " + fin + " in the second. The total of management and incentive fees charged in the second year is closest to:",
+        [[fix(mg + fee, 2) + " per unit", ""],
+         [fix(fee, 2) + " per unit", "This is the incentive fee alone, " + p.inc + "% × " + fix(net, 2) + ", and leaves out the management fee."],
+         [fix(mg + gross, 2) + " per unit", "This charges the incentive fee on the gain before the management fee, " + p.inc + "% × " + fix(p.rise, 2) + "."],
+         [fix(mg, 2) + " per unit", "This is the management fee alone, " + p.mf + "% × " + tro + ", with no incentive fee."],
+         [fix(mg + rec, 2) + " per unit", "This charges the incentive fee on the recovery from " + tro + ", " + p.inc + "% × (" + fin + " - " + fix(mg, 2) + " - " + tro + ")."]],
+        ["The management fee is charged on beginning-of-year NAV per unit, " + tro + ": " + p.mf + "% × " + tro + " = " + fix(mg, 2) + " per unit.",
+         "A high water mark means the incentive fee applies only to gains above the previous peak of " + p.peak + ". Net of the management fee, the gain is " + fin + " - " + fix(mg, 2) + " - " + p.peak + " = " + fix(net, 2) + ".",
+         "Incentive fee = " + p.inc + "% × " + fix(net, 2) + " = " + fix(fee, 2) + " per unit.",
+         "Total fees = " + fix(mg, 2) + " + " + fix(fee, 2) + " = " + fix(mg + fee, 2) + " per unit."], p.k);
+    },
+    function (p) {
+      var tro = p.peak - p.drop, mg = p.mf * tro / 100, i = p.inc / 100, net = p.rise - mg;
+      var v = [mg + i * net, i * net, mg + i * p.rise, mg, mg + i * (p.rise + p.drop - mg)];
+      return net >= 1 && v.every(function (x) { return near(x, 100); }) && v.every(function (x, a) { return v.every(function (y, b) { return a === b || Math.abs(x - y) >= 0.05; }); });
     });
 
   /* al-008 committed and drawn capital */

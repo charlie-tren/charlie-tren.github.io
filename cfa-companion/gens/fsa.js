@@ -79,24 +79,29 @@
     function (p) { var x = (p.cash + p.rec) / p.cl; return x >= 0.5 && x <= 1.3; }, true);
 
   /* fs-007 days of inventory on hand */
-  reg("fs-007", { rev: 1200, cogs: 900, inv: 150 },
+  reg("fs-007", { rev: 1200, cogs: 900, o: 130, c: 170 },
     function (r) {
-      var t = r.step(3, 9, 0.5), inv = r.step(50, 250, 10), cogs = Number((t * inv).toFixed(0)), gp = r.step(50, 500, 10);
-      return { rev: cogs + gp, cogs: cogs, inv: inv };
+      var t = r.step(3, 9, 0.5), o = r.step(40, 240, 10), c = o + r.step(20, 100, 20), cogs = Number((t * (o + c) / 2).toFixed(0)), gp = r.step(50, 500, 10);
+      return { rev: cogs + gp, cogs: cogs, o: o, c: c };
     },
     function (p) {
-      var t = p.cogs / p.inv, gp = p.rev - p.cogs, dio = 365 / t;
+      var inv = (p.o + p.c) / 2, t = p.cogs / inv, gp = p.rev - p.cogs, dio = 365 / t;
       return build(
-        "A company reports revenue of USD" + fix(p.rev, 0) + "m, cost of goods sold of USD" + fix(p.cogs, 0) + "m and average inventory of USD" + fix(p.inv, 0) +
-        "m. Its days of inventory on hand is closest to:",
+        "A company reports revenue of USD" + fix(p.rev, 0) + "m and cost of goods sold of USD" + fix(p.cogs, 0) + "m. Inventory was USD" + fix(p.o, 0) + "m at the start of the year and USD" + fix(p.c, 0) +
+        "m at the end. Its days of inventory on hand, using average inventory, is closest to:",
         [[Math.round(dio) + " days", ""],
-         [Math.round(365 * p.inv / p.rev) + " days", "This uses revenue rather than cost of goods sold in the turnover, which overstates turnover because revenue carries a margin."],
-         [Math.round(365 * p.inv / gp) + " days", "This uses gross profit of " + fix(gp, 0) + " in place of cost of goods sold, 365 × " + fix(p.inv, 0) + " / " + fix(gp, 0) + ", which understates turnover."],
-         [Math.round(365 * p.cogs / p.inv) + " days", "This inverts the ratio, 365 × " + fix(p.cogs, 0) + " / " + fix(p.inv, 0) + ", multiplying the days by turnover instead of dividing."]],
-        ["Inventory turnover uses cost of goods sold, because inventory is carried at cost and not at selling price: " + fix(p.cogs, 0) + " / " + fix(p.inv, 0) + " = " + fix(t, 1) + " times.",
+         [Math.round(365 * inv / p.rev) + " days", "This uses revenue rather than cost of goods sold in the turnover, 365 × " + fix(inv, 0) + " / " + fix(p.rev, 0) + "."],
+         [Math.round(365 * inv / gp) + " days", "This uses gross profit of " + fix(gp, 0) + " in place of cost of goods sold, 365 × " + fix(inv, 0) + " / " + fix(gp, 0) + "."],
+         [Math.round(365 * p.o / p.cogs) + " days", "This uses opening inventory of " + fix(p.o, 0) + " rather than the average, 365 × " + fix(p.o, 0) + " / " + fix(p.cogs, 0) + "."],
+         [Math.round(365 * p.c / p.cogs) + " days", "This uses closing inventory of " + fix(p.c, 0) + " rather than the average, 365 × " + fix(p.c, 0) + " / " + fix(p.cogs, 0) + "."]],
+        ["Average inventory = (" + fix(p.o, 0) + " + " + fix(p.c, 0) + ") / 2 = USD" + fix(inv, 0) + "m.",
+         "Inventory turnover uses cost of goods sold, because inventory is carried at cost and not at selling price: " + fix(p.cogs, 0) + " / " + fix(inv, 0) + " = " + fix(t, 1) + " times.",
          "Days of inventory on hand is the days in the year divided by turnover: 365 / " + fix(t, 1) + " = " + fix(dio, 1) + ", or about " + Math.round(dio) + " days."], p.sk);
     },
-    function (p) { return p.rev - p.cogs < p.cogs * 1.6 && p.cogs / p.inv <= 9; }, true);
+    function (p) {
+      var inv = (p.o + p.c) / 2, v = [365 * inv / p.cogs, 365 * inv / p.rev, 365 * inv / (p.rev - p.cogs), 365 * p.o / p.cogs, 365 * p.c / p.cogs].map(Math.round);
+      return p.rev - p.cogs < p.cogs * 0.9 && p.cogs / inv <= 9 && v.every(function (x, a) { return v.every(function (y, b) { return a === b || Math.abs(x - y) >= 3; }); });
+    }, true);
 
   /* fs-008 DuPont decomposition */
   function near10(x) { return Math.abs(x * 10 - Math.round(x * 10)) < 1e-9; }
@@ -157,22 +162,33 @@
     }, null, true);
 
   /* fs-015 diluted EPS */
-  reg("fs-015", { ni: 10.0, pref: 1.0, sh: 4000000, opt: 200000 },
-    function (r) { return { ni: r.step(8, 20, 0.5), pref: r.step(0.5, 2.5, 0.5), sh: r.step(2000000, 10000000, 500000), opt: r.step(100000, 400000, 100000) }; },
+  reg("fs-015", { ni: 10.0, pref: 1.0, sh: 4000000, opt: 400000, x: 30, avg: 40, end: 60 },
+    function (r) {
+      var avg = r.pick([40, 50]);
+      return { ni: r.step(8, 20, 0.5), pref: r.step(0.5, 2.5, 0.5), sh: r.step(2000000, 6000000, 500000), opt: r.step(200000, 600000, 100000), x: avg - r.pick([10, 20]), avg: avg, end: r.pick([60, 80, 100]) };
+    },
     function (p) {
-      var ear = Number((p.ni - p.pref).toFixed(1)), dsh = p.sh + p.opt, mm = function (x) { return tr(x / 1e6, 1); };
+      var ear = Number((p.ni - p.pref).toFixed(1)), mm = function (x) { return tr(x / 1e6, 1); };
+      var bought = p.opt * p.x / p.avg, net = p.opt - bought, dsh = p.sh + net, endNet = p.opt * (1 - p.x / p.end);
       return build(
         "A company reports net income of USD" + fix(p.ni, 1) + "m, pays preferred dividends of USD" + fix(p.pref, 1) + "m, and has " + fix(p.sh, 0) +
-        " weighted average ordinary shares outstanding. Employee options in the money would add " + fix(p.opt, 0) + " shares. Diluted earnings per share is closest to:",
+        " weighted average ordinary shares outstanding. It has " + fix(p.opt, 0) + " options outstanding with an exercise price of USD" + p.x + ". The average share price for the year was USD" + p.avg +
+        " and the year-end price was USD" + p.end + ". Diluted earnings per share is closest to:",
         [["USD" + fix(ear * 1e6 / dsh, 2), ""],
          ["USD" + fix(ear * 1e6 / p.sh, 2), "This is basic earnings per share, " + fix(ear, 1) + "m / " + mm(p.sh) + "m, before the options are counted."],
-         ["USD" + fix(p.ni * 1e6 / dsh, 2), "This omits the preferred dividend, dividing " + fix(p.ni, 1) + "m by " + mm(dsh) + "m. Preferred dividends are not available to ordinary shareholders."],
-         ["USD" + fix(p.ni * 1e6 / dsh - p.pref, 2), "This deducts the preferred dividend as USD" + fix(p.pref, 1) + " per share rather than USD" + fix(p.pref, 1) + "m in total."],
-         ["USD" + fix(ear * 1e6 / p.sh * (1 - p.opt / p.sh), 2), "This cuts basic earnings per share by the option shares as a proportion of the share count, " + fix(p.opt, 0) + " / " + fix(p.sh, 0) + "."]],
+         ["USD" + fix(p.ni * 1e6 / dsh, 2), "This omits the preferred dividend, dividing " + fix(p.ni, 1) + "m by " + mm(dsh) + "m."],
+         ["USD" + fix(ear * 1e6 / (p.sh + p.opt), 2), "This adds all " + fix(p.opt, 0) + " options to the share count, " + fix(p.sh, 0) + " + " + fix(p.opt, 0) + ", without the buyback from the exercise proceeds."],
+         ["USD" + fix(ear * 1e6 / (p.sh + endNet), 2), "This values the buyback at the year-end price of USD" + p.end + " rather than the average price, adding " + fix(endNet, 0) + " shares."]],
         ["Preferred dividends are not available to ordinary shareholders, so deduct them from net income: " + fix(p.ni, 1) + " - " + fix(p.pref, 1) + " = USD" + fix(ear, 1) + "m.",
-         "The in-the-money options add shares to the denominator: " + fix(p.sh, 0) + " + " + fix(p.opt, 0) + " = " + fix(dsh, 0) + ".",
+         "Under the treasury stock method the exercise proceeds buy back shares at the average price: " + fix(p.opt, 0) + " × USD" + p.x + " / USD" + p.avg + " = " + fix(bought, 0) + " shares.",
+         "The options add " + fix(p.opt, 0) + " - " + fix(bought, 0) + " = " + fix(net, 0) + " shares, so diluted shares are " + fix(p.sh, 0) + " + " + fix(net, 0) + " = " + fix(dsh, 0) + ".",
          "Diluted EPS = " + fix(ear, 1) + "m / " + mm(dsh) + "m = USD" + fix(ear * 1e6 / dsh, 2) + "."], p.sk);
-    }, function (p) { return p.ni * 1e6 / (p.sh + p.opt) - p.pref > 0.1; }, true);
+    }, function (p) {
+      var ear = p.ni - p.pref, bought = p.opt * p.x / p.avg, endNet = p.opt * (1 - p.x / p.end), d = p.sh + p.opt - bought;
+      var v = [ear / d, ear / p.sh, p.ni / d, ear / (p.sh + p.opt), ear / (p.sh + endNet)].map(function (x) { return x * 1e6; });
+      return ear > 0 && bought === Math.round(bought) && endNet === Math.round(endNet) &&
+        v.every(function (x, a) { return v.every(function (y, b) { return a === b || Math.abs(x - y) >= 0.03; }); });
+    }, true);
 
   /* fs-021 retained earnings roll-forward */
   reg("fs-021", { open: 420, ni: 85, div: 30 },

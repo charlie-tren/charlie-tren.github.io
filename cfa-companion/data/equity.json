@@ -67,7 +67,7 @@
     "id": "eq-004",
     "ref": "Sustainable growth rate",
     "calc": true,
-    "stem": "A company earns a return on equity of 15.0% and retains 60% of its earnings. Assuming no change in leverage or margins, its sustainable growth rate is closest to:",
+    "stem": "A company reports net income of USD60m and pays dividends of USD24m. Its equity was USD400m at the start of the year and USD436m at the end. Assuming no change in leverage or margins, and measuring return on equity on opening equity, its sustainable growth rate is closest to:",
     "choices": [
       "6.0%",
       "9.0%",
@@ -76,10 +76,12 @@
     "answer": 1,
     "solution": [
       "The sustainable growth rate is the retention ratio times return on equity, because only retained earnings fund growth: g = b × ROE.",
-      "Substitute: 0.60 × 15.0% = 9.0%."
+      "Retention ratio = (60 - 24) / 60 = 0.60.",
+      "Return on opening equity = 60 / 400 = 15.0%.",
+      "g = 0.60 × 15.0% = 9.0%."
     ],
     "distractors": [
-      "This uses the payout ratio of 40% rather than the retention ratio. Growth comes from the earnings kept, not the earnings paid out.",
+      "This uses the payout ratio of 0.40 in place of the retention ratio of 0.60.",
       "",
       "This divides return on equity by the retention ratio rather than multiplying."
     ]
@@ -564,7 +566,7 @@
     "id": "eq-023",
     "ref": "Free float",
     "calc": true,
-    "stem": "A company has 200 million shares outstanding. Its founders hold 50 million shares under a lock-up and the government holds a strategic stake of 30 million shares. The free float is closest to:",
+    "stem": "A company has issued 200 million shares, of which 10 million are held in treasury. Its founders hold 40 million shares under a lock-up, the government holds a strategic stake of 30 million shares, and a passive index fund holds 20 million shares. The free float is closest to:",
     "choices": [
       "80 million",
       "120 million",
@@ -572,14 +574,16 @@
     ],
     "answer": 1,
     "solution": [
-      "Free float is the shares available for public trading, so shares held by long-term strategic or restricted holders come out.",
-      "Locked-up founder shares are restricted: 200 - 50 = 150 million.",
-      "The government's strategic stake is not expected to trade either: 150 - 30 = 120 million."
+      "Free float is the shares available for public trading, so treasury shares and shares held by long-term strategic or restricted holders come out.",
+      "Treasury shares are issued but not outstanding: 200 - 10 = 190 million.",
+      "Locked-up founder shares are restricted: 190 - 40 = 150 million.",
+      "The government's strategic stake is not expected to trade either: 150 - 30 = 120 million.",
+      "The index fund's shares trade freely, so they stay in the free float: 120 million."
     ],
     "distractors": [
-      "This is the restricted and strategic holdings, which is the part of the share count that is not floating.",
+      "This is the shares that are not floating, the founders', government's and treasury holdings, 40 + 30 + 10.",
       "",
-      "This removes the founders' locked-up shares but leaves in the government's strategic stake, which is not expected to trade."
+      "This removes the treasury shares and the founders' locked-up shares but leaves in the government's strategic stake."
     ]
   },
   {

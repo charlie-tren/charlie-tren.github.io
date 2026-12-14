@@ -26,22 +26,22 @@
     "id": "fi-002",
     "ref": "Macaulay and modified duration",
     "calc": true,
-    "stem": "An annual-pay bond has a Macaulay duration of 6.50 years and a yield to maturity of 4.0%. Its modified duration is closest to:",
+    "stem": "A semiannual-pay bond has a Macaulay duration of 6.50 years and a yield to maturity of 4.0%, quoted as an annual rate. Its modified duration is closest to:",
     "choices": [
-      "6.25",
+      "6.37",
       "6.50",
-      "6.76"
+      "6.63"
     ],
     "answer": 0,
     "solution": [
-      "Modified duration = Macaulay duration / (1 + yield per period), because the bond pays annually and the period is one year.",
-      "Substitute: 6.50 / 1.04.",
-      "6.50 / 1.04 = 6.25. The answer is 6.25."
+      "Modified duration = Macaulay duration / (1 + yield per period), because the bond pays semiannually and the yield per period is half the annual yield.",
+      "Yield per period = 4.0% / 2 = 2.00%. Substitute: 6.50 / 1.02.",
+      "6.50 / 1.02 = 6.37. The answer is 6.37."
     ],
     "distractors": [
       "",
-      "This is the Macaulay duration itself, undiscounted.",
-      "This multiplies by 1.04 instead of dividing, which moves in the wrong direction."
+      "This is the Macaulay duration, not converted to modified.",
+      "This multiplies by 1.02 instead of dividing."
     ]
   },
   {
@@ -561,7 +561,7 @@
     "id": "fi-026",
     "ref": "EBITDA interest coverage",
     "calc": true,
-    "stem": "An issuer reports EBITDA of USD90 million, depreciation and amortisation of USD30 million, interest expense of USD15 million and scheduled principal repayments of USD15 million. Its EBITDA interest coverage ratio is closest to:",
+    "stem": "An issuer reports EBITDA of USD90 million, depreciation and amortisation of USD30 million, interest expense of USD15 million, interest income of USD3 million and scheduled principal repayments of USD15 million. Its EBITDA interest coverage ratio is closest to:",
     "choices": [
       "3.0x",
       "4.0x",
@@ -573,8 +573,8 @@
       "90 / 15 = 6.0x."
     ],
     "distractors": [
-      "This divides EBITDA by interest plus principal, 90 / (15 + 15), which is a debt service coverage measure rather than interest coverage.",
-      "This uses EBIT, 90 - 30 = 60, so 60 / 15 = 4.0x, which is EBIT interest coverage.",
+      "This divides EBITDA by interest plus principal, 90 / (15 + 15).",
+      "This uses EBIT, 90 - 30 = 60, so 60 / 15 = 4.0x.",
       ""
     ]
   },
