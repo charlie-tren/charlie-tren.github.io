@@ -1,4 +1,5 @@
 :root {
+  color-scheme: dark;
   --font-title: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
@@ -167,8 +168,8 @@ h3 { margin: 0 0 0.9rem; font: 600 var(--fs-b)/1.3 var(--font-title); }
   color: var(--ink-3);
 }
 .cal { display: grid; grid-template-columns: repeat(30, 1fr); gap: 4px; }
-.cal i { aspect-ratio: 1; border-radius: 3px; background: var(--panel); display: block; }
-.cal i.miss { background: rgba(255, 255, 255, 0.16); }
+.cal i { aspect-ratio: 1; border-radius: 3px; background: #22222f; display: block; }
+.cal i.miss { background: #393946; }
 .cal i.done { background: var(--accent); }
 .cal i.now { box-shadow: 0 0 0 2px var(--accent-2); }
 .planstats {

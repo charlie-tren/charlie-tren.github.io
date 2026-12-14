@@ -116,6 +116,10 @@ def main() -> int:
               page.evaluate("() => document.querySelectorAll('#cal i.now').length") == 1)
         check("past days are marked either practised or missed",
               page.evaluate("() => document.querySelectorAll('#cal i.done, #cal i.miss').length") > 0)
+        # Browser forced-dark modes turn translucent white fills dark, and the grid vanishes.
+        see_through = page.evaluate("""() => Array.from(document.querySelectorAll('#cal i'))
+          .map(i => getComputedStyle(i).backgroundColor).filter(c => c.startsWith('rgba'))""")
+        check("calendar squares are opaque", not see_through, str(see_through[:2]))
         # text_content, not inner_text: the label is uppercased in CSS.
         check("the count reads back", "practised" in page.text_content("#cal-count"),
               page.text_content("#cal-count"))
