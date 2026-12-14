@@ -54,6 +54,7 @@ for (const id of Object.keys(gens).sort()) {
   }
   const r = ctx.window.CFA_GEN.rng(mulberry(7));
   const stems = new Set();
+  const slot = [0, 0, 0];
   let bad = 0;
   for (let i = 0; i < 3000 && bad < 3; i++) {
     const p = g.draw(r);
@@ -74,8 +75,11 @@ for (const id of Object.keys(gens).sort()) {
     if (!Array.isArray(v.solution) || v.solution.length < 2) why.push("solution is not a list of steps");
     if (why.length) { bad += 1; fail(id, "draw " + JSON.stringify(p) + ": " + why.join("; ")); }
     stems.add(v.stem);
+    slot[v.answer] += 1;
   }
   if (stems.size < 20) fail(id, "only " + stems.size + " distinct stems in 3,000 draws");
+  // A repeat must not give the answer away by its position.
+  if (Math.max(...slot) > 0.7 * 3000) fail(id, "answer slots A/B/C over 3,000 draws " + JSON.stringify(slot));
 }
 
 const calc = Object.values(bank).filter(q => q.calc).map(q => q.id);

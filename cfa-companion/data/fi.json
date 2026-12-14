@@ -378,7 +378,7 @@
     "choices": [
       "much lower, because the coupon resets to the prevailing rate.",
       "about the same, because both instruments have the same maturity.",
-      "higher, because the coupon is uncertain."
+      "higher, because the size of future coupons is uncertain."
     ],
     "answer": 0,
     "solution": "Because the coupon resets each quarter, the note's price stays near par and its interest rate duration is roughly the time to the next reset rather than the time to maturity. What remains sensitive is the credit spread, since that is fixed for the life of the note.",
@@ -434,7 +434,7 @@
     "stem": "A dealer finances a bond position through a repurchase agreement. The repo rate charged will most likely be lower where:",
     "choices": [
       "the collateral is of high credit quality and in demand.",
-      "the term of the agreement is longer.",
+      "the term of the agreement is long rather than overnight.",
       "the borrower has a weaker credit rating than the lender."
     ],
     "answer": 0,

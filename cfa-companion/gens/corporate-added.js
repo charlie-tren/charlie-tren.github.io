@@ -9,7 +9,9 @@ G.add("ci-016", {
       var roic = p.e * (100 - p.t) / p.ic;
       var spread = roic - p.w;
       var pre = p.e * 100 / p.ic - p.w;
-      var d = [spread, pre, roic].map(function (x) { return G.fix(x, 2); });
+      var tw = p.e * p.t / p.ic - p.w;
+      p.k = r.pick([0, 0, 1, 2]);
+      var d = G.keep([spread, pre, roic, tw], p.k).map(function (x) { return G.fix(x, 2); });
       if (spread >= 1 && spread <= 5 && new Set(d).size === 3) return p;
     }
     return { e: 84, t: 30, ic: 480, w: 9.0 };
@@ -22,15 +24,17 @@ G.add("ci-016", {
     var preRoic = p.e / p.ic * 100;
     var pre = preRoic - p.w;
     var pc = function (x) { return f(x, 2) + "%"; };
+    var twice = p.e * p.t / p.ic - p.w;
     var o = G.order(
-      [pc(spread), pc(pre), pc(roic)],
-      [
+      G.keep([pc(spread), pc(pre), pc(roic), pc(twice)], p.k),
+      G.keep([
         "",
         "This uses pre-tax operating profit, " + pc(preRoic) + " - " + f(p.w, 1) + "%, which leaves out the tax on operating profit.",
-        "This is ROIC itself, " + nopat + " / " + p.ic + ", without deducting the " + f(p.w, 1) + "% cost of capital."
-      ],
+        "This is ROIC itself, " + nopat + " / " + p.ic + ", without deducting the " + f(p.w, 1) + "% cost of capital.",
+        "This multiplies operating profit by the tax rate rather than one minus the tax rate, " + p.e + " × " + f(p.t / 100, 2) + " / " + p.ic + " - " + f(p.w, 1) + "%."
+      ], p.k),
       0,
-      function (i) { return [spread, pre, roic][i]; }
+      function (i) { return G.keep([spread, pre, roic, twice], p.k)[i]; }
     );
     return {
       stem: "A company has operating profit (EBIT) of A$" + p.e + " million, a tax rate of " + p.t + "% and invested capital of A$" + p.ic +

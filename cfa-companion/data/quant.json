@@ -266,9 +266,9 @@
     "calc": false,
     "stem": "An analyst increases her sample from 100 observations to 400, drawn from the same population. The standard error of the sample mean will most likely:",
     "choices": [
-      "fall to one quarter of its former value.",
+      "fall to one quarter of its former value, because the sample is four times as large.",
       "be unchanged, because the population standard deviation has not changed.",
-      "halve."
+      "fall to one half of its former value, because it varies with the square root of n."
     ],
     "answer": 2,
     "solution": "The standard error is the population standard deviation divided by the square root of the sample size. Quadrupling the sample doubles the square root, so the standard error halves. Precision improves with the square root of sample size, not in proportion to it.",

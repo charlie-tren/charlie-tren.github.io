@@ -64,7 +64,7 @@
     "id": "ec-009",
     "ref": "Monetary policy transmission",
     "calc": false,
-    "stem": "A central bank raises its policy rate to slow demand. The transmission channel that operates most directly on household spending is a rise in:",
+    "stem": "A central bank raises its policy rate to slow demand. The transmission channel with the most direct effect on household spending is most likely a rise in:",
     "choices": [
       "the exchange rate, which lowers import costs.",
       "borrowing costs on mortgages and consumer credit.",
@@ -102,9 +102,9 @@
     "calc": false,
     "stem": "An analyst tracks manufacturers' inventories and sales in Exhibit 1. Based on Exhibit 1, the economy is most likely:",
     "choices": [
-      "entering an expansion, as firms deliberately build stock ahead of demand.",
-      "at trend, since the rise in inventories offsets the decline in sales.",
-      "entering a downturn, as sales are falling faster than output is being cut."
+      "entering an expansion, because firms deliberately build stock ahead of demand.",
+      "at trend, because the rise in inventories offsets the decline in sales.",
+      "entering a downturn, because sales are falling faster than output is being cut."
     ],
     "answer": 2,
     "solution": "Inventories / sales rose from 1.40 to 1.85 because sales fell from 150 to 132 while production kept adding stock. That is unsold output, a typical pattern as an economy turns down, with production cuts to follow.",
@@ -150,9 +150,9 @@
       {
         "stem": "An analyst tracks the inventories and sales of manufacturers in Exhibit 1. Based on Exhibit 1, the economy is most likely:",
         "choices": [
-          "entering an expansion, as sales are outpacing inventory build.",
-          "entering a downturn, as inventories are still rising in absolute terms.",
-          "at trend, since the ratio has moved little over the year."
+          "entering an expansion, because sales are outpacing inventory build.",
+          "entering a downturn, because inventories are still rising in absolute terms.",
+          "at trend, because the ratio has moved little over the year."
         ],
         "answer": 0,
         "distractors": [
@@ -205,7 +205,7 @@
     "choices": [
       "positive, sustained by cost advantages of established methods.",
       "negative, because it has no pricing power in the market.",
-      "zero, as entry drives price to the minimum of average total cost."
+      "zero, because entry drives price to the minimum of average total cost."
     ],
     "answer": 2,
     "solution": "A horizontal demand curve and an identical product describe perfect competition. Free entry means any economic profit attracts capacity until price equals minimum average total cost, leaving zero economic profit though the firm still earns its cost of capital.",
@@ -221,9 +221,9 @@
     "calc": false,
     "stem": "Country A can produce both wheat and cloth using fewer resources than Country B. According to the theory of comparative advantage, mutually beneficial trade between them is most likely:",
     "choices": [
-      "impossible, because Country A is more efficient at producing everything and gains nothing.",
-      "possible only if Country B subsidises its producers to offset the efficiency gap.",
-      "possible, provided their opportunity costs differ."
+      "impossible, because Country A is more efficient at everything and gains nothing.",
+      "possible only if Country B subsidises its producers to offset the gap.",
+      "possible, provided the opportunity costs of the two goods differ between them."
     ],
     "answer": 2,
     "solution": "Absolute advantage in both goods does not preclude gains from trade. What matters is the ratio at which each country gives up one good to produce the other, and where those opportunity costs differ both countries gain by specialising in the good they sacrifice least to make.",
@@ -275,7 +275,7 @@
     "calc": false,
     "stem": "Over a year the nominal exchange rate between the domestic currency and a foreign currency is unchanged. Domestic inflation is 4% and foreign inflation is 1%. The domestic currency's real exchange rate has most likely:",
     "choices": [
-      "appreciated, as domestic goods are now relatively dearer than foreign goods.",
+      "appreciated, because domestic goods are now relatively dearer than foreign goods.",
       "depreciated, because the purchasing power of the domestic currency has eroded.",
       "remained unchanged, because the nominal exchange rate has not moved over the year."
     ],

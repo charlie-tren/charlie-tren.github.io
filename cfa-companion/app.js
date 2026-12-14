@@ -40,7 +40,7 @@
       if (raw) {
         var s = JSON.parse(raw);
         s.attempts = s.attempts || [];
-        s.sr = s.sr || {};
+        s.sr = replaySR(s.attempts);
         s.plan = s.plan || {};
         s.time = s.time || { days: {} };
         s.snooze = s.snooze || {};
@@ -689,28 +689,29 @@
     });
   }
 
-  /* Free run order: unseen first, then the seen ones drawn toward weakness (wrong
-     last time, a topic with a high miss rate), fading once right twice running.
-     Anything from the last eight answers goes to the back. */
+  /* Free run order: unseen first, then the seen ones that are due again, drawn
+     toward weakness (wrong last time, a topic with a high miss rate). Questions not
+     yet due come last, soonest due first. */
   function practiceOrder(list) {
     var hist = {};
     store.attempts.forEach(function (a) { (hist[a.q] = hist[a.q] || []).push(a.ok); });
     var acc = statsByTopic();
-    var recent = {};
-    store.attempts.slice(-8).forEach(function (a) { recent[a.q] = true; });
+    var now = Date.now();
     function missRate(t) { var x = acc[t]; return x && x.n >= 5 ? 1 - x.ok / x.n : 0.3; }
+    function dueAt(id) { return (store.sr[id] || {}).due || 0; }
     var unseen = [];
     var keyed = [];
+    var waiting = [];
     list.forEach(function (q) {
       var h = hist[q.id];
       if (!h) { unseen.push(q); return; }
+      if (dueAt(q.id) > now) { waiting.push(q); return; }
       var w = (h[h.length - 1] ? 1 : 3) * (0.5 + missRate(q.topic));
-      if (h.length >= 2 && h[h.length - 1] && h[h.length - 2]) w *= 0.4;
-      if (recent[q.id]) w *= 0.01;
       keyed.push({ q: q, k: Math.pow(Math.random(), 1 / w) });
     });
     keyed.sort(function (a, b) { return b.k - a.k; });
-    return shuffle(unseen).concat(keyed.map(function (x) { return x.q; }));
+    waiting.sort(function (a, b) { return dueAt(a.id) - dueAt(b.id); });
+    return shuffle(unseen).concat(keyed.map(function (x) { return x.q; }), waiting);
   }
 
   /* Allocate n across topics in proportion to the exam's weights, then take up
@@ -860,9 +861,9 @@
   }
 
   /* Practice only. A miss, or a right answer marked Lucky Guess, is owed two more
-     showings, each after six other questions, and never straight after another
+     showings, each after ten other questions, and never straight after another
      repeat. */
-  var REPEAT_GAP = 7;
+  var REPEAT_GAP = 11;
 
   function settle() {
     if (run.strict || run.settled[run.idx]) return;

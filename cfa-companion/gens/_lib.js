@@ -29,6 +29,12 @@
     rng: rng,
     fix: fix,
     pct: function (x, dp) { return fix(x, dp) + "%"; },
+    /* items = [right, slip 1, slip 2, slip 3]: keeps the right answer and two slips.
+       k 0 (and the bank question, which has no k) keeps slips 1 and 2. */
+    keep: function (items, k) {
+      if (items.length < 4) return items;
+      return [items[0]].concat([[1, 2], [1, 3], [2, 3]][k || 0].map(function (i) { return items[i]; }));
+    },
     /* Sorts figure choices ascending, carrying distractors and the answer. */
     order: function (choices, distractors, answer, value) {
       var right = choices[answer];

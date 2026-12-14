@@ -52,15 +52,15 @@
     "calc": false,
     "stem": "In an investment policy statement, a client's liquidity requirement and time horizon are most appropriately classified as:",
     "choices": [
-      "objectives.",
-      "measures of risk tolerance.",
-      "constraints."
+      "investment objectives.",
+      "risk tolerance measures.",
+      "investment constraints."
     ],
     "answer": 2,
     "solution": "An investment policy statement separates objectives, which are return and risk, from constraints, which are liquidity, time horizon, tax, legal and regulatory factors, and any unique circumstances. Liquidity and time horizon belong to the second group.",
     "distractors": [
       "Objectives cover only risk and return. Liquidity and horizon shape what the portfolio may do, rather than what it aims to achieve.",
-      "Time horizon and liquidity influence how much risk a client can bear, but they are recorded as constraints. Risk tolerance is captured within the risk objective.",
+      "Time horizon and liquidity influence how much risk a client can bear, but they are recorded as investment constraints. Risk tolerance is captured within the risk objective.",
       ""
     ]
   },
@@ -138,8 +138,8 @@
     "stem": "According to the capital asset pricing model, an investor holding a well-diversified portfolio is most likely compensated for:",
     "choices": [
       "total risk, as measured by the standard deviation of returns.",
-      "systematic risk only, as measured by beta.",
-      "unsystematic risk only, since systematic risk cannot be avoided."
+      "systematic risk only, as measured by the portfolio's beta.",
+      "unsystematic risk only, because systematic risk cannot be avoided."
     ],
     "answer": 1,
     "solution": "Unsystematic risk can be diversified away at no cost, so the market does not pay for bearing it. What remains after diversification is exposure to the market itself, and beta measures that.",
@@ -234,7 +234,7 @@
     "id": "pm-009",
     "ref": "Correlation and diversification",
     "calc": false,
-    "stem": "Two assets have equal standard deviations and are combined in equal weights. The combination that produces the greatest reduction in portfolio standard deviation is most likely a correlation of:",
+    "stem": "Two assets have equal standard deviations and are combined in equal weights. The correlation that results in the lowest portfolio standard deviation is most likely:",
     "choices": [
       "-1.0",
       "0.0",
@@ -276,8 +276,8 @@
     "stem": "A client states that the portfolio must not fall in value by more than 8% in any twelve-month period. This is best described as:",
     "choices": [
       "a relative risk objective, framed against an index.",
-      "an absolute risk objective.",
-      "a liquidity constraint on withdrawals."
+      "an absolute risk objective, framed as a maximum loss.",
+      "a liquidity constraint limiting the client's withdrawals."
     ],
     "answer": 1,
     "solution": "An absolute risk objective is expressed in terms of the portfolio's own value, without reference to a benchmark. A relative objective would be framed as tracking error or as underperformance against an index.",
@@ -311,9 +311,9 @@
     "calc": false,
     "stem": "Equity markets rise sharply and a portfolio's equity weight drifts above its strategic target. Rebalancing back to target will most likely:",
     "choices": [
-      "reduce expected return, since the best performing asset is being trimmed.",
-      "restore the risk profile the client agreed to.",
-      "be avoidable, because the drift reflects a genuine improvement in equity prospects."
+      "reduce expected return, because the best performing asset is being trimmed.",
+      "restore the risk profile the client agreed to in the policy statement.",
+      "be avoidable, because the drift reflects improved prospects for equities."
     ],
     "answer": 1,
     "solution": "The strategic allocation encodes the risk the client agreed to bear. Drift changes that risk without anyone deciding to change it, so rebalancing is a risk control rather than a market call.",
@@ -365,9 +365,9 @@
     "calc": false,
     "stem": "Within a risk management framework, deciding the level of risk the organisation is willing to accept in pursuit of its objectives is most appropriately the responsibility of:",
     "choices": [
-      "the risk management function, which measures and monitors exposures across the organisation.",
-      "senior governance, because it is a decision about objectives.",
-      "the portfolio managers, who are closest to the positions and the risks taken."
+      "the risk management function, which measures and monitors exposures in the firm.",
+      "senior governance, which sets the objectives the decision follows from.",
+      "the portfolio managers, who are closest to the positions taken."
     ],
     "answer": 1,
     "solution": "Setting risk tolerance is a governance decision, because it trades off the chance of shortfall against the objectives the organisation exists to meet. The risk function then measures and reports against that tolerance, and managers operate inside it.",

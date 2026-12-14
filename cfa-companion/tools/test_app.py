@@ -584,13 +584,13 @@ def main() -> int:
         check("Lucky Guess hidden after a miss", rp.locator("#t-lucky").is_hidden())
         rp.click("#t-next")
         pk = peek()
-        check("a miss is owed a repeat seven slots on",
-              pk["ids"][7] == missed["id"] and pk["again"][7], str(pk["ids"][:9]))
-        for _ in range(6):
+        check("a miss is owed a repeat eleven slots on",
+              pk["ids"][11] == missed["id"] and pk["again"][11], str(pk["ids"][:13]))
+        for _ in range(10):
             answer(True)
             rp.click("#t-next")
         pk = peek()
-        check("the repeat comes back after six others", pk["current"]["id"] == missed["id"],
+        check("the repeat comes back after ten others", pk["current"]["id"] == missed["id"],
               f"{pk['current']['id']} at {pk['idx']}")
         check("the repeat starts unanswered", rp.locator("#t-feedback").is_hidden())
         before = pk["attempts"]
@@ -638,6 +638,26 @@ def main() -> int:
         check("a Lucky Guess survives a merge in either order", merged == [False, False, 50, 50],
               str(merged))
         rp.close()
+
+        # --- a question answered today waits for its review date -------------
+        wp = browser.new_context().new_page()
+        wp.goto(url, wait_until="networkidle")
+        waiting = wp.evaluate("""() => {
+            const qs = Object.entries(window.BANK.topics).flatMap(([t, l]) => l.map(q => [q.id, t]));
+            const old = qs.map(([q, t], i) => ({q, t, ok: true, ms: 60000, at: i + 1, m: 'free'}));
+            const now = Date.now();
+            const today = qs.slice(0, 11).map(([q, t], i) => ({q, t, ok: true, ms: 60000, at: now - 60000 + i, m: 'free'}));
+            localStorage.setItem('cfa-companion.v1', JSON.stringify({attempts: old.concat(today)}));
+            return qs.slice(0, 11).map(([q]) => q);
+        }""")
+        wp.reload(wait_until="networkidle")
+        wp.click("[data-mode='free']")
+        wp.click("#f-start")
+        wp.wait_for_selector("#t-choices .choice")
+        ids = wp.evaluate("() => window.CFA_COMPANION.peek().ids")
+        check("questions answered today go behind everything due",
+              set(ids[-11:]) == set(waiting), f"{len(set(ids[-11:]) & set(waiting))} of 11 at the back")
+        wp.close()
 
         # --- shuffled choices, fresh numbers on a calculation met before ------
         sp = browser.new_context().new_page()

@@ -9,19 +9,21 @@
   function val(c) { return Number((c.match(/-?[0-9,]*\.?[0-9]+/) || ["NaN"])[0].replace(/,/g, "")); }
   function asc(c) { return c[0] < c[1] && c[1] < c[2]; }
   function near(x, k) { return Math.abs(x * k - Math.round(x * k)) < 1e-7; }
-  function build(stem, items, solution) {
+  function build(stem, items, solution, sk) {
+    items = G.keep(items, sk);
     var ch = items.map(function (i) { return i[0]; });
     var ds = items.map(function (i, k) { return k === 0 ? "" : i[1]; });
     var o = G.order(ch, ds, 0, function (i) { return val(ch[i]); });
     return { stem: stem, choices: o.choices, answer: o.answer, distractors: o.distractors, solution: solution };
   }
-  function reg(id, base, gen, make, ok) {
+  function reg(id, base, gen, make, ok, kw) {
     G.add(id, {
       base: base,
       draw: function (r) {
         var p, n = 0;
         do {
           p = gen(r); n++;
+          if (kw) p.sk = r.pick(kw);
           if (n > 20000) throw new Error(id + ": no valid draw");
         } while (!((!ok || ok(p)) && asc(make(p).choices.map(val))));
         return p;
@@ -58,14 +60,15 @@
         "%. The correlation between them is " + fix(p.rho, 2) + ". The portfolio standard deviation is closest to:",
         [[pct(Math.sqrt(v), 2), ""],
          [pct(Math.sqrt(a + b), 2), "This assumes zero correlation, dropping the covariance term: the square root of " + tr(a + b, 0) + "."],
-         [pct(p.w1 * p.s1 + w2 * p.s2, 2), "This is the weighted average of the two standard deviations, which holds only at a correlation of exactly one."]],
+         [pct(p.w1 * p.s1 + w2 * p.s2, 2), "This is the weighted average of the two standard deviations, which holds only at a correlation of exactly one."],
+         [pct(Math.sqrt(a + b - c), 2), "This subtracts the covariance term instead of adding it."]],
         ["Portfolio variance = w1^2 s1^2 + w2^2 s2^2 + 2 w1 w2 rho s1 s2, because the correlation term captures the covariance.",
          "Asset 1 term: " + tr(p.w1, 1) + "^2 × " + p.s1 + "^2 = " + fix(p.w1 * p.w1, 2) + " × " + p.s1 * p.s1 + " = " + tr(a, 0) + ".",
          "Asset 2 term: " + tr(w2, 1) + "^2 × " + p.s2 + "^2 = " + fix(w2 * w2, 2) + " × " + p.s2 * p.s2 + " = " + tr(b, 0) + ".",
          "Covariance term: 2 × " + tr(p.w1, 1) + " × " + tr(w2, 1) + " × " + fix(p.rho, 2) + " × " + p.s1 + " × " + p.s2 + " = " + tr(c, 1) + ".",
          "Variance = " + tr(a, 0) + " + " + tr(b, 0) + " + " + tr(c, 1) + " = " + tr(v, 1) + ".",
-         "Standard deviation = sqrt(" + tr(v, 1) + ") = " + pct(Math.sqrt(v), 2) + ". The answer is " + pct(Math.sqrt(v), 2) + "."]);
-    });
+         "Standard deviation = sqrt(" + tr(v, 1) + ") = " + pct(Math.sqrt(v), 2) + ". The answer is " + pct(Math.sqrt(v), 2) + "."], p.sk);
+    }, null, [0, 1, 1, 2]);
 
   /* pm-004 Sharpe ratio */
   reg("pm-004", { ret: 12.0, sd: 15.0, rf: 3.0 },
@@ -76,12 +79,13 @@
         "A portfolio returns " + pct(p.ret, 1) + " with a standard deviation of " + pct(p.sd, 1) + ". The risk-free rate is " + pct(p.rf, 1) + ". Its Sharpe ratio is closest to:",
         [[fix(ex / p.sd, 2), ""],
          [fix(p.rf / p.sd, 2), "This divides the risk-free rate by the standard deviation, or otherwise omits the portfolio return."],
-         [fix(p.ret / p.sd, 2), "This divides the total return rather than the excess return by standard deviation, " + fix(p.ret, 1) + " / " + fix(p.sd, 1) + "."]],
+         [fix(p.ret / p.sd, 2), "This divides the total return rather than the excess return by standard deviation, " + fix(p.ret, 1) + " / " + fix(p.sd, 1) + "."],
+         [fix(ex / (p.sd * p.sd), 2), "This divides the excess return by variance rather than standard deviation, " + fix(ex, 1) + " / " + fix(p.sd, 1) + "^2."]],
         ["Sharpe ratio = (portfolio return - risk-free rate) / portfolio standard deviation.",
          "Excess return: " + pct(p.ret, 1) + " - " + pct(p.rf, 1) + " = " + pct(ex, 1) + ".",
-         fix(ex, 1) + " / " + fix(p.sd, 1) + " = " + fix(ex / p.sd, 2) + ". The answer is " + fix(ex / p.sd, 2) + "."]);
+         fix(ex, 1) + " / " + fix(p.sd, 1) + " = " + fix(ex / p.sd, 2) + ". The answer is " + fix(ex / p.sd, 2) + "."], p.sk);
     },
-    function (p) { return p.ret - p.rf >= 3; });
+    function (p) { return p.ret - p.rf >= 3; }, [0, 1, 1, 2]);
 
   /* pm-005 portfolio beta */
   reg("pm-005", { w: 0.4, b1: 1.4, b2: 0.8 },

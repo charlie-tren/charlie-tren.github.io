@@ -91,7 +91,7 @@
     "stem": "Under the Modigliani and Miller propositions in a world with no taxes and no bankruptcy costs, an increase in a company's use of debt will most likely:",
     "choices": [
       "reduce the weighted average cost of capital, because debt is cheaper than equity and receives a larger weight.",
-      "leave the weighted average cost of capital unchanged, as the cost of equity rises.",
+      "leave the weighted average cost of capital unchanged, because the higher cost of equity offsets cheaper debt.",
       "increase the weighted average cost of capital, because greater financial risk raises the return investors require."
     ],
     "answer": 1,
@@ -110,7 +110,7 @@
     "choices": [
       "shareholders better off, because fewer shares outstanding means the share price must rise.",
       "shareholders worse off, because they receive no cash distribution from the company.",
-      "shareholders' total wealth unchanged, absent taxes and signalling."
+      "shareholders' total wealth unchanged, in the absence of taxes and signalling effects."
     ],
     "answer": 2,
     "solution": "Both routes return the same cash. A dividend pays every holder directly, while a repurchase pays only the sellers and leaves the remaining holders with a larger share of a smaller company. Ignoring taxes and any signal, total wealth is the same either way.",
@@ -124,11 +124,11 @@
     "id": "ci-010",
     "ref": "Short-term funding sources",
     "calc": false,
-    "stem": "A company with a strong investment grade rating needs to fund a seasonal working capital swing at the lowest cost. Its most appropriate source is most likely:",
+    "stem": "A company with a strong investment grade rating needs to fund a seasonal working capital swing at the lowest cost. The most appropriate source of funding is:",
     "choices": [
       "commercial paper issued into the money market.",
       "a drawn bank term loan with a five-year maturity.",
-      "issuing new equity."
+      "issuing new equity to existing shareholders."
     ],
     "answer": 0,
     "solution": "Commercial paper is short-dated unsecured funding available to highly rated issuers at rates close to the money market, which matches the tenor of a seasonal need. Rating matters because weaker issuers cannot access the market on attractive terms.",
@@ -261,9 +261,9 @@
     "calc": false,
     "stem": "Compared with a general partnership, a corporation most likely gives its owners:",
     "choices": [
-      "limited liability, so a loss is capped at the capital they have invested.",
-      "unlimited liability, since owners remain responsible for the company's debts.",
-      "single-level taxation, since profits are taxed only in the owners' hands."
+      "limited liability, because a loss is capped at the capital they have invested.",
+      "unlimited liability, because owners remain responsible for the company's debts.",
+      "single-level taxation, because profits are taxed only in the owners' hands."
     ],
     "answer": 0,
     "solution": "A corporation is a separate legal entity, so its owners risk only what they have invested. Partners are personally liable for the firm's debts, and corporate profits face tax at the company level and again when distributed.",

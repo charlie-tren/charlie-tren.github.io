@@ -5,15 +5,15 @@
     "calc": true,
     "stem": "A European call on a non-dividend-paying share with a strike of USD100 and one year to expiry trades at USD8.00. The share trades at USD100 and the one-year risk-free rate is 4.0%. The price of the European put with the same strike and expiry is closest to:",
     "choices": [
-      "4.15",
-      "8.00",
-      "11.85"
+      "USD4.15",
+      "USD8.00",
+      "USD11.85"
     ],
     "answer": 0,
     "solution": [
       "Put-call parity: C - P = S - X / (1 + r)^T, so P = C - S + X / (1 + r)^T.",
       "Present value of the strike: 100 / 1.04 = 96.15.",
-      "P = 8.00 - 100.00 + 96.15 = 4.15. The answer is 4.15."
+      "P = 8.00 - 100.00 + 96.15 = 4.15. The answer is USD4.15."
     ],
     "distractors": [
       "",
@@ -27,15 +27,15 @@
     "calc": true,
     "stem": "An asset with no storage cost, no convenience yield and no cash flows trades at USD1,500. The one-year risk-free rate is 5.0%. The no-arbitrage one-year forward price is closest to:",
     "choices": [
-      "1,429",
-      "1,500",
-      "1,575"
+      "USD1,429",
+      "USD1,500",
+      "USD1,575"
     ],
     "answer": 2,
     "solution": [
       "With no carry costs or benefits, the no-arbitrage forward price = spot × (1 + r)^T.",
       "Substitute: 1,500 × 1.05.",
-      "1,500 × 1.05 = 1,575. The answer is 1,575."
+      "1,500 × 1.05 = 1,575. The answer is USD1,575."
     ],
     "distractors": [
       "This discounts the spot, 1,500 / 1.05, rather than compounding it.",
@@ -113,7 +113,7 @@
     "choices": [
       "selling the share and buying a call on it, which can be done without paying a premium.",
       "a risk-free position, because the put removes all downside, premium included.",
-      "buying insurance on the holding, with the premium as its cost."
+      "buying insurance on the holding, where the premium is the cost of the protection."
     ],
     "answer": 2,
     "solution": "The put sets a floor on the value of the holding, and the premium is what the floor costs. Like any insurance it reduces expected return by the premium in exchange for removing the tail.",
@@ -145,11 +145,11 @@
     "id": "dv-009",
     "ref": "Swap value at inception",
     "calc": false,
-    "stem": "The fixed rate on a newly agreed interest rate swap is set so that the value of the contract at inception is most likely:",
+    "stem": "At inception of a newly agreed interest rate swap, the value of the contract to either party is most likely:",
     "choices": [
-      "positive to the fixed rate payer, who bears the greater risk of the two parties.",
+      "positive to the fixed rate payer, because that party bears the greater risk.",
       "equal to the notional multiplied by the fixed rate for the first period.",
-      "zero, because the two legs have equal present values."
+      "zero, because the present values of the fixed and floating legs are equal."
     ],
     "answer": 2,
     "solution": "The par swap rate is the fixed rate that makes the present value of the fixed leg equal to the present value of the expected floating leg, so neither side pays the other at the outset. Any departure from that rate is settled with an upfront payment.",
@@ -163,7 +163,7 @@
     "id": "dv-010",
     "ref": "Forwards against options",
     "calc": false,
-    "stem": "The difference between buying a forward and buying a call option on the same underlying is most likely that the option buyer:",
+    "stem": "Compared with the buyer of a forward on the same underlying, the buyer of a call option most likely:",
     "choices": [
       "must transact, but at a better price than the forward.",
       "faces greater downside, as options can expire worthless.",
@@ -181,7 +181,7 @@
     "id": "dv-011",
     "ref": "Credit default swaps",
     "calc": false,
-    "stem": "An investor bought five-year credit protection some time ago on three issuers, each with the same notional and remaining maturity. Based on Exhibit 1, which position will most likely show the largest mark-to-market gain?",
+    "stem": "An investor bought five-year credit protection a year ago on three issuers, each with the same notional and remaining maturity. Based on Exhibit 1, which position will most likely show the largest mark-to-market gain?",
     "choices": [
       "Issuer C, because its spread has been the most stable and so the cheapest to hold.",
       "Issuer A, because its credit spread has widened by the most since inception.",
@@ -225,7 +225,7 @@
     },
     "variants": [
       {
-        "stem": "An investor bought five-year credit protection some time ago on three issuers, each with the same notional and the same remaining maturity. Based on Exhibit 1, which position will most likely show the largest mark-to-market gain?",
+        "stem": "An investor bought five-year credit protection a year ago on three issuers, each with the same notional and the same remaining maturity. Based on Exhibit 1, which position will most likely show the largest mark-to-market gain?",
         "choices": [
           "Issuer Y, because its credit spread has widened by the most since inception.",
           "Issuer Z, because its spread is the highest and it is the riskiest credit.",
@@ -276,9 +276,9 @@
     "calc": false,
     "stem": "Holding everything else constant, an increase in the volatility of the underlying asset will most likely:",
     "choices": [
-      "increase the value of a call and reduce the value of a put.",
-      "reduce the value of both a call and a put.",
-      "increase the value of both a call and a put."
+      "increase the value of a call option but reduce that of a put option.",
+      "reduce the value of both a call option and a put option.",
+      "increase the value of both a call option and a put option."
     ],
     "answer": 2,
     "solution": "An option holder gains from favourable moves and can walk away from unfavourable ones, so a wider distribution of outcomes is worth more whichever direction the option points. Volatility raises call and put values alike.",
@@ -294,16 +294,16 @@
     "calc": true,
     "stem": "A share trades at USD50. At the end of one period it will either rise 20% or fall 20%. The one-period risk-free rate is 5%. A European call on the share with a strike of USD50 that expires at the end of the period is worth closest to:",
     "choices": [
-      "4.76",
-      "5.95",
-      "6.25"
+      "USD4.76",
+      "USD5.95",
+      "USD6.25"
     ],
     "answer": 1,
     "solution": [
       "Terminal prices: up 60.00, down 40.00. The call pays 10.00 in the up state and 0 in the down state, because the strike is above the down price.",
       "Risk-neutral probability of the up move: (1 + r - d) / (u - d) = (1.05 - 0.80) / (1.20 - 0.80) = 0.6250.",
       "Expected payoff = 0.6250 × 10.00 + 0.3750 × 0 = 6.25.",
-      "Discount one period at the risk-free rate: 6.25 / 1.05 = 5.95. The answer is 5.95."
+      "Discount one period at the risk-free rate: 6.25 / 1.05 = 5.95. The answer is USD5.95."
     ],
     "distractors": [
       "This takes the up and down states as equally likely, 50% × 10.00 / 1.05, instead of using the risk-neutral probability.",

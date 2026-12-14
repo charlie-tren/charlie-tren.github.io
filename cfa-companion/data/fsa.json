@@ -6,7 +6,7 @@
     "stem": "Two otherwise identical companies hold the same physical inventory. Prices of that inventory have risen steadily through the year, and quantities have been stable. Compared with the company using FIFO, the company using LIFO will most likely report:",
     "choices": [
       "higher net income and higher ending inventory.",
-      "lower net income and lower ending inventory balance.",
+      "lower net income and lower ending inventory.",
       "lower net income and higher ending inventory."
     ],
     "answer": 1,
@@ -185,8 +185,8 @@
     "stem": "Under IFRS, interest paid on borrowings is most likely reported in the cash flow statement as:",
     "choices": [
       "an operating outflow only, consistent with the US GAAP treatment.",
-      "a financing outflow only, because it is a cost of raising capital.",
-      "either an operating or a financing outflow."
+      "a financing outflow only, because it is a cost of raising new capital.",
+      "either an operating or a financing outflow, at the entity's choice."
     ],
     "answer": 2,
     "solution": "IFRS allows interest paid to sit in either operating or financing activities, provided the choice is applied consistently and disclosed. US GAAP requires it in operating activities, which is a common source of non-comparability between the two frameworks.",
@@ -202,7 +202,7 @@
     "calc": false,
     "stem": "A deferred tax liability most likely arises when:",
     "choices": [
-      "taxable income exceeds accounting profit as revenue is taxed before recognition.",
+      "taxable income exceeds accounting profit because revenue is taxed before recognition.",
       "the company carries forward unused tax losses and expects to absorb them.",
       "accounting profit exceeds taxable income because tax depreciation is accelerated."
     ],
@@ -220,9 +220,9 @@
     "calc": false,
     "stem": "A company with no leases on its balance sheet signs a five-year lease for its head office. Under the IFRS lessee model, the effect at inception is most likely to:",
     "choices": [
-      "leave total assets and total liabilities unchanged, with the rent recognised as incurred.",
-      "increase total liabilities and reduce equity by the present value of the payments.",
-      "increase both total assets and total liabilities."
+      "leave total assets and liabilities unchanged, with rent recognised as incurred.",
+      "increase total liabilities and reduce equity by the present value of payments.",
+      "increase total assets and total liabilities by the present value of payments."
     ],
     "answer": 2,
     "solution": "The IFRS lessee model recognises a right-of-use asset and a corresponding lease liability for essentially all leases. Both sides of the balance sheet grow, so leverage ratios deteriorate even though nothing about the business has changed.",
@@ -316,10 +316,10 @@
     "id": "fs-017",
     "ref": "Quality of earnings",
     "calc": false,
-    "stem": "An analyst screens two companies for earnings quality using the figures in Exhibit 1. Based on Exhibit 1, which conclusion is most likely correct?",
+    "stem": "An analyst screens two companies for earnings quality using the figures in Exhibit 1. Based on Exhibit 1, which conclusion is most accurate?",
     "choices": [
-      "Alder's earnings are lower quality, as profit is increasingly supported by accruals.",
-      "Brandt's earnings are lower quality, because its operating cash flow exceeds net income.",
+      "Alder's earnings are lower quality, because profit is increasingly supported by accruals.",
+      "Brandt's earnings are lower quality, because its operating cash flow exceeds its net income.",
       "The two have similar earnings quality, because reported net income is close."
     ],
     "answer": 0,
@@ -366,10 +366,10 @@
     },
     "variants": [
       {
-        "stem": "An analyst compares Corvin and Dunmore on earnings quality using the figures in Exhibit 1. Based on Exhibit 1, which conclusion is most likely correct?",
+        "stem": "An analyst compares Corvin and Dunmore on earnings quality using the figures in Exhibit 1. Based on Exhibit 1, which conclusion is most accurate?",
         "choices": [
           "Corvin's earnings are lower quality, because its operating cash flow exceeds net income.",
-          "Dunmore's earnings are lower quality, as receivables are growing far faster than revenue.",
+          "Dunmore's earnings are lower quality, because receivables are growing far faster than revenue.",
           "The two have similar earnings quality, because revenue growth is similar."
         ],
         "answer": 1,
@@ -442,8 +442,8 @@
     "stem": "A company holds a portfolio of listed equities that it intends to trade actively. Under IFRS these holdings are most appropriately measured at:",
     "choices": [
       "amortised cost, with interest recognised over the holding period.",
-      "fair value, with changes recognised in profit or loss.",
-      "the lower of cost and market value, with declines recognised in profit or loss."
+      "fair value, with changes in value recognised in profit or loss.",
+      "the lower of cost and market value, with declines in profit or loss."
     ],
     "answer": 1,
     "solution": "Equities held for trading are measured at fair value with gains and losses running through profit or loss, so reported earnings move with the market. Amortised cost is reserved for debt instruments held to collect contractual cash flows.",
@@ -516,7 +516,7 @@
     "calc": false,
     "stem": "An analyst wants management's own view of known trends and uncertainties likely to affect the company's future results. This is most likely found in the:",
     "choices": [
-      "management commentary.",
+      "management commentary section.",
       "independent auditor's report.",
       "notes to the financial statements."
     ],

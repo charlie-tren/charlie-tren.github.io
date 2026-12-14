@@ -5,9 +5,9 @@
     "calc": true,
     "stem": "A share is expected to pay a dividend of USD2.10 one year from today. The required return on equity is 9.0% and dividends are expected to grow indefinitely at 4.0%. The intrinsic value of the share is closest to:",
     "choices": [
-      "42.00",
-      "43.68",
-      "52.50"
+      "USD42.00",
+      "USD43.68",
+      "USD52.50"
     ],
     "answer": 0,
     "solution": [
@@ -283,7 +283,7 @@
     "calc": false,
     "stem": "An analyst compares two companies using the data in Exhibit 1. Based on Exhibit 1, the analyst should most likely conclude that:",
     "choices": [
-      "Company A is not meaningfully cheaper, as its lower P/E mainly reflects heavier debt.",
+      "Company A is not meaningfully cheaper, because its lower P/E mainly reflects heavier debt.",
       "Company A is meaningfully cheaper, because its P/E is lower than Company B's.",
       "Company B is meaningfully cheaper, because it carries far less net debt."
     ],
@@ -349,7 +349,7 @@
         "stem": "An analyst compares Company C and Company D using the data in Exhibit 1. Based on Exhibit 1, the analyst should most likely conclude that:",
         "choices": [
           "Company C is meaningfully cheaper, because its P/E is lower than Company D's.",
-          "Company D is meaningfully cheaper, as its EV/EBITDA is well below Company C's.",
+          "Company D is meaningfully cheaper, because its EV/EBITDA is well below Company C's.",
           "Company C is meaningfully cheaper, because it carries far less net debt."
         ],
         "answer": 1,
@@ -473,14 +473,14 @@
     "stem": "A US investor buys a sponsored American depositary receipt over the shares of a Japanese company. The investor's exposure is most accurately described as:",
     "choices": [
       "the underlying shares, with no currency exposure because the receipt trades in US dollars.",
-      "a US dollar bond issued by the depositary bank.",
+      "the underlying shares, with the yen exposure hedged by the depositary bank.",
       "the underlying shares, including exposure to the yen against the US dollar."
     ],
     "answer": 2,
     "solution": "A depositary receipt is a claim on the underlying foreign shares held by a depositary bank. The trading currency changes the settlement convenience, not the economics: the receipt's value still moves with both the share price in yen and the yen against the dollar.",
     "distractors": [
       "Quoting in dollars does not remove currency risk. The underlying asset is still priced in yen.",
-      "The depositary holds the shares on the investor's behalf. It is not issuing debt.",
+      "The depositary holds the shares on the investor's behalf and does not hedge the currency, so the receipt still moves with the yen against the dollar.",
       ""
     ]
   },
@@ -531,8 +531,8 @@
     "stem": "An analyst values a company that pays no dividend and is unlikely to start soon. The most appropriate of the following approaches is a:",
     "choices": [
       "dividend discount model using an assumed future payout.",
-      "justified trailing price to earnings multiple.",
-      "free cash flow to equity model."
+      "justified trailing price to earnings multiple using last year's earnings.",
+      "free cash flow to equity model using forecast cash flows to equity."
     ],
     "answer": 2,
     "solution": "Free cash flow to equity measures the cash that could be paid out whether or not it is, so it works where there is no dividend history to project. A dividend discount model applied to an assumed payout rests the whole valuation on an assumption the company has never validated.",
@@ -548,9 +548,9 @@
     "calc": false,
     "stem": "Compared with a market capitalisation weighted index of the same constituents, an equal weighted index will most likely require:",
     "choices": [
-      "more frequent rebalancing, as the weights drift, and greater weight on smaller companies.",
-      "less frequent rebalancing, as weights self-adjust, and greater weight on small firms.",
-      "more frequent rebalancing, as weights drift, and greater weight on the largest firms."
+      "more frequent rebalancing, as weights drift, and greater weight on smaller companies.",
+      "less frequent rebalancing, as weights self-adjust, and greater weight on smaller companies.",
+      "more frequent rebalancing, as weights drift, and greater weight on the largest companies."
     ],
     "answer": 0,
     "solution": "Equal weights drift apart as prices move, so the index has to be reset periodically, whereas capitalisation weights self-adjust. Giving every constituent the same weight necessarily shifts weight away from the largest companies toward the smallest.",

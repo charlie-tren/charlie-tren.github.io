@@ -20,6 +20,9 @@ every repeat. Each file registers one generator per question with `CFA_GEN.add`
   offset from the answer.
 - Figures sort ascending (`CFA_GEN.order`), and the three must stay distinct at the
   printed precision for every draw.
+- The right answer's slot varies between draws (at most 70% in any one). Where the
+  slips fall on fixed sides, write a third and let `CFA_GEN.keep(items, k)` show two
+  of the three, with `k` set in `draw` only.
 - Ranges stay realistic and every intermediate stays sane (no negative prices or
   rates above 30% unless the question is about them).
 - `node tools/test_gens.js` checks all of this over 3,000 draws.

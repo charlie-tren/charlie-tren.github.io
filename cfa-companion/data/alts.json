@@ -31,7 +31,7 @@
     "choices": [
       "USD11.7 million",
       "USD27.7 million",
-      "USD277 million"
+      "USD277.0 million"
     ],
     "answer": 1,
     "solution": [
@@ -90,9 +90,9 @@
     "calc": false,
     "stem": "An investor compares a single hedge fund charging 2 and 20 with a fund of hedge funds charging 1 and 10 on top of the same underlying managers. The main consequence of the fund of funds structure is most likely that:",
     "choices": [
-      "fees are levied at two levels, so total costs are materially higher.",
-      "the incentive fee is lower, so total costs are materially lower.",
-      "costs are similar, because the outer layer replaces rather than adds to the inner fees."
+      "total costs are materially higher, because fees are levied at two levels.",
+      "total costs are materially lower, because the incentive fee is lower.",
+      "total costs are similar, because the outer layer replaces rather than adds to inner fees."
     ],
     "answer": 0,
     "solution": "The fund of funds fee sits on top of what the underlying managers charge, so the investor pays both layers. Diversification and manager selection are what the second layer buys, and they have to be worth the drag.",
@@ -126,9 +126,9 @@
     "calc": false,
     "stem": "A fund acquires established, cash generative businesses using substantial debt, then improves operations before exiting. This strategy is best described as:",
     "choices": [
-      "venture capital.",
+      "a venture capital strategy.",
       "a distressed debt strategy.",
-      "a leveraged buyout."
+      "a leveraged buyout strategy."
     ],
     "answer": 2,
     "solution": "A leveraged buyout takes a mature business with predictable cash flows, which is what supports the borrowing, and seeks returns from debt paydown, operational improvement and exit multiple expansion.",
@@ -188,9 +188,9 @@
     "calc": false,
     "stem": "Compared with owning commercial property directly, holding a listed real estate investment trust most likely offers:",
     "choices": [
-      "greater liquidity, and a price that can diverge from the value of the underlying assets.",
-      "greater liquidity, and a price that tracks appraised asset value closely by construction.",
-      "less liquidity, but more precise exposure to a chosen property."
+      "greater liquidity, and a price that can diverge from the value of the assets.",
+      "greater liquidity, and a price that closely tracks appraised value by construction.",
+      "less liquidity, but more precise exposure to a single chosen property."
     ],
     "answer": 0,
     "solution": "A listed trust trades daily, which is its main advantage over direct ownership, but the share price is set by the equity market and can sit at a substantial premium or discount to the appraised value of the portfolio.",
@@ -244,7 +244,7 @@
     "choices": [
       "higher construction and demand risk, with cash flows starting later.",
       "lower risk, because there is no operating history to fix.",
-      "similar risk, since both are regulated long-term concessions."
+      "similar risk, because both are regulated long-term concessions."
     ],
     "answer": 0,
     "solution": "Greenfield means building the asset, so the investor takes construction, cost overrun and untested demand risk before any revenue arrives. Brownfield assets already operate, with a revenue history to underwrite against.",
@@ -360,9 +360,9 @@
     "calc": false,
     "stem": "Compared with proof of work, a proof-of-stake consensus mechanism most likely selects the participants who validate new blocks according to:",
     "choices": [
-      "the amount of the asset they lock up as collateral.",
-      "the computing power they commit to solving a puzzle.",
-      "the number of transactions they have previously submitted to the network."
+      "the amount of the asset they lock up as collateral on the network.",
+      "the computing power they commit to solving a hashing puzzle.",
+      "the number of transactions they have submitted to the network."
     ],
     "answer": 0,
     "solution": "Proof of stake chooses validators in proportion to the holdings they commit as collateral, and a validator that approves invalid blocks risks losing that stake. Proof of work instead rewards the participant who first solves a computational puzzle, which is why it consumes far more energy.",

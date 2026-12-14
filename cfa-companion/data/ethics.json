@@ -3,11 +3,11 @@
     "id": "eth-001",
     "ref": "Standard III(B) Fair Dealing",
     "calc": false,
-    "stem": "An analyst finalises a downgrade of a widely held stock from buy to hold. Before the note is released through the firm's normal distribution channels, the analyst telephones the three largest institutional clients of the firm to alert them to the change, reasoning that they hold the biggest positions and will suffer most from a delay. The analyst's conduct is best described as:",
+    "stem": "An analyst finalises a downgrade of a widely held stock from buy to hold. Before the note is released through the firm's normal distribution channels, the analyst telephones the three largest institutional clients of the firm to alert them to the change, reasoning that they hold the biggest positions and will suffer most from a delay. Did the analyst most likely violate the Code and Standards?",
     "choices": [
-      "acceptable, because the largest holders have the greatest economic interest in the change.",
-      "a violation of the Standard on preservation of confidentiality.",
-      "a violation of the Standard on fair dealing."
+      "No, because the largest holders have the most at stake in the change.",
+      "Yes, relating to the preservation of client confidentiality.",
+      "Yes, relating to the fair dealing owed to all clients."
     ],
     "answer": 2,
     "solution": "Fair dealing requires that a change in recommendation be communicated to all clients for whom it is suitable at substantially the same time. The size of a holding is not a permitted basis for giving some clients a head start. The correct approach is to distribute the change simultaneously and only then take orders.",
@@ -22,7 +22,7 @@
         "choices": [
           "consistent with fair dealing, because the service levels are disclosed and open to all clients.",
           "a violation of fair dealing, because some clients receive changes before others.",
-          "a violation of the Standard on suitability, because basic-tier clients receive stale advice."
+          "a violation of the Standard relating to suitability, because basic-tier clients receive stale advice."
         ],
         "answer": 0,
         "distractors": [
@@ -40,9 +40,9 @@
     "calc": false,
     "stem": "An analyst builds an earnings estimate for a retailer by combining published industry footfall data, publicly filed accounts, the analyst's own store visits, and a conversation with a supplier who described its own shipment volumes without referring to the retailer. The analyst reaches a conclusion materially different from consensus and publishes it. The analyst's conduct is most likely:",
     "choices": [
-      "permissible, because it combines public and non-material information.",
-      "a violation, because the supplier's shipment figures were nonpublic information from a company outside the retailer.",
-      "a violation, because the conclusion is itself material and nonpublic until the analyst has published it to the market."
+      "permissible, because the conclusion rests on public and non-material nonpublic information.",
+      "a violation, because the supplier's shipment figures were nonpublic information from another company.",
+      "a violation, because the conclusion is itself material and nonpublic until it is published."
     ],
     "answer": 0,
     "solution": "Assembling public information with pieces of nonpublic information that are individually non-material is the mosaic theory, and it is expressly permitted. The conclusion is the analyst's own work product; the value of original research is precisely that the market does not yet hold it.",
@@ -73,7 +73,7 @@
     "id": "eth-003",
     "ref": "Standard I(B) Independence and Objectivity",
     "calc": false,
-    "stem": "A member covering a mining company is invited to tour a remote mine site. The company offers to fly the member there on its corporate aircraft and accommodate the member at the camp, as no commercial service reaches the site. To comply with the Standard on independence and objectivity, the member should most appropriately:",
+    "stem": "A member covering a mining company is invited to tour a remote mine site. The company offers to fly the member there on its corporate aircraft and accommodate the member at the camp, as no commercial service reaches the site. To comply with the Standard relating to independence and objectivity, the member should most appropriately:",
     "choices": [
       "decline the visit, because any company-paid travel compromises independence.",
       "accept the flight and accommodation, and disclose the arrangement to the employer and clients.",
@@ -110,9 +110,9 @@
     "calc": false,
     "stem": "A member works in a country whose securities law permits trading on material nonpublic information. The Code and Standards prohibit it. The member's obligation is most accurately described as a duty to follow:",
     "choices": [
-      "local law, because members must comply with the law of the jurisdiction in which they work.",
-      "the stricter of the two, so the prohibition in the Standards applies.",
-      "either, provided the choice is disclosed to clients."
+      "local law, because members must comply with the law where they work.",
+      "the stricter of the two, which here is the prohibition in the Standards.",
+      "either one, provided the choice is disclosed to clients and the employer."
     ],
     "answer": 1,
     "solution": "Where applicable law and the Code and Standards differ, members must comply with the stricter. Less strict local law does not lower the obligation; a stricter local law does raise it.",
@@ -123,7 +123,7 @@
     ],
     "variants": [
       {
-        "stem": "A member works in a country whose law bars personal trading in a security in the days around a client's trade, a rule stricter than the Code and Standards on priority of transactions. The member's obligation is most accurately described as a duty to:",
+        "stem": "A member works in a country whose law bars personal trading in a security in the days around a client's trade, a rule stricter than the Code and Standards relating to priority of transactions. The member's obligation is most accurately described as a duty to:",
         "choices": [
           "comply with the stricter requirement, which here is the local law.",
           "follow the Standards only, because the member belongs to CFA Institute.",
@@ -143,11 +143,11 @@
     "id": "eth-008",
     "ref": "Standard I(C) Misrepresentation",
     "calc": false,
-    "stem": "An analyst reproduces several paragraphs of another firm's published research in the analyst's own note, changing a few words, without naming the source. The analyst's conduct is best described as:",
+    "stem": "An analyst reproduces several paragraphs of another firm's published research in the analyst's own note, changing a few words, without naming the source. Did the analyst most likely violate the Code and Standards?",
     "choices": [
-      "acceptable, because published research is in the public domain and may be reused freely.",
-      "acceptable if they have independently verified the analysis and still agree with its conclusions.",
-      "plagiarism, a violation of the Standard on misrepresentation."
+      "No, because published research is in the public domain and may be reused freely.",
+      "No, if the analyst verified the analysis independently and agrees with its conclusions.",
+      "Yes, relating to misrepresentation, because the unattributed copying is plagiarism."
     ],
     "answer": 2,
     "solution": "Using another party's work substantially as one's own, without attribution, is plagiarism and misrepresents the authorship of the analysis. Acknowledged excerpts with the source named are the remedy. Recognised statistical and economic series, and factual data from public bodies, may be used without attribution.",
@@ -162,7 +162,7 @@
         "choices": [
           "acceptable, because recognised public statistical series may be used without attribution.",
           "plagiarism, because every figure borrowed from another body must be attributed.",
-          "a breach of the Standard on diligence, because the series were not verified."
+          "a breach of the Standard relating to diligence, because the series were not verified."
         ],
         "answer": 0,
         "distractors": [
@@ -178,11 +178,11 @@
     "id": "eth-012",
     "ref": "Standard II(B) Market Manipulation",
     "calc": false,
-    "stem": "A trader arranges a series of matched buy and sell orders between two accounts the trader controls in a thinly traded stock, so that reported volume rises sharply and the stock screens as liquid to prospective buyers. The trader's conduct is best described as:",
+    "stem": "A trader arranges a series of matched buy and sell orders between two accounts the trader controls in a thinly traded stock, so that reported volume rises sharply and the stock screens as liquid to prospective buyers. Did the trader most likely violate the Code and Standards?",
     "choices": [
-      "permissible, because the trades were executed at market prices and no false statement was made.",
-      "information-based manipulation.",
-      "transaction-based manipulation, and a violation of the Standard on market manipulation."
+      "No, because the trades were executed at market prices and no false statement was made.",
+      "Yes, relating to information-based manipulation, because misleading information was spread.",
+      "Yes, relating to transaction-based manipulation, because the trades created false volume."
     ],
     "answer": 2,
     "solution": "Trades executed with the purpose of creating a misleading impression of activity are transaction-based manipulation. No misstatement is needed: the deception is carried by the volume figures the market sees.",
@@ -213,11 +213,11 @@
     "id": "eth-013",
     "ref": "Standard III(A) Loyalty, Prudence and Care",
     "calc": false,
-    "stem": "A member manages the assets of a company pension scheme. The company's finance director asks the member to shift the portfolio toward the shares of the company's own suppliers, to strengthen those commercial relationships. The member's duty of loyalty in this situation runs most directly to:",
+    "stem": "A member manages the assets of a company pension scheme. The company's finance director asks the member to shift the portfolio toward the shares of the company's own suppliers, to strengthen those commercial relationships. The member's duty of loyalty is most likely owed to:",
     "choices": [
       "the company, because it appointed the member and pays the mandate.",
-      "the beneficiaries of the scheme.",
-      "the finance director, as the authorised representative of the client."
+      "the scheme beneficiaries, because the assets are held for their benefit.",
+      "the finance director, because the director represents the client."
     ],
     "answer": 1,
     "solution": "Where a member manages a pension or trust, the client is the beneficiaries rather than the entity that hired the member. Their interests govern, so a request that serves the sponsor's commercial aims rather than the beneficiaries' must be declined.",
@@ -228,7 +228,7 @@
     ],
     "variants": [
       {
-        "stem": "A member manages a retirement fund for the members of a trade union. Union officials ask the member to vote the fund's proxies for their preferred board candidates, which the member believes would harm the fund's returns. The member's duty of loyalty runs most directly to:",
+        "stem": "A member manages a retirement fund for the members of a trade union. Union officials ask the member to vote the fund's proxies for their preferred board candidates, which the member believes would harm the fund's returns. The member's duty of loyalty is most likely owed to:",
         "choices": [
           "the union officials who appointed the member to the role.",
           "the members whose retirement savings the fund holds.",
@@ -248,10 +248,10 @@
     "id": "eth-016",
     "ref": "Standard III(C) Suitability",
     "calc": false,
-    "stem": "A client with a conservative investment policy statement telephones the adviser and instructs them to buy a speculative single stock, acknowledging that it sits outside the agreed policy. The adviser's most appropriate response is to:",
+    "stem": "A client with a conservative investment policy statement telephones the adviser and instructs the adviser to buy a speculative single stock, acknowledging that it sits outside the agreed policy. The adviser's most appropriate response is to:",
     "choices": [
       "execute the trade at once, because an unsolicited and acknowledged client instruction overrides the policy statement.",
-      "refuse the instruction outright, because the trade is inconsistent with the investment policy statement the client signed.",
+      "refuse the instruction outright, because the trade is inconsistent with the investment policy statement that the client signed.",
       "discuss the fit with the client and, if the trade would materially change the portfolio's risk, revise the policy statement."
     ],
     "answer": 2,
@@ -283,7 +283,7 @@
     "id": "eth-019",
     "ref": "Standard III(D) Performance Presentation",
     "calc": false,
-    "stem": "A member markets a new quantitative strategy using returns produced by applying the model to historical data, as no live track record yet exists. To comply with the Standards, the presentation must most appropriately:",
+    "stem": "A member markets a new quantitative strategy using returns produced by applying the model to historical data, as no live track record yet exists. To comply with the Standards, the presentation should most appropriately:",
     "choices": [
       "state that the results are simulated, not achieved with client money.",
       "avoid any reference to the model's historical results, because no live record exists.",
@@ -320,9 +320,9 @@
     "calc": false,
     "stem": "A former client's account was closed two years ago. A prospective client asks the member about the type of strategy that former client ran, naming the former client. The member's obligation of confidentiality is most accurately described as:",
     "choices": [
-      "ended, because the client relationship has ended.",
-      "continuing, unless the former client's information is already known in the market.",
-      "continuing, so the member should not discuss the former client's affairs."
+      "ended, because the client relationship was closed two years ago.",
+      "continuing, unless the information is already widely known in the market.",
+      "continuing, because the duty survives the end of the relationship."
     ],
     "answer": 2,
     "solution": "The duty of confidentiality survives the end of the relationship. Information about a former client's holdings and strategy stays confidential unless disclosure is required by law, concerns illegal activities, or the client permits it.",
@@ -353,11 +353,11 @@
     "id": "eth-021",
     "ref": "Standard IV(A) Loyalty",
     "calc": false,
-    "stem": "A member intends to resign and set up a competing firm. While still employed, and without the employer's knowledge, the member copies the client contact list and begins soliciting those clients. The member's conduct is best described as:",
+    "stem": "A member intends to resign and set up a competing firm. While still employed, and without the employer's knowledge, the member copies the client contact list and begins soliciting those clients. Did the member most likely violate the Code and Standards?",
     "choices": [
-      "acceptable, because preparations to compete may lawfully be made before resignation.",
-      "acceptable, because clients are free to choose and may follow the member.",
-      "a violation, because the member took the employer's client list and solicited its clients."
+      "No, because preparations to compete may lawfully be made before the member resigns.",
+      "No, because clients are free to choose and may choose to follow the member.",
+      "Yes, because the member took the employer's client list and solicited its clients."
     ],
     "answer": 2,
     "solution": "A member may take steps to prepare to compete, such as registering a company or arranging premises, so long as those steps do not breach the duty of loyalty. Taking the employer's client records and soliciting its clients while still employed crosses that line, because both the list and the client relationships belong to the employer.",
@@ -388,7 +388,7 @@
     "id": "eth-022",
     "ref": "Standard IV(B) Additional Compensation Arrangements",
     "calc": false,
-    "stem": "A member is offered a seat on the board of a private company, with a fee payable to the member personally, in return for advice that overlaps with the member's day job. Before accepting, the member must most appropriately:",
+    "stem": "A member is offered a seat on the board of a private company, with a fee payable to the member personally, in return for advice that overlaps with the member's day job. Before accepting, the member should most appropriately:",
     "choices": [
       "obtain written consent from all parties, including the employer.",
       "disclose the arrangement in writing to clients before accepting the seat.",
@@ -403,7 +403,7 @@
     ],
     "variants": [
       {
-        "stem": "A member is offered an unpaid seat on the board of a local sports club. The role is unrelated to the member's employer, work and clients, and carries no payment or benefit. Under the Standard on additional compensation arrangements, the member most likely:",
+        "stem": "A member is offered an unpaid seat on the board of a local sports club. The role is unrelated to the member's employer, work and clients, and carries no payment or benefit. Under the Standard relating to additional compensation arrangements, the member most likely:",
         "choices": [
           "must obtain the employer's written consent, because outside roles require it.",
           "must disclose the role in writing to clients before accepting it.",
@@ -426,7 +426,7 @@
     "stem": "A supervisor delegates monitoring of trade allocations to a competent junior colleague, who fails to detect a pattern of favourable allocation to one account. The supervisor's position is most accurately described as:",
     "choices": [
       "excused, because the task went to a demonstrably competent delegate.",
-      "excused, provided the delegation was documented and accepted in advance.",
+      "excused, provided the delegation was documented and accepted by the junior in advance.",
       "still responsible, because delegation does not remove the supervisor's duty."
     ],
     "answer": 2,
@@ -458,11 +458,11 @@
     "id": "eth-024",
     "ref": "Standard V(A) Diligence and Reasonable Basis",
     "calc": false,
-    "stem": "A member recommends a structured product to clients on the strength of a third-party model whose assumptions and inputs the member has not examined. The member's conduct is best described as:",
+    "stem": "A member recommends a structured product to clients on the strength of a third-party model whose assumptions and inputs the member has not examined. Did the member most likely violate the Code and Standards?",
     "choices": [
-      "acceptable, because the model came from a reputable, widely used provider.",
-      "acceptable if the member tells clients the analysis came from a third party model.",
-      "a violation, because the member has no reasonable and adequate basis for the recommendation."
+      "No, because the model was supplied by a reputable provider that many firms use.",
+      "No, provided the member tells clients the analysis came from a third-party model.",
+      "Yes, because the member has no reasonable basis for the recommendation."
     ],
     "answer": 2,
     "solution": "Relying on outside research is permitted, but the member must make reasonable enquiries into the soundness of what is relied on. Recommending a product on the basis of a model whose assumptions the member has never looked at leaves the member without a reasonable basis.",
@@ -493,9 +493,9 @@
     "id": "eth-025",
     "ref": "Standard V(B) Communication with Clients",
     "calc": false,
-    "stem": "A note recommending a stock rests on the analyst's forecast that a contested regulatory approval will be granted. To comply with the Standard on communication with clients, the note should most appropriately:",
+    "stem": "A note recommending a stock rests on the analyst's forecast that a contested regulatory approval will be granted. To comply with the Standard relating to communication with clients, the note should most appropriately:",
     "choices": [
-      "present the approval as a fact, since the whole recommendation depends on it.",
+      "present the approval as a fact, because the whole recommendation depends on it.",
       "identify the approval as an assumption and state the risk that it is refused or delayed.",
       "omit the assumption, because all forecasts are inherently uncertain and clients know this."
     ],
@@ -508,7 +508,7 @@
     ],
     "variants": [
       {
-        "stem": "A manager adds a new screening factor to the process used to select stocks, and the change materially alters the stocks held in client portfolios. To comply with the Standard on communication with clients, the manager should most appropriately:",
+        "stem": "A manager adds a new screening factor to the process used to select stocks, and the change materially alters the stocks held in client portfolios. To comply with the Standard relating to communication with clients, the manager should most appropriately:",
         "choices": [
           "wait until results show whether the change was beneficial.",
           "tell clients about the change at the next annual review.",
@@ -565,9 +565,9 @@
     "calc": false,
     "stem": "An analyst holds a substantial personal position in a company the analyst is about to initiate coverage on with a buy recommendation. The analyst's most appropriate course of action is to:",
     "choices": [
-      "sell the position before publishing, because the conflict cannot otherwise be managed.",
-      "disclose the holding prominently in the report.",
-      "publish without disclosure, because the recommendation rests on the analysis rather than the holding."
+      "sell the position before publishing, because disclosure cannot manage the conflict.",
+      "disclose the holding prominently, because readers are entitled to know of it.",
+      "publish without disclosure, because the recommendation rests on the analysis alone."
     ],
     "answer": 1,
     "solution": "Members must disclose all matters that could reasonably be expected to impair their objectivity, and a personal stake in a covered company is the clearest example. The disclosure must be prominent and in plain language, so a reader can weigh it.",
@@ -600,9 +600,9 @@
     "calc": false,
     "stem": "A manager decides to build a position in a small company across several client portfolios over the coming week, and also wants the stock for the manager's own account. To comply with the Standards the manager should most appropriately:",
     "choices": [
-      "trade their own account alongside the clients, so that all participants receive the same average price.",
-      "complete the client orders before trading for the manager's own account.",
-      "trade their own account first, provided the size is immaterial relative to the client orders."
+      "trade for the manager's own account alongside the clients, so that all receive the same average price.",
+      "complete the client orders before trading for the manager's own account, however small the trade.",
+      "trade for the manager's own account first, provided the size is immaterial relative to the client orders."
     ],
     "answer": 1,
     "solution": "Client transactions take precedence over transactions for the member's own benefit. In a small company where the buying itself moves the price, trading personally alongside or ahead of clients takes part of the opportunity the clients paid for.",
@@ -633,7 +633,7 @@
     "id": "eth-029",
     "ref": "Standard VI(C) Referral Fees",
     "calc": false,
-    "stem": "A member receives a fee from a tax adviser each time the member introduces a client to the adviser. To comply with the Standards the member must most appropriately disclose the arrangement to:",
+    "stem": "A member receives a fee from a tax adviser each time the member introduces a client to the adviser. To comply with the Standards the member should most appropriately disclose the arrangement to:",
     "choices": [
       "the employer only, before the client engages the tax adviser.",
       "the referred client only, before the client engages the tax adviser.",
@@ -648,11 +648,11 @@
     ],
     "variants": [
       {
-        "stem": "A member recommends a tax adviser to a client. The member receives no payment, benefit or other consideration from the adviser in connection with the referral. Under the Standard on referral fees, the member most likely:",
+        "stem": "A member recommends a tax adviser to a client. The member receives no payment, benefit or other consideration from the adviser in connection with the referral. Under the Standard relating to referral fees, the member most likely:",
         "choices": [
           "must disclose to the employer and client whenever any referral is made.",
           "must disclose to the client alone before the client engages the adviser.",
-          "has no disclosure obligation, because no consideration was received."
+          "need not disclose the referral to either the employer or the client."
         ],
         "answer": 2,
         "distractors": [
@@ -670,9 +670,9 @@
     "calc": false,
     "stem": "A candidate has passed the Level II exam and is enrolled for Level III. The most appropriate way for the candidate to describe their status on a business card is:",
     "choices": [
-      "CFA Level III candidate.",
-      "CFA Level II, having passed all exams to date.",
-      "Chartered Financial Analyst, Level III."
+      "CFA Level III candidate, having passed Level II.",
+      "CFA Level II, having passed all the exams to date.",
+      "Chartered Financial Analyst, pending Level III."
     ],
     "answer": 0,
     "solution": "A candidate may state that they are a candidate for the level they are currently enrolled in, in a factual sentence or as a candidate designation. There is no partial designation, so the marks cannot be used to describe a level passed.",
@@ -703,14 +703,14 @@
     "id": "eth-031",
     "ref": "Standard I(D) Misconduct",
     "calc": false,
-    "stem": "A portfolio manager routinely inflates the mileage on expense claims for the manager's private car and repays nothing. The sums are small and no client is affected. The manager's conduct is best described as:",
+    "stem": "A portfolio manager routinely inflates the mileage on expense claims for the manager's private car and repays nothing. The sums are small and no client is affected. Did the manager most likely violate the Code and Standards?",
     "choices": [
-      "not a violation, because no client assets were involved and the amounts claimed were small.",
-      "a violation, because dishonesty breaches the Standard even where no client is harmed.",
-      "a violation only if the manager is convicted of a crime or disciplined by the employer."
+      "No, because no client assets were involved and the amounts claimed were small.",
+      "Yes, because dishonesty breaches the Standard even where no client is harmed.",
+      "No, unless the manager is convicted of a crime or disciplined by the employer."
     ],
     "answer": 1,
-    "solution": "The Standard on misconduct prohibits dishonest, fraudulent or deceitful conduct, and it applies to a member's private and employment dealings alike. Neither the size of the sum, the absence of client loss, nor a conviction is required for a breach.",
+    "solution": "The Standard relating to misconduct prohibits dishonest, fraudulent or deceitful conduct, and it applies to a member's private and employment dealings alike. Neither the size of the sum, the absence of client loss, nor a conviction is required for a breach.",
     "distractors": [
       "Materiality and client harm are not tests under the Standard. Dishonesty on a small scale still reflects on the member's integrity.",
       "",
@@ -718,7 +718,7 @@
     ],
     "variants": [
       {
-        "stem": "A member is fined for exceeding the speed limit on a public road. No dishonesty is involved and the offence has no connection with the member's professional activities. Under the Standard on misconduct, the member's conduct is most likely:",
+        "stem": "A member is fined for exceeding the speed limit on a public road. No dishonesty is involved and the offence has no connection with the member's professional activities. Under the Standard relating to misconduct, the member's conduct is most likely:",
         "choices": [
           "a violation, because any fine reflects on the member's integrity.",
           "a violation, because the member must disclose the fine to clients.",
@@ -755,9 +755,9 @@
       {
         "stem": "After sitting an exam, a candidate tells a study group that the exam felt long and the time pressure was intense, without describing any question or topic. The candidate's conduct is most likely:",
         "choices": [
-          "a violation, because any discussion of the exam is prohibited.",
-          "permissible, because general impressions of difficulty or pace are not confidential content.",
-          "a violation, because candidates may discuss only their own personal results."
+          "a violation, because any discussion of the exam is prohibited outright.",
+          "permissible, because impressions of difficulty or pace are not confidential.",
+          "a violation, because candidates may discuss only their own personal exam results."
         ],
         "answer": 1,
         "distractors": [
