@@ -1,7 +1,7 @@
 {
  "site": "Crosscheck",
  "url": "https://charlietrenorden.com/crosscheck/",
- "as_of": "2026-12-15",
+ "as_of": "2026-12-16",
  "tickers": [
   "360.AX",
   "A",
@@ -494,6 +494,7 @@
   "RSG.AX",
   "RTX",
   "RVTY",
+  "RWC.AX",
   "S32.AX",
   "SBAC",
   "SBUX",
