@@ -1086,7 +1086,9 @@
       return "<tr><td class='l'>" + lbl + "</td><td class='" + sgn(P.med) + "'>" + pct(P.med) + "</td><td class='nph " + sgn(P.mu) + "'>" + pct(P.mu) + "</td><td>" + Math.round(P.vol * 100) + "%</td><td>" + P.sharpe.toFixed(2) +
         "</td><td class='nph'>" + Math.round(P.up * 100) + "%</td><td class='nph " + sgn(P.bad) + "'>" + pct(P.bad) + "</td></tr>";
     }
-    ts.innerHTML = P0 && P1 ? line("Now", P0) + line("After", P1) : "";
+    // Now and After shown for Within My Holdings only (R80, R124)
+    ts.parentNode.hidden = trMode === 1;
+    ts.innerHTML = P0 && P1 && trMode === 0 ? line("Now", P0) + line("After", P1) : "";
     var T = U.filter(function (a) { return a.mv && Math.abs(a.to - a.w) >= 0.005; }).sort(function (a, b) { return (a.to - a.w) - (b.to - b.w); });
     tb.innerHTML = T.map(function (a) {
       var d = a.to - a.w;
