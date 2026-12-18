@@ -214,7 +214,7 @@
     <button class="preset" type="button" data-p="0,100,0,0,55">Diminishing Returns</button>
     <button class="preset" id="pT" type="button" data-p="70,100,12,0,55">Track-Record Cut</button>
     <button class="preset" type="button" data-p="100,0,0,0,55">Stuck Below Trend</button>
-    <button class="preset" id="pQ" type="button" data-p="70,100,0,14,67">Quantum Risk</button>
+    <button class="preset" id="pQ" type="button" data-p="70,100,0,18,70">Quantum Risk</button>
   </div>
 
   <div class="chartbox"><svg class="chart" id="chart" role="img" aria-label="Bitcoin price, its power-law trend and the forecast range, log scale"></svg><div class="tip" id="tip1"></div></div>
@@ -242,10 +242,10 @@
       <input id="rC" type="range" min="0" max="40" step="2" value="0"></div>
     <div class="ctl"><label for="rP"><span class="name">Crash Chance<button class="info" type="button" aria-expanded="false" aria-controls="hP" aria-label="About crash chance"></button></span><output id="oP"></output></label>
       <p class="help" id="hP" role="tooltip">Chance of a one-off fall that is not in Bitcoin's price history, such as its signatures being broken by a quantum computer. Spread evenly over four years.</p>
-      <input id="rP" type="range" min="0" max="50" step="1" value="14"></div>
+      <input id="rP" type="range" min="0" max="50" step="1" value="18"></div>
     <div class="ctl"><label for="rS"><span class="name">Crash Size<button class="info" type="button" aria-expanded="false" aria-controls="hS" aria-label="About crash size"></button></span><output id="oS"></output></label>
       <p class="help" id="hS" role="tooltip">How far price falls if the crash happens. No recovery afterwards.</p>
-      <input id="rS" type="range" min="10" max="90" step="1" value="67"></div>
+      <input id="rS" type="range" min="10" max="90" step="1" value="70"></div>
   </div>
 
   </div>
@@ -275,8 +275,8 @@
     <div class="mrow"><h3>Quantum Risk</h3><div><p>A one-off fall within four years, with no recovery, if Bitcoin's signatures are broken by a quantum computer or a new attack. Judgement from expert surveys and prediction markets, not fitted to past prices.</p>
       <table class="qr"><thead><tr><th>Route</th><th>Chance</th><th>Fall</th></tr></thead><tbody id="fQ">
         <tr><td>Quantum computer</td><td>10%</td><td>60%</td></tr>
-        <tr><td>New non-quantum attack</td><td>5%</td><td>80%</td></tr>
-        <tr><td>Either</td><td>14%</td><td>67%</td></tr></tbody></table></div></div>
+        <tr><td>New non-quantum attack</td><td>9%</td><td>80%</td></tr>
+        <tr><td>Either</td><td>18%</td><td>70%</td></tr></tbody></table></div></div>
     <div class="mrow"><h3>Symbols</h3><dl class="symbols"><dt>P</dt><dd>Price</dd><dt>T</dt><dd>Power-law trend</dd><dt>M</dt><dd>200-day average price</dd><dt>A</dt><dd>Four-year average price</dd><dt>h</dt><dd>Months ahead</dd><dt>g</dt><dd>Projected growth of A over h</dd><dt>a, b, c</dt><dd>Fitted each month on data known then</dd></dl></div>
   </div>
 </div>
@@ -507,7 +507,7 @@
   fetch("data.json").then(function (r) { return r.json(); }).then(function (d) {
     D = d; HIST = D.hist.map(function (r) { return [Date.parse(r[0]), r[1]]; });
     // defaults re-measured monthly by calibrate.py
-    var df = D.defaults, cr = D.crash || { chance: 14, size: 67, q: 15, f: 65, s_q: 60, c: 5, s_c: 80 };
+    var df = D.defaults, cr = D.crash || { chance: 18, size: 70, q: 15, f: 65, s_q: 60, c: 9, s_c: 80 };
     R.P.value = cr.chance; R.S.value = cr.size;   // opens on Quantum Risk
     if (df) {
       var w = df.weight, c = df.cut, b = df.bias_5y_pct, $ = function (id) { return document.getElementById(id); };
