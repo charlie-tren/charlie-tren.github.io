@@ -335,13 +335,13 @@
     return out;
   }
   function smooth(arr) {
-    var n = arr.length, s = new Array(n);
-    for (var i = 0; i < n; i++) {
-      var lo = Math.max(0, i - 3), hi = Math.min(n - 1, i + 3), t = 0;
-      for (var k = lo; k <= hi; k++) t += arr[k];
-      s[i] = t / (hi - lo + 1);
+    // centred window that narrows at both ends and never reaches back to today (index 0)
+    var n = arr.length, s = [arr[0]];
+    for (var i = 1; i < n; i++) {
+      var h = Math.min(3, i - 1, n - 1 - i), t = 0;
+      for (var k = i - h; k <= i + h; k++) t += arr[k];
+      s.push(t / (2 * h + 1));
     }
-    s[0] = arr[0];
     return s;
   }
   function forecast() {
