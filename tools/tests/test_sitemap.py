@@ -73,3 +73,16 @@ def test_nothing_that_is_not_a_page_is_submitted():
            if "/assets/" in l or re.search(r"/(designs\d*|icons\d*)\.html$", l)
            or "google1" in l]
     assert not bad, f"non-pages in the sitemap: {bad}"
+
+
+def test_a_staged_page_takes_todays_date(monkeypatch):
+    """The daily job builds the sitemap after staging and before committing. A re-rendered page
+    kept yesterday's lastmod, and every later local push failed the check above (18/12/2026)."""
+    import datetime
+    sys.path.insert(0, str(BUILDER.parent))
+    import build_sitemap as b
+    page = ROOT / "index.html"
+    monkeypatch.setattr(b, "_staged", lambda: frozenset({"index.html"}))
+    assert b._last_commit_date(page) == datetime.date.today().isoformat()
+    monkeypatch.setattr(b, "_staged", lambda: frozenset())
+    assert b._last_commit_date(page) != "2026-01-01"

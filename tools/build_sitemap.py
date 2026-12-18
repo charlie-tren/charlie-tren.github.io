@@ -27,6 +27,8 @@ from __future__ import annotations
 
 import subprocess
 import sys
+from datetime import date
+from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -80,6 +82,13 @@ HEADER = """<?xml version="1.0" encoding="UTF-8"?>
 """
 
 
+@lru_cache(maxsize=1)
+def _staged() -> frozenset[str]:
+    out = subprocess.run(["git", "diff", "--cached", "--name-only"], cwd=ROOT,
+                         capture_output=True, text=True, timeout=20)
+    return frozenset(out.stdout.split())
+
+
 def _last_commit_date(path: Path) -> str:
     """The file's last AUTHOR date, so lastmod means something and stays put.
 
@@ -88,7 +97,11 @@ def _last_commit_date(path: Path) -> str:
     lastmod of every page and produce a 154-line diff out of nothing - which the
     daily job would then commit, every day, forever. Author date survives a rebase.
     Caught by test_the_sitemap_is_up_to_date within an hour of the file landing.
+    A page staged for commit gets today's date: the daily job builds before it commits,
+    and yesterday's date failed every later local push on the sitemap test (18/12/2026).
     """
+    if str(path.relative_to(ROOT)).replace("\\", "/") in _staged():
+        return date.today().isoformat()
     try:
         out = subprocess.run(
             ["git", "log", "-1", "--format=%as", "--", str(path.relative_to(ROOT))],
