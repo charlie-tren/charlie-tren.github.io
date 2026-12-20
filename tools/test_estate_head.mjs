@@ -20,6 +20,7 @@ const SITES = {
   "Split the Room":    "https://charlietrenorden.com/split-the-room/",
   "Spectrum":          "https://charlietrenorden.com/spectrum/",
   "Worst Case Scenario": "https://charlietrenorden.com/worst-case-scenario/",
+  "Hearabouts":                "https://charlietrenorden.com/hearabouts/",
   "Lexicon":           "https://charlietrenorden.com/lexicon/",
   "Photocopy":         "https://charlietrenorden.com/photocopy/",
   "Woop Woop":         "https://charlietrenorden.com/woop-woop/",

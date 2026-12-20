@@ -74,6 +74,7 @@ SITES = {
     # exists to avoid. The demo renders a worked round through the page's own
     # render path, so the card cannot show something the game does not do.
     "worst-case-scenario": "https://charlietrenorden.com/worst-case-scenario/?demo=1",
+    "hearabouts": "https://charlietrenorden.com/hearabouts/",
     "bookmark": "https://charlietrenorden.com/bookmark/",
     "bitcoin-power-law-forecast": "https://charlietrenorden.com/bitcoin-power-law-forecast/",
     "portfolio-outlook": "https://charlietrenorden.com/portfolio-outlook/",
@@ -132,6 +133,8 @@ READY = {
     # redesigned, this is the second place to look.
     "property-atlas": "table tbody tr",
     "196-plates": ".leaflet-marker-icon .pin",
+    # The play button is disabled until the globe and the city list have loaded.
+    "hearabouts": "#daily:not([disabled])",
     # The chart is drawn by script from data.json; the svg is empty in the markup.
     "bitcoin-power-law-forecast": "#chart path",
     "portfolio-outlook": "#tb tr .badge",

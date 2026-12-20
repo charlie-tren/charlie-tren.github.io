@@ -58,6 +58,7 @@
   @font-face { font-family: "WM Young Serif"; src: url("assets/fonts/youngserif-bm.woff2") format("woff2"); font-display: swap; }
   @font-face { font-family: "WM Geist"; src: url("assets/fonts/geist-600-dcf.woff2") format("woff2"); font-weight: 600; font-display: swap; }
   @font-face { font-family: "WM Manrope"; src: url("assets/fonts/manrope-cfa.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+  @font-face { font-family: "WM Titan"; src: url("assets/fonts/titanone-hb.woff") format("woff"); font-weight: 400; font-display: swap; }
   @font-face { font-family: "WM Bricolage"; src: url("assets/fonts/bricolage-800-wcs.woff2") format("woff2"); font-weight: 800; font-display: swap; }
   @font-face { font-family: "WM DM Serif"; src: url("assets/fonts/dmserif-sf.woff2") format("woff2"); font-display: swap; }
   @font-face { font-family: "WM DM Serif"; src: url("assets/fonts/dmserif-italic-sf.woff2") format("woff2"); font-style: italic; font-display: swap; }
@@ -221,6 +222,8 @@
   .wm-le i { color: var(--wm-gold); }
   .wm-wcs { font: 800 .98em/1.2 "WM Bricolage", ui-sans-serif, system-ui, sans-serif; letter-spacing: -.025em; gap: .3em; }
   .wm-wcs svg { height: .95em; width: .95em; transform: translateY(-.07em); }
+  .wm-hb { font: 400 1em/1.2 "WM Titan", ui-sans-serif, system-ui, sans-serif; letter-spacing: .01em; gap: .35em; }
+  .wm-hb svg { height: 1.15em; width: 1.15em; }
   .wm-fk { gap: .1em; }
   .wm-fk span { display: inline-flex; width: 1.12em; height: 1.22em; align-items: center; justify-content: center;
     background: #6b4cf6; color: #fff; border-radius: .2em; box-shadow: 0 .1em 0 #3a22b5;
@@ -443,6 +446,13 @@
       <div class="meta">
         <div class="head"><span class="name"><span class="wm wm-sc"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 1v14M8 1v14M12.5 1v14" stroke="currentColor" stroke-width="1" opacity=".45"/><rect x="1.5" y="9" width="4" height="2.5" rx=".6" fill="currentColor"/><rect x="6" y="3.5" width="4" height="2.5" rx=".6" fill="var(--wm-green)"/><rect x="10.5" y="6.5" width="4" height="2.5" rx=".6" fill="currentColor"/></svg>Statecraft</span></span></div>
         <p class="desc">Design a state from scratch and find its real-world twin.</p>
+      </div>
+    </a>
+    <a class="proj" href="https://charlietrenorden.com/hearabouts/">
+      <div class="thumb"><img src="assets/hearabouts.webp" alt="Screenshot of Hearabouts, a globe above a button to play today's five cities" loading="lazy" width="1400" height="875"></div>
+      <div class="meta">
+        <div class="head"><span class="name"><span class="wm wm-hb"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#ff5a36"/><g fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"><path d="M20 22 44 9"/></g><rect x="9" y="21" width="46" height="33" rx="8" fill="#fff"/><circle cx="23" cy="38" r="9" fill="#ff5a36"/><path d="M37 32h12M37 39h12M37 46h7" stroke="#ff5a36" stroke-width="4" stroke-linecap="round"/></svg>Hearabouts</span></span></div>
+        <p class="desc">Hear the radio. Guess the city.</p>
       </div>
     </a>
   </div>

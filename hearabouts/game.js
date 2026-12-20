@@ -1,0 +1,384 @@
+import * as ml from "./maplibre/maplibre-gl.mjs";
+
+const NAME = "Hearabouts";
+const ROUNDS = 5, FULL = 5000, EXTRA = 500, FOR_COUNTRY = 1000, FOR_DISTANCE = FULL - FOR_COUNTRY;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const n0 = x => Math.round(x).toLocaleString("en-AU");
+const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const phone = () => innerWidth <= 760;
+const view = v => { document.body.dataset.view = v; };
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem("radio." + k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("radio." + k, JSON.stringify(v)); } catch {} },
+};
+
+const [places, countries, labels] = await Promise.all(["places", "countries", "labels"].map(f => fetch(`data/${f}.json`).then(r => r.json())));
+const byId = new Map(places.map(p => [p.id, p]));
+const cname = new Map(countries.features.map(f => [f.properties.cc, f.properties.name]));
+
+/* ---------- geography ---------- */
+const rad = Math.PI / 180, R = 6371;
+function km([a, b], [c, d]) {
+  const h = Math.sin((d - b) * rad / 2) ** 2 + Math.cos(b * rad) * Math.cos(d * rad) * Math.sin((c - a) * rad / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+function arc(a, b, n = 64) {
+  const v = ([l, p]) => [Math.cos(p * rad) * Math.cos(l * rad), Math.cos(p * rad) * Math.sin(l * rad), Math.sin(p * rad)];
+  const A = v(a), B = v(b), w = km(a, b) / R || 1e-6, out = [];
+  for (let i = 0; i <= n; i++) {
+    const s = Math.sin((1 - i / n) * w) / Math.sin(w), t = Math.sin(i / n * w) / Math.sin(w);
+    const [x, y, z] = [0, 1, 2].map(k => s * A[k] + t * B[k]);
+    let lon = Math.atan2(y, x) / rad;
+    if (i) while (Math.abs(lon - out[i - 1][0]) > 180) lon += lon < out[i - 1][0] ? 360 : -360;
+    out.push([lon, Math.atan2(z, Math.hypot(x, y)) / rad]);
+  }
+  return out;
+}
+const inRing = ([x, y], r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > y) !== (r[j][1] > y) && x < (r[j][0] - r[i][0]) * (y - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
+for (const f of countries.features) {
+  const g = f.geometry; f.polys = g.type === "Polygon" ? [g.coordinates] : g.coordinates;
+  f.boxes = f.polys.map(p => p[0].reduce((b, [x, y]) => [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)], [999, 999, -999, -999]));
+}
+const inCountry = p => countries.features.find(f => f.polys.some((poly, i) => { const b = f.boxes[i]; return p[0] >= b[0] && p[0] <= b[2] && p[1] >= b[1] && p[1] <= b[3] && inRing(p, poly[0]) && !poly.slice(1).some(h => inRing(p, h)); }));
+/* a pin just off the coast counts as the nearest shore */
+function countryAt([x, y]) {
+  x = ((x + 540) % 360) - 180;
+  for (const r of [0, .3, .8]) for (let a = 0; a < (r ? 360 : 1); a += 30) {
+    const X = x + r * Math.cos(a * rad) / Math.cos(y * rad), Y = y + r * Math.sin(a * rad), f = inCountry([X, Y]) ?? inCountry([X + 360, Y]);
+    if (f) return f.properties;
+  }
+  return null;
+}
+/* sine of the sun's height at a place is A*sin(lat) + B*cos(lat)*cos(lon - noon) */
+function sun(now = new Date()) {
+  const doy = (now - Date.UTC(now.getUTCFullYear(), 0, 0)) / 864e5, dec = -23.44 * Math.cos(2 * Math.PI / 365 * (doy + 10)) * rad;
+  return { A: Math.sin(dec), B: Math.cos(dec), noon: -15 * (now.getUTCHours() + now.getUTCMinutes() / 60 - 12) * rad };
+}
+
+/* ---------- the globe ---------- */
+const gibs = id => `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/${id}/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg`;
+const fc = features => ({ type: "FeatureCollection", features });
+const point = L => ({ type: "Feature", properties: { n: L[0], k: L[3], o: L[4] }, geometry: { type: "Point", coordinates: [L[1], L[2]] } });
+/* NASA's city lights, showing only where it is dark right now. The 2016 map: the 2012 one has outback bushfires in it */
+const LIGHTS = "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png";
+const blank = (async () => { const c = new OffscreenCanvas(1, 1); c.getContext("2d"); return (await c.convertToBlob({ type: "image/png" })).arrayBuffer(); })();
+ml.addProtocol("dark", async ({ url }, stop) => {
+  const [z, x, y] = url.match(/\d+/g).map(Number), N = 2 ** z, S = 256, { A, B, noon } = sun(), alpha = new Uint8Array(S * S); let any = 0;
+  const cos = Float32Array.from({ length: S }, (_, i) => Math.cos(((x + (i + .5) / S) / N * 360 - 180) * rad - noon));
+  for (let j = 0, k = 0; j < S; j++) {
+    const lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + (j + .5) / S) / N))), a = A * Math.sin(lat), b = B * Math.cos(lat);
+    for (let i = 0; i < S; i++, k++) { const t = Math.max(0, Math.min(1, -(a + b * cos[i]) / .2)); any |= alpha[k] = t * t * (3 - 2 * t) * 225; }
+  }
+  if (!any) return { data: (await blank).slice(0) };
+  const r = await fetch(LIGHTS.replace("{z}", z).replace("{y}", y).replace("{x}", x), { signal: stop.signal }); if (!r.ok) throw new Error(r.status);
+  const cv = new OffscreenCanvas(S, S), cx = cv.getContext("2d"); cx.drawImage(await createImageBitmap(await r.blob()), 0, 0, S, S);
+  const px = cx.getImageData(0, 0, S, S); for (let k = 0; k < S * S; k++) px.data[k * 4 + 3] = alpha[k]; cx.putImageData(px, 0, 0);
+  return { data: await (await cv.convertToBlob({ type: "image/png" })).arrayBuffer() };
+});
+const dark = () => [`dark://{z}/{x}/{y}/${Math.floor(Date.now() / 6e5)}`];
+const lbl = (id, k, min, size) => ({ id, type: "symbol", source: "labels", minzoom: min, filter: ["==", ["get", "k"], k], layout: { "text-field": ["get", "n"], "text-font": [k ? "Noto Sans Regular" : "Noto Sans Bold"], "text-size": size, "symbol-sort-key": ["get", "o"], "text-max-width": 7, "text-padding": 6 }, paint: { "text-color": "#fff", "text-halo-color": "#0009", "text-halo-width": 1.4 } });
+const map = new ml.Map({
+  container: "map", center: [20, 12], zoom: 1.4, minZoom: -1, maxZoom: 9, attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false, doubleClickZoom: false,
+  style: {
+    version: 8, projection: { type: "globe" }, sky: { "sky-color": "#3d7bd9", "horizon-color": "#3d7bd9", "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, .8, 5, .6, 7, 0] }, glyphs: new URL("glyphs/", location.href).href + "{fontstack}/{range}.pbf",
+    sources: {
+      sat: { type: "raster", tiles: [gibs("BlueMarble_ShadedRelief_Bathymetry")], tileSize: 256, maxzoom: 8, attribution: "NASA" },
+      dark: { type: "raster", tiles: dark(), tileSize: 256, maxzoom: 8 },
+      countries: { type: "geojson", data: countries }, labels: { type: "geojson", data: fc(labels.map(point)) },
+      arcs: { type: "geojson", data: fc([]) }, truth: { type: "geojson", data: fc([]) },
+    },
+    layers: [
+      { id: "sea", type: "background", paint: { "background-color": "#0b1a33" } },
+      ...["sat", "dark"].map(s => ({ id: s, type: "raster", source: s, paint: { "raster-fade-duration": 150 } })),
+      { id: "truth", type: "fill", source: "truth", paint: { "fill-color": "#46e0a0", "fill-opacity": .35 } },
+      { id: "lines", type: "line", source: "countries", paint: { "line-color": "#fff", "line-opacity": .38, "line-width": ["interpolate", ["linear"], ["zoom"], 1, .6, 6, 1.6] } },
+      { id: "arcs", type: "line", source: "arcs", layout: { "line-cap": "round" }, paint: { "line-color": "#fff", "line-width": 3, "line-dasharray": [.1, 2] } },
+      lbl("l3", 3, 5.2, 12), lbl("l2", 2, 4, 12), lbl("l1", 1, 2.8, 13), lbl("l0", 0, 1.8, ["interpolate", ["linear"], ["zoom"], 2, 11, 6, 17]),
+    ],
+  },
+});
+map.touchZoomRotate.disableRotation(); map.keyboard.disable();
+map.addControl(new ml.AttributionControl({ compact: true, customAttribution: '<a href="https://www.radio-browser.info" target="_blank" rel="noopener">Radio Browser</a>, <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a>' }), "bottom-right");
+const ready = new Promise(r => map.once("load", r));
+
+/* what the panels leave free, and the camera that fills it */
+function room() {
+  const top = phone() ? 112 : 64, v = document.body.dataset.view, tall = v === "final" || v === "history";
+  const side = !phone() && tall ? 470 : 0, card = side ? null : v === "play" ? $("radio") : $(v);
+  const bottom = card ? Math.min(innerHeight * .66, innerHeight - card.getBoundingClientRect().top) : 20;
+  return { top, bottom, left: side, right: 0 };
+}
+function zoomFor(radius, lat) { return Math.log2(radius * 2 * Math.PI * Math.cos(lat * rad) / 512); }
+function frame(center, fill, angle = 180, max = 5.5, ms = 1400) {
+  const pad = room(), box = Math.min(innerWidth - pad.left, innerHeight - pad.top - pad.bottom) / 2;
+  const zoom = Math.min(max, zoomFor(box * fill / Math.sin(Math.max(angle, 2) * rad / 2), center[1]));
+  map.easeTo({ center, zoom, padding: pad, duration: calm ? 0 : ms, essential: true });
+}
+const whole = (c = [map.getCenter().lng, 12], ms) => frame(c, .94, 180, 5.5, ms);
+let spinning = false;
+function spin(on) {
+  if (on === spinning) return; spinning = on;
+  if (on && !calm) requestAnimationFrame(function go(t0) { let last = t0; (function step(t) { if (!spinning) return; if (!map.isMoving()) { const c = map.getCenter(); map.jumpTo({ center: [c.lng + (t - last) * .004, c.lat] }); } last = t; requestAnimationFrame(step); })(t0); });
+}
+
+/* ---------- the radio ---------- */
+let ac = null, hiss = null, an = null, spec = null;
+/* Safari gives a live stream's analyser nothing but zeros, so it gets the drawn meter only */
+const safari = /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent) || /iP(hone|ad|od)/.test(navigator.userAgent);
+/* `on` is the three on the dial, `spare` waits for one of them to die; dead, heard and paid hold stations, not positions */
+const SLOTS = 3, P = [.2, .5, .8];
+const radio = { city: null, on: [], spare: [], i: 0, line: null, state: "off", auto: false, dead: new Set(), heard: new Set(), paid: new Set(), again: new Set(), t0: 0, lastT: 0, lastMove: 0, lastLoud: 0, needle: .5 };
+function wake() {
+  if (!ac) {
+    try {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      const buf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      const src = ac.createBufferSource(), f = ac.createBiquadFilter(); src.buffer = buf; src.loop = true; f.type = "bandpass"; f.frequency.value = 2400; f.Q.value = .6;
+      hiss = ac.createGain(); hiss.gain.value = 0; src.connect(f).connect(hiss).connect(ac.destination); src.start();
+    } catch { ac = null; }
+  }
+  ac?.resume();
+}
+const setHiss = v => hiss && hiss.gain.setTargetAtTime(v * $("vol").value, ac.currentTime, v ? .03 : .15);
+/* every station on the dial is already connected, muted; tuning only lifts the mute */
+const lines = new Map();
+function open(st) {
+  const [, url, , cors] = st; if (lines.has(url)) return lines.get(url);
+  const a = new Audio(), L = { a, url, cors, ready: false, failed: false, blocked: false, an: null }; lines.set(url, L);
+  if (cors) a.crossOrigin = "anonymous"; a.muted = true; a.src = url;
+  const bad = () => { if (lines.get(url) !== L) return; L.failed = true; if (radio.line === L) dropped(); else if (radio.state !== "off" && radio.on.includes(st)) { lose(st); presets(); } };
+  a.addEventListener("playing", () => { L.ready = true; if (radio.line === L && radio.state === "seek") onAir(); });
+  a.addEventListener("error", bad);
+  L.go = () => a.play().catch(e => { if (e.name === "AbortError" || lines.get(url) !== L) return; if (e.name !== "NotAllowedError") return bad(); L.blocked = true; if (radio.line === L) { hush(); say("Press play"); } });
+  L.go(); return L;
+}
+function close(url) { const L = lines.get(url); if (!L) return; lines.delete(url); L.a.pause(); L.a.removeAttribute("src"); L.a.load(); }
+const keep = urls => [...lines.keys()].forEach(u => urls.includes(u) || close(u));
+const warm = city => city.on.slice(0, SLOTS).forEach(open);
+function hush() { radio.line = null; radio.state = "off"; an = null; setHiss(0); keep([]); icon(); }
+const icon = () => $("playicon").setAttribute("d", radio.state === "off" ? "M8 5v14l11-7z" : "M7 5h4v14H7zM13 5h4v14h-4z");
+/* the stations open in order: the next one unlocks once the one before it has been heard */
+const reach = () => { const n = radio.on.findIndex(o => !radio.heard.has(o) && !radio.dead.has(o)); return n < 0 ? SLOTS : n; };
+const pick = i => { if (i > reach()) return say(`Station ${reach() + 1} comes first`); radio.dead.delete(radio.on[i]); tune(i); };
+function tune(i, auto = false) {
+  wake(); if (radio.line) radio.line.a.muted = true;
+  const st = radio.on[i], now = performance.now(); if (lines.get(st[1])?.failed) close(st[1]);
+  radio.on.forEach(o => radio.dead.has(o) && o !== st || open(o));
+  const L = radio.line = open(st); Object.assign(radio, { i, auto, state: "seek", t0: now, lastT: 0, lastMove: now, lastLoud: now }); an = null;
+  presets(); icon(); say(""); setHiss(.16); if (L.a.paused || L.blocked) { L.blocked = false; L.go(); }
+  if (L.ready) setTimeout(() => radio.line === L && radio.state === "seek" && onAir(), 180);
+}
+function onAir() {
+  /* the first station heard is free, and so is any the dial moves to by itself */
+  const st = radio.on[radio.i]; if (!radio.heard.has(st)) { if (radio.heard.size && !radio.auto) radio.paid.add(st); radio.heard.add(st); presets(); }
+  const L = radio.line, a = L.a, now = performance.now(); radio.state = "on"; radio.lastMove = radio.lastLoud = now; a.volume = $("vol").value; a.muted = false; setHiss(0); say("");
+  if (L.cors && !L.an && ac?.state === "running" && !safari) try { const n = ac.createAnalyser(); n.fftSize = 256; n.smoothingTimeConstant = .75; ac.createMediaElementSource(a).connect(n).connect(ac.destination); L.an = n; } catch {}
+  an = L.an; spec = an && new Uint8Array(an.frequencyBinCount); if (!radio.took) radio.took = []; radio.took.push(Math.round(now - radio.t0));
+}
+/* nothing in 6 s, no progress for 6 s or 6 s of true silence is a dropped station */
+setInterval(() => {
+  const L = radio.line, t = performance.now(); if (!L) return;
+  if (radio.state === "seek") {
+    /* a slow one swaps places with a later one that is ready, as long as neither has been heard */
+    const st = radio.on[radio.i]; if (!radio.heard.has(st) && t - radio.t0 > 600) { const j = radio.on.findIndex((o, j) => j > radio.i && !radio.heard.has(o) && !radio.dead.has(o) && lines.get(o[1])?.ready); if (j > 0) { radio.on[radio.i] = radio.on[j]; radio.on[j] = st; return tune(radio.i, radio.auto); } }
+    if (t - radio.t0 > 1500) say("Tuning in"); if (t - radio.t0 > 6000) dropped(); return;
+  }
+  if (L.a.currentTime !== radio.lastT) { radio.lastT = L.a.currentTime; radio.lastMove = t; }
+  if (an && ac.state !== "running") { ac.resume(); radio.lastLoud = t; }
+  /* measured here and not in draw(), which Chrome stops calling when the window is covered */
+  if (an) { an.getByteFrequencyData(spec); if (spec.some(v => v > 12)) radio.lastLoud = t; }
+  if (t - radio.lastMove > 6000 || (an && t - radio.lastLoud > 6000)) dropped();
+}, 200);
+/* a dead station gives its place to a spare; with none left an unheard one goes to the end of the dial */
+function lose(st) {
+  radio.dead.add(st); radio.paid.delete(st); close(st[1]);
+  const k = radio.on.indexOf(st), s = radio.spare.shift();
+  if (s) { radio.on[k] = s; open(s); } else if (!radio.heard.has(st)) { radio.on.splice(k, 1); radio.on.push(st); }
+}
+function dropped() {
+  const st = radio.on[radio.i]; an = null; setHiss(0);
+  if (document.body.dataset.view !== "play") { radio.paid.delete(st); return hush(); }
+  if (radio.heard.has(st) && !radio.again.has(st)) { radio.again.add(st); close(st[1]); return tune(radio.i, true); }  // one reconnect first
+  radio.line = null; lose(st); presets();
+  const alive = i => !radio.dead.has(radio.on[i]), next = [radio.i, radio.i + 1, radio.i + 2, radio.i - 1, radio.i - 2].find(i => radio.on[i] && alive(i));
+  if (next != null) { tune(next, true); say("That station went quiet, trying another"); } else swapCity();
+}
+function swapCity() {
+  const used = new Set(G.cities.map(c => c.cc)), pool = places.filter(p => !used.has(p.cc));
+  G.cities[G.r] = pool[Math.floor(Math.random() * pool.length)]; openRound(); say("All off air, new city");
+}
+function presets() {
+  const far = reach();
+  $("presets").innerHTML = radio.on.map((o, i) => { const dead = radio.dead.has(o), cost = radio.heard.size && !radio.heard.has(o) && !dead, lock = i > far; return `<button type="button" data-i="${i}" style="left:${P[i] * 100}%" aria-pressed="${i === radio.i}" aria-disabled="${lock}" class="${dead ? "dead" : lock ? "lock" : ""}" aria-label="Station ${i + 1}${cost ? `, costs ${EXTRA} points` : ""}">${i + 1}${cost ? `<small>-${EXTRA}</small>` : ""}</button>`; }).join("");
+}
+const say = t => { $("msg").textContent = t; };
+
+const cv = $("scope"), cx = cv.getContext("2d");
+(function draw(t) {
+  requestAnimationFrame(draw);
+  if (document.body.dataset.view !== "play" || !radio.city) return;
+  const w = cv.clientWidth, h = cv.clientHeight, d = Math.min(devicePixelRatio, 2);
+  if (cv.width !== Math.round(w * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+  cx.setTransform(d, 0, 0, d, 0, 0); cx.clearRect(0, 0, w, h);
+  const css = getComputedStyle(document.documentElement), ink = css.getPropertyValue("--ink"), go = css.getPropertyValue("--go"), hit = css.getPropertyValue("--hit");
+  if (an) an.getByteFrequencyData(spec);
+  const N = Math.floor(w / 8), mid = 40;
+  for (let i = 0; i < N; i++) {
+    const on = radio.state === "on", seek = radio.state === "seek";
+    const m = Math.abs(i / N - .5) * 2, live = on ? (an ? spec[Math.floor(m * 70)] / 255 : calm ? .35 : .3 + .3 * Math.sin(t / 160 + i * 1.7) * Math.sin(t / 410 + i * .6)) : seek ? Math.random() * .35 : 0;
+    const v = 2 + Math.max(0, live) * 34; cx.fillStyle = on ? hit : ink; cx.globalAlpha = on ? .95 : .35; cx.fillRect(i * 8 + 2, mid - v, 4, v);
+  }
+  cx.fillStyle = ink; for (let i = 0; i <= w / 8; i++) { cx.globalAlpha = i % 5 ? .25 : .6; cx.fillRect(i * 8, mid + 3, 1.5, i % 5 ? 4 : 8); }
+  radio.needle += (P[radio.i] - radio.needle) * .14; cx.globalAlpha = 1; cx.fillStyle = go; cx.fillRect(radio.needle * w - 1.5, 0, 3, h);
+})(0);
+
+/* ---------- picking the cities ---------- */
+function hash(s) { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return ((h ^ h >>> 16) >>> 0) / 4294967296; }
+const groups = [...places.reduce((m, p) => m.set(p.cc, [...(m.get(p.cc) ?? []), p]), new Map())];
+/* each country draws its own number, so adding or losing a city elsewhere does not reshuffle the day */
+function five(seed) {
+  const per = {}, out = [], order = groups.map(([cc, L]) => [-Math.log(hash(seed + cc) || 1e-9) / Math.sqrt(L.length), L]).sort((a, b) => a[0] - b[0]);
+  for (const [, L] of order) { const k = L[0].cont; if ((per[k] ?? 0) >= 2) continue; per[k] = (per[k] ?? 0) + 1; const pull = p => -Math.log(hash(seed + p.id) || 1e-9) / (p.pop + 2e4) ** .5; out.push(L.reduce((a, b) => pull(a) < pull(b) ? a : b)); if (out.length === ROUNDS) break; }
+  return out;
+}
+const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const dayName = k => new Date(k + "T12:00").toLocaleDateString("en-AU", { day: "numeric", month: "short" });
+
+/* ---------- scoring: 4,000 for distance, 1,000 for the country ---------- */
+function score(d, right) { return { dist: Math.round(FOR_DISTANCE * Math.exp(-Math.max(0, d - 50) / 2000)), land: right ? FOR_COUNTRY : 0 }; }
+
+/* ---------- the game ---------- */
+let G = null, pin = null, masts = [];
+const link = () => { const m = location.hash.match(/^#p=([\d.]+)&s=(\d{1,5})$/); if (!m) return null; const c = m[1].split(".").map(i => byId.get(i)); return c.length === ROUNDS && c.every(Boolean) ? { cities: c, s: Math.min(+m[2], ROUNDS * FULL) } : null; };
+const total = rs => rs.reduce((s, r) => s + r.pts, 0);
+function begin(kind, cities, beat) {
+  spin(false); wake(); const day = dayKey(), saved = kind === "daily" && store.get("now", null);
+  G = { kind, day, cities, r: 0, rounds: [], beat };
+  if (saved?.day === day) { G.rounds = saved.rounds; G.cities = saved.ids.map(i => byId.get(i)).filter(Boolean).length === ROUNDS ? saved.ids.map(i => byId.get(i)) : cities; G.r = G.rounds.length; }
+  openRound();
+}
+function clearMap() { pin?.remove(); pin = null; masts.forEach(m => m.remove()); masts = []; for (const s of ["arcs", "truth"]) map.getSource(s).setData(fc([])); }
+function openRound() {
+  clearMap(); G.at = null; view("play"); track();
+  radio.city = G.cities[G.r]; radio.on = radio.city.on.slice(0, SLOTS); radio.spare = radio.city.on.slice(SLOTS); for (const k of ["dead", "heard", "paid", "again"]) radio[k] = new Set(); radio.on.filter(o => lines.get(o[1])?.failed).forEach(lose); radio.needle = .02;
+  $("guess").disabled = true; $("guess").textContent = "Pin the globe";
+  keep(radio.on.map(o => o[1])); whole(); tune(0, true);
+}
+function track() {
+  $("track").innerHTML = Array.from({ length: ROUNDS }, (_, i) => { const r = G.rounds[i]; return `<li class="${r ? "done" : i === G.rounds.length ? "now" : ""}">${r ? n0(r.pts) + `<i style="--w:${r.pts / FULL * 100}%"></i>` : i + 1}</li>`; }).join("");
+}
+map.on("click", e => {
+  if (document.body.dataset.view !== "play") return;
+  place([e.lngLat.wrap().lng, e.lngLat.lat]);
+});
+function place(at) {
+  G.at = at;
+  if (!pin) { const el = document.createElement("div"); el.className = "pinwrap"; el.innerHTML = '<div class="pin"></div>'; pin = new ml.Marker({ element: el, anchor: "bottom", draggable: true, opacityWhenCovered: "0" }).setLngLat(at).addTo(map); pin.on("dragend", () => { const p = pin.getLngLat().wrap(); place([p.lng, p.lat]); }); }
+  pin.setLngLat(at); const c = countryAt(at); G.cc = c?.cc; $("guess").disabled = false; $("guess").textContent = c ? `Guess ${c.name}` : "Guess here";
+}
+function mast(at, cc, still) { const el = document.createElement("div"); el.innerHTML = `<div class="mast${still ? " still" : ""}" style="background-image:url(flags/${cc.toLowerCase()}.svg)"></div>`; masts.push(new ml.Marker({ element: el, opacityWhenCovered: "0" }).setLngLat(at).addTo(map)); }
+function guess() {
+  if (!G?.at || document.body.dataset.view !== "play") return;
+  const c = G.cities[G.r], d = km(G.at, c.at), right = G.cc === c.cc, s = score(d, right), n = radio.paid.size, pts = Math.max(0, s.dist + s.land - n * EXTRA), keepk = pts / (s.dist + s.land || 1);
+  G.rounds.push({ id: c.id, city: c.city, cc: c.cc, at: c.at, me: G.at.map(v => +v.toFixed(2)), km: Math.round(d), pts, ok: right });
+  if (G.kind === "daily") store.set("now", { day: G.day, ids: G.cities.map(x => x.id), rounds: G.rounds });
+  if (radio.line) keep([radio.line.url]); if (G.cities[G.r + 1]) warm(G.cities[G.r + 1]);
+  const last = G.rounds.length === ROUNDS, others = radio.on.map(o => o[2] ? `<a href="${esc(o[2])}" target="_blank" rel="noopener">${esc(o[0])}</a>` : esc(o[0]));
+  $("result").innerHTML = `<div class="res"><div class="place"><img src="flags/${c.cc.toLowerCase()}.svg" alt="">${esc(c.city)}, ${esc(cname.get(c.cc))}</div><div class="pts"><span id="count">0</span></div>
+    <div class="bar"><i></i><i></i></div>
+    <div class="split"><span><b>${n0(d)} km</b> away, ${n0(s.dist)} points</span><span><b>${right ? "Right country" : "Wrong country"}</b>, ${n0(s.land)} points</span>${n ? `<span><b>${n} extra station${n > 1 ? "s" : ""}</b>, -${n0(n * EXTRA)} points</span>` : ""}</div></div>
+    <div class="foot"><p class="heard">On air: ${others.join(", ")}</p><button id="next" class="go" type="button">${last ? "See the result" : "Next city"}</button></div>`;
+  view("result"); track(); $("next").onclick = last ? finish : () => { G.r++; openRound(); };
+  const bars = $("result").querySelectorAll(".bar i"); requestAnimationFrame(() => requestAnimationFrame(() => { bars[0].style.width = s.dist * keepk / FULL * 100 + "%"; bars[1].style.width = s.land * keepk / FULL * 100 + "%"; }));
+  const t0 = performance.now(), ms = calm ? 1 : 1400; (function up(t) { const k = Math.min(1, Math.max(0, (t - t0) / ms)); if ($("count")) $("count").textContent = n0(pts * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(up); })(t0);
+  pin.setDraggable(false); mast(c.at, c.cc); const path = arc(G.at, c.at);
+  map.getSource("truth").setData(shapes(cc => cc === c.cc));
+  map.getSource("arcs").setData(fc([{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: path } }]));
+  const mid = path[32]; frame([((mid[0] + 540) % 360) - 180, mid[1]], .72, Math.max(6, d / R / rad));
+  $("next").focus({ preventScroll: true });
+}
+function finish() {
+  hush(); const rec = { day: G.day, kind: G.kind, rounds: G.rounds, total: total(G.rounds) }, H = store.get("history", []);
+  const past = H.map(h => h.total); H.push(rec); store.set("history", H.slice(-500)); if (G.kind === "daily") store.set("now", null);
+  showFinal(rec, G.beat, past);
+}
+function showFinal(rec, beat, past = []) {
+  clearMap(); G = G ?? {}; G.rounds = rec.rounds; view("final"); track();
+  const notes = []; if (beat != null) notes.push(rec.total > beat ? `You beat ${n0(beat)} by ${n0(rec.total - beat)}` : rec.total === beat ? `Level on ${n0(beat)}` : `${n0(beat - rec.total)} short of ${n0(beat)}`);
+  if (past.length) notes.push(rec.total > Math.max(...past) ? "Your best yet" : `Your average is ${n0(past.reduce((a, b) => a + b) / past.length)}`);
+  const s = streak(); if (rec.kind === "daily" && s > 1) notes.push(`${s} days in a row`);
+  $("final").innerHTML = `<p class="date">${rec.kind === "daily" ? "Daily" : rec.kind === "free" ? "Free play" : "Challenge"}, ${dayName(rec.day)}</p><h2>${n0(rec.total)} <small>/ ${n0(ROUNDS * FULL)}</small></h2>${notes.length ? `<p class="soft">${notes.join(". ")}</p>` : ""}
+    <div class="rows">${rec.rounds.map(r => `<div class="row"><img src="flags/${r.cc.toLowerCase()}.svg" alt=""><div><b>${esc(r.city)}, ${esc(cname.get(r.cc))}</b><span>${n0(r.km)} km away</span></div><strong>${n0(r.pts)}</strong></div>`).join("")}</div>
+    <div class="btns"><button id="share" class="go" type="button">Share</button><button id="again" type="button">Free play</button></div>`;
+  $("share").onclick = () => share(rec); $("again").onclick = free;
+  rec.rounds.forEach(r => mast(r.at, r.cc, true));
+  map.getSource("arcs").setData(fc(rec.rounds.map(r => ({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: arc(r.me, r.at) } }))));
+  whole([rec.rounds[0].at[0], 12]); setTimeout(() => document.body.dataset.view === "final" && spin(true), 1800);
+}
+const free = () => begin("free", five(String(Math.random())));
+
+/* ---------- sharing and history ---------- */
+const square = p => p >= 4000 ? "🟩" : p >= 2500 ? "🟨" : p >= 1000 ? "🟧" : "⬛";
+async function share(rec) {
+  const url = `${location.origin}${location.pathname}#p=${rec.rounds.map(r => r.id).join(".")}&s=${rec.total}`;
+  const text = `${NAME}, ${dayName(rec.day)}\n${n0(rec.total)} / ${n0(ROUNDS * FULL)}\n${rec.rounds.map(r => square(r.pts)).join("")}`;
+  if (navigator.share && matchMedia("(pointer:coarse)").matches) { try { await navigator.share({ text, url }); } catch {} return; }
+  try { await navigator.clipboard.writeText(`${text}\n${url}`); toast("Copied"); } catch { toast("Copying was blocked"); }
+}
+let tt; function toast(t) { $("toast").textContent = t; $("toast").classList.add("on"); clearTimeout(tt); tt = setTimeout(() => $("toast").classList.remove("on"), 1800); }
+function streak() {
+  const days = new Set(store.get("history", []).filter(h => h.kind === "daily").map(h => h.day)), d = new Date(); let n = 0;
+  if (!days.has(dayKey(d))) d.setDate(d.getDate() - 1);
+  while (days.has(dayKey(d))) { n++; d.setDate(d.getDate() - 1); } return n;
+}
+function showHistory() {
+  const H = store.get("history", []); hush(); clearMap(); view("history"); setTimeout(() => { if (document.body.dataset.view === "history") { whole(); setTimeout(() => document.body.dataset.view === "history" && spin(true), 1500); } }, 0);
+  if (!H.length) { $("history").innerHTML = '<h2>No games finished yet</h2><div class="btns" style="margin-top:16px"><button class="go" id="hgo" type="button">Play</button></div>'; $("hgo").onclick = home; return; }
+  const T = H.map(h => h.total), tile = (v, l) => `<div><b>${v}</b>${l}</div>`;
+  const n = lit();
+  $("history").innerHTML = `<h2>Your scores</h2><div class="tiles">${tile(H.length, "Played")}${tile(n0(T.reduce((a, b) => a + b) / T.length), "Average")}${tile(n0(Math.max(...T)), "Best")}${tile(streak(), "Streak")}</div>
+    <p class="found"><b>${n}</b> of ${groups.length} countries found</p>
+    ${T.length > 2 ? `<div class="spark" aria-hidden="true">${T.slice(-30).map(t => `<i style="height:${t / (ROUNDS * FULL) * 100}%"></i>`).join("")}</div>` : ""}
+    <div>${H.map((h, i) => `<button class="row" type="button" data-h="${i}"><div><b>${dayName(h.day)}</b><span>${h.kind === "daily" ? "Daily" : h.kind === "free" ? "Free play" : "Challenge"}</span></div><div class="mini">${h.rounds.map(r => `<i style="height:${r.pts / FULL * 100}%"></i>`).join("")}</div><strong>${n0(h.total)}</strong></button>`).reverse().slice(0, 60).join("")}</div>`;
+}
+$("history").addEventListener("click", e => { const b = e.target.closest("[data-h]"); if (b) { spin(false); showFinal(store.get("history", [])[+b.dataset.h]); } });
+
+/* every country you have pinned, lit on the globe */
+const found = () => new Set(store.get("history", []).flatMap(h => h.rounds).filter(r => r.ok ?? countryAt(r.me)?.cc === r.cc).map(r => r.cc));
+const shapes = f => fc(countries.features.filter(x => f(x.properties.cc)).map(({ type, properties, geometry }) => ({ type, properties, geometry })));
+function lit() { const F = found(); map.getSource("truth").setData(shapes(cc => F.has(cc))); return F.size; }
+
+let idle;
+function home() {
+  hush(); clearMap(); lit(); view("start"); const day = dayKey(), done = store.get("history", []).find(h => h.kind === "daily" && h.day === day), now = store.get("now", null), L = link(), s = streak();
+  $("today").textContent = new Date().toLocaleDateString("en-AU", { weekday: "long", day: "numeric", month: "long" });
+  $("streaks").textContent = s ? `Streak ${s}` : "";
+  const ids = five(day), same = L && L.cities.every((c, i) => c === ids[i]);
+  $("startline").textContent = L && !(same && done) ? `Beat ${n0(L.s)} on the same five cities.` : done ? `Today's score: ${n0(done.total)}` : "Hear the radio. Guess the city.";
+  const b = $("daily"); b.disabled = $("free").disabled = false;
+  if (L && !(same && done)) { b.textContent = "Take it on"; b.onclick = () => begin(same ? "daily" : "challenge", L.cities, L.s); }
+  else if (done) { b.textContent = "See the result"; b.onclick = () => { spin(false); showFinal(done, same ? L.s : null); }; }
+  else { b.textContent = now?.day === day && now.rounds.length ? "Continue" : "Play today's five"; b.onclick = () => begin("daily", ids); }
+  $("free").onclick = free; if (!done || L) warm(now?.day === day && !L ? byId.get(now.ids[now.rounds.length]) ?? ids[0] : (L?.cities ?? ids)[0]);
+  clearTimeout(idle); idle = setTimeout(() => document.body.dataset.view === "start" && keep([]), 60000); whole(undefined, 600); setTimeout(() => document.body.dataset.view === "start" && spin(true), 700);
+}
+
+$("home").onclick = home; $("histbtn").onclick = showHistory; $("guess").onclick = guess;
+$("play").onclick = () => radio.state === "off" ? tune(radio.i) : (hush(), say("Paused"));
+$("dial").addEventListener("click", e => { const x = (e.clientX - $("dial").getBoundingClientRect().left) / $("dial").clientWidth; const i = P.reduce((b, p, j) => Math.abs(p - x) < Math.abs(P[b] - x) ? j : b, 0); pick(i); });
+$("vol").oninput = () => { if (radio.line) radio.line.a.volume = $("vol").value; };
+addEventListener("keydown", e => {
+  if (document.body.dataset.view !== "play" || e.target.tagName === "INPUT" || e.ctrlKey || e.metaKey) return;
+  if (e.code === "Space") { e.preventDefault(); $("play").click(); }
+  if (e.key === "Enter" && G.at) { e.preventDefault(); guess(); }
+  const i = +e.key - 1; if (radio.on[i]) pick(i);
+});
+addEventListener("hashchange", home);
+let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => ["start", "play"].includes(document.body.dataset.view) && whole(undefined, 200), 200); });
+
+await ready;
+document.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"); document.querySelector(".maplibregl-ctrl-attrib")?.removeAttribute("open");
+setInterval(() => map.getSource("dark").setTiles(dark()), 6e5);
+home();
+if (["localhost", "127.0.0.1"].includes(location.hostname)) window.__game = { map, radio, lines, tune, five, score, km, countryAt, place, get G() { return G; } };

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hearabouts</title>
+<meta name="description" content="Free daily geography game: listen to live radio from five cities around the world and pin each one on the globe. 25,000 points to play for.">
+<link rel="canonical" href="https://charlietrenorden.com/hearabouts/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hearabouts">
+<meta property="og:description" content="Hear the radio. Guess the city.">
+<meta property="og:url" content="https://charlietrenorden.com/hearabouts/">
+<meta property="og:image" content="https://charlietrenorden.com/hearabouts/og-card.png">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="Hearabouts, written across a globe.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#05070d">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;800&family=Titan+One&display=swap">
+<link rel="stylesheet" href="maplibre/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+<script>/* Analytics, gated. Two kinds of visitor are not an audience: anyone who has opted out with ?nostats=1, and automation - navigator.webdriver is the one signal true for Playwright, Puppeteer and Selenium alike. Inline and dependency-free on purpose: served from the Worker, a bad deploy there would stop analytics on every site. See site-stats/beacon. */
+(function(){try{var X="ct.nostats",C="ct_nostats",D=";path=/;domain=.charlietrenorden.com",q=location.search,out=false;if(q.indexOf("nostats=1")>-1){try{localStorage.setItem(X,"1")}catch(e){}document.cookie=C+"=1"+D+";max-age=63072000;samesite=lax";}if(q.indexOf("nostats=0")>-1){try{localStorage.removeItem(X)}catch(e){}document.cookie=C+"="+D+";max-age=0";}try{out=!!localStorage.getItem(X)}catch(e){}if(!out)out=document.cookie.indexOf(C+"=1")>-1;if(out||navigator.webdriver)return;var E=["pointermove","pointerdown","scroll","keydown","touchstart","wheel"],go=function(){if(go.d)return;go.d=1;E.forEach(function(e){removeEventListener(e,go,true)});var d=document,s;s=d.createElement("script");s.defer=true;s.src="https://static.cloudflareinsights.com/beacon.min.js";s.setAttribute("data-cf-beacon",'\x7b"token": "32b821209b5441a08df42ccf61c9e6c2"\x7d');d.head.appendChild(s);s=d.createElement("script");s.defer=true;s.src="https://beacon.charlietrenorden.com/b.js";d.head.appendChild(s);};E.forEach(function(e){addEventListener(e,go,{capture:true,passive:true})});}catch(e){}})();</script>
+</head>
+<body data-view="start">
+<div id="map"></div>
+
+<header>
+  <h1><button id="home" type="button"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#ff5a36"/><g fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"><path d="M20 22 44 9"/></g><rect x="9" y="21" width="46" height="33" rx="8" fill="#fff"/><circle cx="23" cy="38" r="9" fill="#ff5a36"/><path d="M37 32h12M37 39h12M37 46h7" stroke="#ff5a36" stroke-width="4" stroke-linecap="round"/></svg>Hearabouts</button></h1>
+  <ol id="track" aria-label="Rounds"></ol>
+  <button id="histbtn" class="pill" type="button">History</button>
+  <a class="pill" href="https://charlietrenorden.com/">&larr; Other projects</a>
+</header>
+
+<section id="start" class="card">
+  <p class="date" id="today"></p>
+  <h2 id="startline">Hear the radio. Guess the city.</h2>
+  <div id="streaks"></div>
+  <div class="btns"><button id="daily" class="go" type="button" disabled>Loading</button><button id="free" type="button" disabled>Free play</button></div>
+</section>
+
+<section id="radio">
+  <div class="set">
+    <button id="play" type="button" aria-label="Play or pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playicon" d="M8 5v14l11-7z"/></svg></button>
+    <div class="dial" id="dial"><canvas id="scope"></canvas><span id="msg" role="status"></span><div id="presets"></div></div>
+    <div class="act"><input id="vol" type="range" min="0" max="1" step=".05" value=".8" aria-label="Volume"><button id="guess" class="go" type="button" disabled>Pin the globe</button></div>
+  </div>
+</section>
+
+<section id="result" class="card" aria-live="polite"></section>
+<section id="final" class="card"></section>
+<section id="history" class="card"></section>
+<div id="toast" role="status"></div>
+
+<script type="module" src="game.js"></script>
+</body>
+</html>
