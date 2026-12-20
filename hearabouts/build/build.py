@@ -1,0 +1,97 @@
+"""candidates.json + probe.json -> ../data/{places,countries,labels}.json and ../flags/"""
+import collections, json
+from pathlib import Path
+import requests
+from shapely.geometry import mapping, shape
+from shapely.strtree import STRtree
+import pick  # re-reads the topology, city list and country names
+
+OUT = Path('../data')
+info, topo = pick.info, pick.topo
+num2cc = {v['num']: k for k, v in info.items()}
+
+
+def dump(name, obj):
+    json.dump(obj, open(OUT / name, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+
+
+C = {s['id']: s for s in json.load(open('candidates.json', encoding='utf-8'))}
+by = collections.defaultdict(list)
+speed = json.load(open('speed.json'))  # ms from play to sound in Chrome
+heard = json.load(open('heard.json')) if Path('heard.json').exists() else {}  # [language, confidence] by ear
+local = lambda s: heard.get(s['id'], ['en', 0])[0] != 'en' and heard[s['id']][1] > .5  # English pop on a Spanish station reads as English, so this ranks and never drops
+for r in json.load(open('probe.json')):
+    s = C.get(r['id'])
+    if s and r['why'] == 'ok' and 0 <= speed.get(r['id'], -1) <= 7500:  # timed 20 at once, about double the real wait
+        by[C[r['id']]['gid']].append((C[r['id']], r))
+
+places = []
+for gid, L in by.items():
+    if len(L) < 3:  # three on the dial in every city, up to two more as spares
+        continue
+    L.sort(key=lambda x: -x[0]['sc'] - .5 * x[1]['cors'] - 2 * local(x[0]))
+    L = sorted(L[:3], key=lambda x: speed[x[0]['id']]) + L[3:5]  # the quickest to start is first on the dial
+    s = L[0][0]
+    places.append(dict(id=gid, city=s['city'], cc=s['cc'], at=[round(s['lon'], 3), round(s['lat'], 3)],
+                       cont=info[s['cc']]['cont'], pop=s['pop'],
+                       on=[[x['name'][:60], x['url'], x['home'] if (x['home'] or '').startswith('http') else '', int(r['cors'])]
+                           for x, r in L]))
+places.sort(key=lambda p: (p['cc'], p['id']))
+dump('places.json', places)
+
+feats, geoms = [], []
+for g in topo['objects']['countries']['geometries']:
+    ps = [g['arcs']] if g['type'] == 'Polygon' else g['arcs']
+    cc = num2cc.get(g.get('id', ''), '')
+    polys = [[pick.ring(r) for r in p] for p in ps]
+    if cc != 'AQ':  # a ring that crosses the date line runs past 180 instead of back across the map
+        polys = [[[(x + 360 if x < 0 else x, y) for x, y in r] for r in p] if max(x for x, _ in p[0]) - min(x for x, _ in p[0]) > 300 else p for p in polys]
+    geoms.append(shape({'type': 'MultiPolygon', 'coordinates': polys}).buffer(0))
+    feats.append(dict(cc=cc, name=info[cc]['name'] if cc else g['properties']['name']))
+tree, colour = STRtree(geoms), {}
+for i in sorted(range(len(geoms)), key=lambda i: -geoms[i].area):
+    near = {colour[j] for j in tree.query(geoms[i].buffer(.3)) if j in colour and geoms[i].distance(geoms[j]) < .3}
+    use = collections.Counter(colour.values())
+    colour[i] = min((c for c in range(6) if c not in near), key=lambda c: use[c], default=0)
+
+
+def rnd(c):
+    return [rnd(x) for x in c] if isinstance(c[0], (list, tuple)) else [round(c[0], 2), round(c[1], 2)]
+
+
+fc = []
+for i, s in enumerate(geoms):
+    m = mapping(s.simplify(.03))
+    fc.append(dict(type='Feature', properties=dict(feats[i], c=colour[i]),
+                   geometry=dict(type=m['type'], coordinates=rnd(m['coordinates']))))
+dump('countries.json', dict(type='FeatureCollection', features=fc))
+
+labels = []
+for i, s in enumerate(geoms):
+    if not feats[i]['cc'] or info[feats[i]['cc']]['people'] < 50000:
+        continue
+    big = max(s.geoms, key=lambda g: g.area) if s.geom_type == 'MultiPolygon' else s
+    c = big.centroid if big.contains(big.centroid) else big.representative_point()
+    labels.append([feats[i]['name'], round(c.x, 2), round(c.y, 2), 0, round(-s.area, 2)])
+for L in pick.cities.values():
+    for n, la, lo, pop, _ in L:
+        if pop >= 150000:
+            labels.append([n, round(lo, 2), round(la, 2), 1 if pop >= 3e6 else 2 if pop >= 8e5 else 3, -pop])
+dump('labels.json', labels)
+
+flags, missing = OUT.parent / 'flags', []
+flags.mkdir(exist_ok=True)
+for cc in sorted({p['cc'] for p in places}):
+    f = flags / f'{cc.lower()}.svg'
+    if f.exists():
+        continue
+    q = requests.get(f'https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/flags/4x3/{cc.lower()}.svg', timeout=20)
+    if q.ok:
+        f.write_bytes(q.content)
+    else:
+        missing.append(cc)
+
+print(len(places), 'cities', len({p['cc'] for p in places}), 'countries', sum(len(p['on']) for p in places), 'stations;',
+      'three-station cities', sum(len(p['on']) == 3 for p in places), '; no flag:', missing)
+print(collections.Counter(p['cont'] for p in places))
+print({f.name: f.stat().st_size // 1024 for f in OUT.iterdir()}, 'KB')
