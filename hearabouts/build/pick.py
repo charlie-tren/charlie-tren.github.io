@@ -1,5 +1,5 @@
 """raw.json (Radio Browser) -> candidates.json: local-sounding stations grouped by city."""
-import collections, json, math, re
+import collections, json, math, re, unicodedata
 from urllib.parse import urlparse
 from shapely.geometry import shape, Point
 from shapely.prepared import prep
@@ -7,11 +7,12 @@ from shapely.prepared import prep
 raw = json.load(open('raw.json', encoding='utf-8'))
 topo = json.load(open('countries-50m.json'))
 info = {}
+RENAMED = {'Democratic Republic of the Congo': 'DR Congo', 'Republic of the Congo': 'Congo', 'Curacao': 'Curaçao', 'The Netherlands': 'Netherlands', 'Timor Leste': 'Timor-Leste', 'Sao Tome and Principe': 'São Tomé and Príncipe'}
 for l in open('countryInfo.txt', encoding='utf-8'):
     if l.startswith('#'):
         continue
     f = l.rstrip('\n').split('\t')
-    info[f[0]] = dict(num=f[2].zfill(3), name=f[4], cont=f[8], people=int(f[7] or 0), en=f[15].startswith('en') and f[0] not in ('IN', 'PR'))
+    info[f[0]] = dict(num=f[2].zfill(3), name=RENAMED.get(f[4], f[4]), cont=f[8], people=int(f[7] or 0), en=f[15].startswith('en') and f[0] not in ('IN', 'PR'))
 
 sx, sy = topo['transform']['scale']
 tx, ty = topo['transform']['translate']
@@ -42,12 +43,25 @@ for g in topo['objects']['countries']['geometries']:
     s = shape({'type': 'MultiPolygon', 'coordinates': [[ring(r) for r in p] for p in ps]}).buffer(0)
     poly[g['id']] = prep(s.buffer(.35))
 
+RENAME = {'Köln': 'Cologne', 'Gent': 'Ghent', 'Sevilla': 'Seville', 'Luzern': 'Lucerne', 'Århus': 'Aarhus', 'Zürich': 'Zurich', 'Montréal': 'Montreal', 'Québec': 'Quebec City', 'Hannover': 'Hanover',
+          'Lárisa': 'Larissa', 'Karpenísi': 'Karpenisi', 'Thessaloníki': 'Thessaloniki', 'Gasteiz / Vitoria': 'Vitoria-Gasteiz', 'Donostia / San Sebastián': 'San Sebastián', 'Santiago de Querétaro': 'Querétaro',
+          'León de los Aldama': 'León', 'Victoria de Durango': 'Durango', 'Acapulco de Juárez': 'Acapulco', 'Halle (Saale)': 'Halle', 'Makkah': 'Mecca', 'Madinah': 'Medina', 'Nizhniy Novgorod': 'Nizhny Novgorod',
+          'New York City': 'New York', 'İzmir': 'Izmir', 'Ludwigshafen am Rhein': 'Ludwigshafen', 'Al Fallujah': 'Fallujah', 'Xi’an': "Xi'an"}
+
+
+def tidy(n, cc=''):
+    """One English spelling, without the transliteration marks nobody writes (Ghāziābād, Al Fallūjah)."""
+    if cc not in ('LV', 'LT') and re.search('[āīūēōĀĪŪĒŌḩḨḑḐţŢşŞṟ‘’ʻʼ]', n) and cc not in ('RO', 'MD', 'TR', 'AZ', 'TM'):
+        n = ''.join(c for c in unicodedata.normalize('NFKD', n.replace('’', "'").replace('‘', '').replace('ʻ', '').replace('ʼ', "'")) if not unicodedata.combining(c))
+    return RENAME.get(n, n.split(',')[0])
+
+
 cities = collections.defaultdict(list)
 for l in open('cities5000.txt', encoding='utf-8'):
     f = l.split('\t')
     if f[7] in ('PPLX', 'PPLH', 'PPLQ', 'PPLW'):
         continue
-    cities[f[8]].append((f[1], float(f[4]), float(f[5]), int(f[14]), f[0]))
+    cities[f[8]].append((tidy(f[1], f[8]), float(f[4]), float(f[5]), int(f[14]), f[0]))
 
 
 def km(a, b, c, d):

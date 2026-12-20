@@ -37,6 +37,9 @@ def overflow(p):
     return p.evaluate('''() => [...document.querySelectorAll('header *, .card *, #radio *')].filter(e => e.offsetParent && !e.closest('canvas')).filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1); }).map(e => e.tagName + '#' + e.id + '.' + e.className).slice(0, 8)''')
 
 
+EDGE = '''() => { const m = __game.map, c = m.project(m.getCenter()), r = 512 * 2 ** m.getZoom() / (2 * Math.PI * Math.cos(m.getCenter().lat * Math.PI / 180));
+  return m.queryRenderedFeatures({ layers: ['l0', 'l1', 'l2'] }).filter(f => !f.state.off).filter(f => { const p = m.project(f.geometry.coordinates); return Math.hypot(Math.abs(p.x - c.x) + Math.min(30, f.properties.n.length * 3), p.y - c.y) > r + 4; }).map(f => f.properties.n); }'''
+
 with sync_playwright() as pw:
     b = pw.chromium.launch(channel='chrome', headless=True, args=['--autoplay-policy=no-user-gesture-required', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'])
     for size, (w, h) in dict(desktop=(1440, 900), phone=(390, 844)).items():
@@ -107,9 +110,11 @@ with sync_playwright() as pw:
         p.wait_for_timeout(900)
         p.screenshot(path=OUT / f'{size}-5-history.png')
         check(f'{size} countries counted', f"{len({r['cc'] for r in H[0]['rounds'] if r['ok']})} of" in p.inner_text('.found'), p.inner_text('.found'))
-        worst = max(blue(f) for f in OUT.glob(f'{size}-*.png'))
+        worst = max(blue(f) for f in OUT.glob(f'{size}-*.png') if 'start' not in f.name)  # the ball on the start screen is blue on purpose
         check(f'{size} no blue tiles', worst < .005, worst)
         check(f'{size} history fits', not overflow(p), overflow(p))
+        hang = p.evaluate(EDGE)
+        check(f'{size} no name hangs off the globe', not hang, hang)
         p.click('[data-h="0"]')
         check(f'{size} old game reopens', p.evaluate('document.body.dataset.view') == 'final')
         p.reload()
@@ -117,6 +122,18 @@ with sync_playwright() as pw:
         check(f'{size} daily is once a day', 'See the result' in p.inner_text('#daily'))
         check(f'{size} no script errors', not errs, errs)
         cx.close()
+
+    cx = b.new_context(viewport=dict(width=1440, height=900))
+    p = cx.new_page()
+    p.goto(URL)
+    p.wait_for_selector('#daily:not([disabled])')
+    p.click('#free')
+    wait_on(p)
+    p.click('#presets button:nth-child(2)', force=True)
+    p.wait_for_timeout(1000)
+    wait_on(p)
+    check('free play: stations cost nothing', p.evaluate('[__game.radio.i, __game.radio.paid.size]') == [1, 0] and '500' not in p.inner_text('#presets'), p.inner_text('#presets'))
+    cx.close()
 
     # a dead station, then a silent one, then nothing at all
     cx = b.new_context(viewport=dict(width=1440, height=900))

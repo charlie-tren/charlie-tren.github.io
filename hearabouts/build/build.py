@@ -32,7 +32,7 @@ for gid, L in by.items():
     L.sort(key=lambda x: -x[0]['sc'] - .5 * x[1]['cors'] - 2 * local(x[0]))
     L = sorted(L[:3], key=lambda x: speed[x[0]['id']]) + L[3:5]  # the quickest to start is first on the dial
     s = L[0][0]
-    places.append(dict(id=gid, city=s['city'], cc=s['cc'], at=[round(s['lon'], 3), round(s['lat'], 3)],
+    places.append(dict(id=gid, city=pick.tidy(s['city'], s['cc']), cc=s['cc'], at=[round(s['lon'], 3), round(s['lat'], 3)],
                        cont=info[s['cc']]['cont'], pop=s['pop'],
                        on=[[x['name'][:60], x['url'], x['home'] if (x['home'] or '').startswith('http') else '', int(r['cors'])]
                            for x, r in L]))
@@ -66,17 +66,21 @@ for i, s in enumerate(geoms):
                    geometry=dict(type=m['type'], coordinates=rnd(m['coordinates']))))
 dump('countries.json', dict(type='FeatureCollection', features=fc))
 
-labels = []
-for i, s in enumerate(geoms):
-    if not feats[i]['cc'] or info[feats[i]['cc']]['people'] < 50000:
+labels, seen = [], set()  # name, lon, lat, tier, order: 0-2 countries by size, 3-5 cities by people
+for i in sorted(range(len(geoms)), key=lambda i: -geoms[i].area):
+    s, cc = geoms[i], feats[i]['cc']
+    if not cc or cc in seen or info[cc]['people'] < 50000:
         continue
+    seen.add(cc)
     big = max(s.geoms, key=lambda g: g.area) if s.geom_type == 'MultiPolygon' else s
     c = big.centroid if big.contains(big.centroid) else big.representative_point()
-    labels.append([feats[i]['name'], round(c.x, 2), round(c.y, 2), 0, round(-s.area, 2)])
+    size = s.area * info[cc]['people'] ** .5
+    labels.append([feats[i]['name'], round(c.x, 2), round(c.y, 2), 0 if size > 60000 else 1 if size > 5000 else 2, -round(size)])
 for L in pick.cities.values():
-    for n, la, lo, pop, _ in L:
-        if pop >= 150000:
-            labels.append([n, round(lo, 2), round(la, 2), 1 if pop >= 3e6 else 2 if pop >= 8e5 else 3, -pop])
+    big = [c for c in L if c[3] >= 150000]
+    for n, la, lo, pop, _ in big:
+        if not any(p >= 3 * pop and pick.km(la, lo, a, o) < 25 for _, a, o, p, _ in big):  # a suburb or district, not a place of its own
+            labels.append([n, round(lo, 2), round(la, 2), 3 if pop >= 3e6 else 4 if pop >= 8e5 else 5, -pop])
 dump('labels.json', labels)
 
 flags, missing = OUT.parent / 'flags', []

@@ -1,4 +1,5 @@
 import * as ml from "./maplibre/maplibre-gl.mjs";
+import { ball } from "./ball.js";
 
 const NAME = "Hearabouts";
 const ROUNDS = 5, FULL = 5000, EXTRA = 500, FOR_COUNTRY = 1000, FOR_DISTANCE = FULL - FOR_COUNTRY;
@@ -77,15 +78,17 @@ ml.addProtocol("dark", async ({ url }, stop) => {
   return { data: await (await cv.convertToBlob({ type: "image/png" })).arrayBuffer() };
 });
 const dark = () => [`dark://{z}/{x}/{y}/${Math.floor(Date.now() / 6e5)}`];
-const lbl = (id, k, min, size) => ({ id, type: "symbol", source: "labels", minzoom: min, filter: ["==", ["get", "k"], k], layout: { "text-field": ["get", "n"], "text-font": [k ? "Noto Sans Regular" : "Noto Sans Bold"], "text-size": size, "symbol-sort-key": ["get", "o"], "text-max-width": 7, "text-padding": 6 }, paint: { "text-color": "#fff", "text-halo-color": "#0009", "text-halo-width": 1.4 } });
+/* tiers 0-2 are countries, 3-5 cities; the font is drawn in the browser from style.css */
+const lbl = (k, min, size) => ({ id: "l" + k, type: "symbol", source: "labels", minzoom: min, filter: ["==", ["get", "k"], k], layout: { "text-field": ["get", "n"], "text-font": [k < 3 ? "Map Bold" : "Map"], "text-size": size, "symbol-sort-key": ["get", "o"], "text-max-width": 8, "text-line-height": 1.1, "text-padding": 8 }, paint: { "text-color": k < 3 ? "#fff" : "#dfe4ee", "text-halo-color": "#05070dcc", "text-halo-width": 1.3, "text-halo-blur": .4, "text-opacity": ["case", ["boolean", ["feature-state", "off"], false], 0, 1] } });
+const grow = ["interpolate", ["linear"], ["zoom"], 1, 12, 3, 13.5, 6, 18];
 const map = new ml.Map({
   container: "map", center: [20, 12], zoom: 1.4, minZoom: -1, maxZoom: 9, attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false, doubleClickZoom: false,
   style: {
-    version: 8, projection: { type: "globe" }, sky: { "sky-color": "#3d7bd9", "horizon-color": "#3d7bd9", "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, .8, 5, .6, 7, 0] }, glyphs: new URL("glyphs/", location.href).href + "{fontstack}/{range}.pbf",
+    version: 8, projection: { type: "globe" }, sky: { "sky-color": "#3d7bd9", "horizon-color": "#3d7bd9", "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, .8, 5, .6, 7, 0] }, 
     sources: {
       sat: { type: "raster", tiles: [gibs("BlueMarble_ShadedRelief_Bathymetry")], tileSize: 256, maxzoom: 8, attribution: "NASA" },
       dark: { type: "raster", tiles: dark(), tileSize: 256, maxzoom: 8 },
-      countries: { type: "geojson", data: countries }, labels: { type: "geojson", data: fc(labels.map(point)) },
+      countries: { type: "geojson", data: countries }, labels: { type: "geojson", data: fc(labels.map(point)), generateId: true },
       arcs: { type: "geojson", data: fc([]) }, truth: { type: "geojson", data: fc([]) },
     },
     layers: [
@@ -94,14 +97,24 @@ const map = new ml.Map({
       { id: "truth", type: "fill", source: "truth", paint: { "fill-color": "#46e0a0", "fill-opacity": .35 } },
       { id: "lines", type: "line", source: "countries", paint: { "line-color": "#fff", "line-opacity": .38, "line-width": ["interpolate", ["linear"], ["zoom"], 1, .6, 6, 1.6] } },
       { id: "arcs", type: "line", source: "arcs", layout: { "line-cap": "round" }, paint: { "line-color": "#fff", "line-width": 3, "line-dasharray": [.1, 2] } },
-      lbl("l3", 3, 5.2, 12), lbl("l2", 2, 4, 12), lbl("l1", 1, 2.8, 13), lbl("l0", 0, 1.8, ["interpolate", ["linear"], ["zoom"], 2, 11, 6, 17]),
+      lbl(5, 5.4, 12), lbl(4, 4.3, 12.5), lbl(3, 3.4, 13), lbl(2, 3.6, 13), lbl(1, 2.5, grow), lbl(0, 0, grow),
     ],
   },
 });
+/* a name that would hang past the edge of the globe is hidden until it turns into view */
+const off = new Set();
+function edge() {
+  if (map.getZoom() > 5.5) return off.size && (off.forEach(i => map.setFeatureState({ source: "labels", id: i }, { off: false })), off.clear());
+  const c = map.getCenter(), r = 512 * 2 ** map.getZoom() / (2 * Math.PI * Math.cos(c.lat * rad)), far = 1.5 * innerHeight, lim = Math.acos(r / (r + far)), max = half => Math.cos(Math.max(lim * .45, Math.asin(Math.max(0, Math.sin(lim) - half / r))));
+  const sy = Math.sin(c.lat * rad), cy = Math.cos(c.lat * rad);
+  labels.forEach((L, i) => { const hide = sy * Math.sin(L[2] * rad) + cy * Math.cos(L[2] * rad) * Math.cos((L[1] - c.lng) * rad) < max(Math.min(62, 22 + L[0].length * 2.6)); if (hide !== off.has(i)) { off[hide ? "add" : "delete"](i); map.setFeatureState({ source: "labels", id: i }, { off: hide }); } });
+}
 map.touchZoomRotate.disableRotation(); map.keyboard.disable();
 map.addControl(new ml.AttributionControl({ compact: true, customAttribution: '<a href="https://www.radio-browser.info" target="_blank" rel="noopener">Radio Browser</a>, <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a>' }), "bottom-right");
-const ready = new Promise(r => map.once("load", r));
+const ready = new Promise(r => map.once("load", r)); ready.then(() => { edge(); map.on("move", edge); });
 
+/* the disco ball hangs where the globe will be, and hands over the side it was showing */
+ball.place = () => { const pad = roomAt ?? (roomAt = room()), w = innerWidth, h = innerHeight - pad.top - pad.bottom; return { x: w / 2, y: pad.top + h / 2, r: Math.min(w, h) / 2 * .87 }; };
 /* what the panels leave free, and the camera that fills it */
 function room() {
   const top = phone() ? 112 : 64, v = document.body.dataset.view, tall = v === "final" || v === "history";
@@ -116,7 +129,7 @@ function frame(center, fill, angle = 180, max = 5.5, ms = 1400) {
   map.easeTo({ center, zoom, padding: pad, duration: calm ? 0 : ms, essential: true });
 }
 const whole = (c = [map.getCenter().lng, 12], ms) => frame(c, .94, 180, 5.5, ms);
-let spinning = false;
+let roomAt = null, spinning = false;
 function spin(on) {
   if (on === spinning) return; spinning = on;
   if (on && !calm) requestAnimationFrame(function go(t0) { let last = t0; (function step(t) { if (!spinning) return; if (!map.isMoving()) { const c = map.getCenter(); map.jumpTo({ center: [c.lng + (t - last) * .004, c.lat] }); } last = t; requestAnimationFrame(step); })(t0); });
@@ -171,7 +184,7 @@ function tune(i, auto = false) {
 }
 function onAir() {
   /* the first station heard is free, and so is any the dial moves to by itself */
-  const st = radio.on[radio.i]; if (!radio.heard.has(st)) { if (radio.heard.size && !radio.auto) radio.paid.add(st); radio.heard.add(st); presets(); }
+  const st = radio.on[radio.i]; if (!radio.heard.has(st)) { if (!G.free && radio.heard.size && !radio.auto) radio.paid.add(st); radio.heard.add(st); presets(); }
   const L = radio.line, a = L.a, now = performance.now(); radio.state = "on"; radio.lastMove = radio.lastLoud = now; a.volume = $("vol").value; a.muted = false; setHiss(0); say("");
   if (L.cors && !L.an && ac?.state === "running" && !safari) try { const n = ac.createAnalyser(); n.fftSize = 256; n.smoothingTimeConstant = .75; ac.createMediaElementSource(a).connect(n).connect(ac.destination); L.an = n; } catch {}
   an = L.an; spec = an && new Uint8Array(an.frequencyBinCount); if (!radio.took) radio.took = []; radio.took.push(Math.round(now - radio.t0));
@@ -210,7 +223,7 @@ function swapCity() {
 }
 function presets() {
   const far = reach();
-  $("presets").innerHTML = radio.on.map((o, i) => { const dead = radio.dead.has(o), cost = radio.heard.size && !radio.heard.has(o) && !dead, lock = i > far; return `<button type="button" data-i="${i}" style="left:${P[i] * 100}%" aria-pressed="${i === radio.i}" aria-disabled="${lock}" class="${dead ? "dead" : lock ? "lock" : ""}" aria-label="Station ${i + 1}${cost ? `, costs ${EXTRA} points` : ""}">${i + 1}${cost ? `<small>-${EXTRA}</small>` : ""}</button>`; }).join("");
+  $("presets").innerHTML = radio.on.map((o, i) => { const dead = radio.dead.has(o), cost = !G.free && radio.heard.size && !radio.heard.has(o) && !dead, lock = i > far; return `<button type="button" data-i="${i}" style="left:${P[i] * 100}%" aria-pressed="${i === radio.i}" aria-disabled="${lock}" class="${dead ? "dead" : lock ? "lock" : ""}" aria-label="Station ${i + 1}${cost ? `, costs ${EXTRA} points` : ""}">${i + 1}${cost ? `<small>-${EXTRA}</small>` : ""}</button>`; }).join("");
 }
 const say = t => { $("msg").textContent = t; };
 
@@ -250,11 +263,12 @@ function score(d, right) { return { dist: Math.round(FOR_DISTANCE * Math.exp(-Ma
 
 /* ---------- the game ---------- */
 let G = null, pin = null, masts = [];
-const link = () => { const m = location.hash.match(/^#p=([\d.]+)&s=(\d{1,5})$/); if (!m) return null; const c = m[1].split(".").map(i => byId.get(i)); return c.length === ROUNDS && c.every(Boolean) ? { cities: c, s: Math.min(+m[2], ROUNDS * FULL) } : null; };
+const link = () => { const m = location.hash.match(/^#p=([\d.]+)&s=(\d{1,5})(&free)?$/); if (!m) return null; const c = m[1].split(".").map(i => byId.get(i)); return c.length === ROUNDS && c.every(Boolean) ? { cities: c, s: Math.min(+m[2], ROUNDS * FULL), free: !!m[3] } : null; };
 const total = rs => rs.reduce((s, r) => s + r.pts, 0);
-function begin(kind, cities, beat) {
+function begin(kind, cities, beat, free = false) {
+  if (document.body.dataset.view === "start") map.jumpTo({ center: [ball.lon, 12] });
   spin(false); wake(); const day = dayKey(), saved = kind === "daily" && store.get("now", null);
-  G = { kind, day, cities, r: 0, rounds: [], beat };
+  G = { kind, day, cities, r: 0, rounds: [], beat, free: kind === "free" || free };
   if (saved?.day === day) { G.rounds = saved.rounds; G.cities = saved.ids.map(i => byId.get(i)).filter(Boolean).length === ROUNDS ? saved.ids.map(i => byId.get(i)) : cities; G.r = G.rounds.length; }
   openRound();
 }
@@ -299,7 +313,7 @@ function guess() {
   $("next").focus({ preventScroll: true });
 }
 function finish() {
-  hush(); const rec = { day: G.day, kind: G.kind, rounds: G.rounds, total: total(G.rounds) }, H = store.get("history", []);
+  hush(); const rec = { day: G.day, kind: G.kind, rounds: G.rounds, total: total(G.rounds), free: G.free }, H = store.get("history", []);
   const past = H.map(h => h.total); H.push(rec); store.set("history", H.slice(-500)); if (G.kind === "daily") store.set("now", null);
   showFinal(rec, G.beat, past);
 }
@@ -321,7 +335,7 @@ const free = () => begin("free", five(String(Math.random())));
 /* ---------- sharing and history ---------- */
 const square = p => p >= 4000 ? "🟩" : p >= 2500 ? "🟨" : p >= 1000 ? "🟧" : "⬛";
 async function share(rec) {
-  const url = `${location.origin}${location.pathname}#p=${rec.rounds.map(r => r.id).join(".")}&s=${rec.total}`;
+  const url = `${location.origin}${location.pathname}#p=${rec.rounds.map(r => r.id).join(".")}&s=${rec.total}${rec.free ? "&free" : ""}`;
   const text = `${NAME}, ${dayName(rec.day)}\n${n0(rec.total)} / ${n0(ROUNDS * FULL)}\n${rec.rounds.map(r => square(r.pts)).join("")}`;
   if (navigator.share && matchMedia("(pointer:coarse)").matches) { try { await navigator.share({ text, url }); } catch {} return; }
   try { await navigator.clipboard.writeText(`${text}\n${url}`); toast("Copied"); } catch { toast("Copying was blocked"); }
@@ -351,17 +365,17 @@ function lit() { const F = found(); map.getSource("truth").setData(shapes(cc => 
 
 let idle;
 function home() {
-  hush(); clearMap(); lit(); view("start"); const day = dayKey(), done = store.get("history", []).find(h => h.kind === "daily" && h.day === day), now = store.get("now", null), L = link(), s = streak();
+  hush(); clearMap(); lit(); ball.found = found(); roomAt = null; view("start"); const day = dayKey(), done = store.get("history", []).find(h => h.kind === "daily" && h.day === day), now = store.get("now", null), L = link(), s = streak();
   $("today").textContent = new Date().toLocaleDateString("en-AU", { weekday: "long", day: "numeric", month: "long" });
   $("streaks").textContent = s ? `Streak ${s}` : "";
   const ids = five(day), same = L && L.cities.every((c, i) => c === ids[i]);
   $("startline").textContent = L && !(same && done) ? `Beat ${n0(L.s)} on the same five cities.` : done ? `Today's score: ${n0(done.total)}` : "Hear the radio. Guess the city.";
   const b = $("daily"); b.disabled = $("free").disabled = false;
-  if (L && !(same && done)) { b.textContent = "Take it on"; b.onclick = () => begin(same ? "daily" : "challenge", L.cities, L.s); }
+  if (L && !(same && done)) { b.textContent = "Take it on"; b.onclick = () => begin(same ? "daily" : "challenge", L.cities, L.s, L.free); }
   else if (done) { b.textContent = "See the result"; b.onclick = () => { spin(false); showFinal(done, same ? L.s : null); }; }
   else { b.textContent = now?.day === day && now.rounds.length ? "Continue" : "Play today's five"; b.onclick = () => begin("daily", ids); }
   $("free").onclick = free; if (!done || L) warm(now?.day === day && !L ? byId.get(now.ids[now.rounds.length]) ?? ids[0] : (L?.cities ?? ids)[0]);
-  clearTimeout(idle); idle = setTimeout(() => document.body.dataset.view === "start" && keep([]), 60000); whole(undefined, 600); setTimeout(() => document.body.dataset.view === "start" && spin(true), 700);
+  clearTimeout(idle); idle = setTimeout(() => document.body.dataset.view === "start" && keep([]), 60000); whole(undefined, 600);
 }
 
 $("home").onclick = home; $("histbtn").onclick = showHistory; $("guess").onclick = guess;
@@ -375,10 +389,10 @@ addEventListener("keydown", e => {
   const i = +e.key - 1; if (radio.on[i]) pick(i);
 });
 addEventListener("hashchange", home);
-let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => ["start", "play"].includes(document.body.dataset.view) && whole(undefined, 200), 200); });
+let rz; addEventListener("resize", () => { roomAt = null; clearTimeout(rz); rz = setTimeout(() => ["start", "play"].includes(document.body.dataset.view) && whole(undefined, 200), 200); });
 
 await ready;
 document.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"); document.querySelector(".maplibregl-ctrl-attrib")?.removeAttribute("open");
 setInterval(() => map.getSource("dark").setTiles(dark()), 6e5);
 home();
-if (["localhost", "127.0.0.1"].includes(location.hostname)) window.__game = { map, radio, lines, tune, five, score, km, countryAt, place, get G() { return G; } };
+if (["localhost", "127.0.0.1"].includes(location.hostname)) window.__game = { map, ball, radio, lines, tune, five, score, km, countryAt, place, get G() { return G; } };
