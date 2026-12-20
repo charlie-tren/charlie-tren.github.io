@@ -38,7 +38,7 @@ def overflow(p):
 
 
 EDGE = '''() => { const m = __game.map, c = m.project(m.getCenter()), r = 512 * 2 ** m.getZoom() / (2 * Math.PI * Math.cos(m.getCenter().lat * Math.PI / 180));
-  return m.queryRenderedFeatures({ layers: ['l0', 'l1', 'l2'] }).filter(f => !f.state.off).filter(f => { const p = m.project(f.geometry.coordinates); return Math.hypot(Math.abs(p.x - c.x) + Math.min(30, f.properties.n.length * 3), p.y - c.y) > r + 4; }).map(f => f.properties.n); }'''
+  return m.queryRenderedFeatures({ layers: ['l0', 'l1', 'l2'] }).filter(f => !(f.state.off > .5)).filter(f => { const p = m.project(f.geometry.coordinates); return Math.hypot(Math.abs(p.x - c.x) + Math.min(30, f.properties.n.length * 3), p.y - c.y) > r + 4; }).map(f => f.properties.n); }'''
 
 with sync_playwright() as pw:
     b = pw.chromium.launch(channel='chrome', headless=True, args=['--autoplay-policy=no-user-gesture-required', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'])
@@ -52,6 +52,7 @@ with sync_playwright() as pw:
         p.screenshot(path=OUT / f'{size}-1-start.png')
         line = p.inner_text('#startline')
         check(f'{size} start line is six words or fewer', len(line.split()) <= 6, line)
+        check(f'{size} start line is not a pair of slogans', line.count('.') < 2, line)
         check(f'{size} start fits', not overflow(p), overflow(p))
         p.click('#daily')
         sound = 0
@@ -59,14 +60,12 @@ with sync_playwright() as pw:
             sound += wait_on(p)
             if r == 2:
                 p.wait_for_timeout(2500)
-                free = p.evaluate('[__game.radio.paid.size, __game.radio.i]')
-                p.evaluate('__game.tune(1)')
-                p.wait_for_timeout(1500)
-                p.evaluate('i => __game.tune(i)', free[1])
-                p.wait_for_timeout(700)
-                paid = p.evaluate('__game.radio.paid.size')
-                check(f'{size} first station free, second costs once', free[0] == 0 and paid == 1, [free[0], paid])
-                p.screenshot(path=OUT / f'{size}-2b-paid.png')
+                for i in (1, 2):
+                    p.click(f'#presets button:nth-child({i + 1})', force=True)
+                    p.wait_for_timeout(800)
+                    wait_on(p)
+                heard = p.evaluate('__game.radio.heard.size')
+                p.screenshot(path=OUT / f'{size}-2b-all-three.png')
             at = p.evaluate('(() => { const c = __game.G.cities[__game.G.r].at; return c; })()')
             off = [0.2, 6, 15, 40, 0.1][r]
             p.evaluate('([x, y]) => __game.place([x, y])', [at[0] + off, at[1]])
@@ -79,7 +78,7 @@ with sync_playwright() as pw:
             if r == 2:
                 q = p.evaluate('__game.G.rounds[2]')
                 full = p.evaluate('([d, r]) => { const s = __game.score(d, r); return s.dist + s.land; }', [q['km'], q['ok']])
-                check(f'{size} extra station takes 500', abs(full - 500 - q['pts']) <= 2, [full, q['pts']])
+                check(f'{size} all three stations heard, full points kept', heard == 3 and abs(full - q['pts']) <= 2 and '-' not in p.inner_text('#result .split'), [heard, full, q['pts']])
             if r == 2:
                 p.screenshot(path=OUT / f'{size}-3-result.png')
                 check(f'{size} result fits', not overflow(p), overflow(p))
@@ -123,18 +122,6 @@ with sync_playwright() as pw:
         check(f'{size} no script errors', not errs, errs)
         cx.close()
 
-    cx = b.new_context(viewport=dict(width=1440, height=900))
-    p = cx.new_page()
-    p.goto(URL)
-    p.wait_for_selector('#daily:not([disabled])')
-    p.click('#free')
-    wait_on(p)
-    p.click('#presets button:nth-child(2)', force=True)
-    p.wait_for_timeout(1000)
-    wait_on(p)
-    check('free play: stations cost nothing', p.evaluate('[__game.radio.i, __game.radio.paid.size]') == [1, 0] and '500' not in p.inner_text('#presets'), p.inner_text('#presets'))
-    cx.close()
-
     # a dead station, then a silent one, then nothing at all
     cx = b.new_context(viewport=dict(width=1440, height=900))
     p = cx.new_page()
@@ -150,7 +137,6 @@ with sync_playwright() as pw:
     p.wait_for_timeout(2500)
     check('dead station skipped', p.evaluate('u => __game.radio.on[__game.radio.i][1] !== u', urls['u'][0]) and p.evaluate('__game.radio.i') == 0, p.evaluate('__game.radio.i'))
     p.wait_for_timeout(16000)
-    check('skipping a dead station is free', p.evaluate('__game.radio.paid.size') == 0)
     check('silent station skipped', p.evaluate('u => __game.radio.on[__game.radio.i][1] !== u', urls['u'][1]), p.evaluate('[__game.radio.i, __game.radio.state]'))
     cx.close()
 

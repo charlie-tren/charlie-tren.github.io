@@ -54,7 +54,6 @@ h1{margin-right:auto}
 #scope{position:absolute;inset:0;width:100%;height:100%}
 #presets button{position:absolute;bottom:6px;transform:translateX(-50%);min-height:32px;min-width:44px;padding:0 8px;gap:5px;border-radius:9px;font-size:var(--t4);border-width:1.5px;background:var(--panel)}
 #presets button[aria-pressed=true]{background:var(--go);color:var(--goink);border-color:var(--go)}
-#presets small{font-size:var(--t5);color:var(--soft)}
 #presets button.dead{text-decoration:line-through;opacity:.45}
 #presets button.lock{opacity:.4;cursor:not-allowed}
 #vol{width:100%;accent-color:var(--go);margin:0}

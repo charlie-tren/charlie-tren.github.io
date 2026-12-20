@@ -24,14 +24,15 @@ with sync_playwright() as pw:
         p.goto('http://localhost:8792/')
         p.wait_for_selector('#daily:not([disabled])', timeout=60000)
         p.wait_for_timeout(1500)
-        if extra:  # the ball alone, with the name over it
-            p.add_style_tag(content='header,.card,.maplibregl-control-container{display:none!important}.og{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(closest-side,#05070dd9,#05070d66 60%,#05070d00)}.og b{font:400 132px/1 "Titan One";text-shadow:0 4px 34px #000,0 0 8px #000}.og span{font:800 42px/1.2 Figtree;margin-top:26px;text-shadow:0 2px 16px #000,0 0 6px #000}')
-            p.evaluate("() => { const d = document.createElement('div'); d.className = 'og'; d.innerHTML = '<b>Hearabouts</b><span>Hear the radio. Guess the city.</span>'; document.body.append(d); __game.ball.place = () => ({ x: 600, y: 325, r: 285 }); }")
+        if extra:  # the ball alone, with the name across it; WhatsApp prints the title and line underneath itself
+            p.add_style_tag(content='header,.card,.maplibregl-control-container{display:none!important}.og{position:fixed;left:0;right:0;bottom:34px;z-index:9;text-align:center;font:400 150px/1 "Titan One";color:#fff;-webkit-text-stroke:26px #05070d;paint-order:stroke fill}')
+            p.evaluate("() => { const d = document.createElement('div'); d.className = 'og'; d.textContent = 'Hearabouts'; document.body.append(d); __game.ball.place = () => ({ x: 600, y: 300, r: 268 }); }")
         p.evaluate('__game.ball.lon = 20')
         p.wait_for_timeout(1200)
         im = Image.open(io.BytesIO(p.screenshot())).convert('RGB')
         if extra:
-            im.save(HERE / 'og-card.png', optimize=True)
+            im.save(HERE / 'og-card.jpg', quality=82, progressive=True, optimize=True)
+            assert (HERE / 'og-card.jpg').stat().st_size < 300_000, 'WhatsApp drops heavy pictures'
         else:
             im.resize((1400, 875), Image.LANCZOS).save(SITE / 'assets/hearabouts.webp', quality=86)
         p.close()

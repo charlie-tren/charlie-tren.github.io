@@ -2,7 +2,7 @@
 const ROWS = await fetch("data/ball.json").then(r => r.json());
 const cv = document.getElementById("ball"), cx = cv.getContext("2d"), rad = Math.PI / 180, still = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const hex = h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)), rnd = (n => () => (n = n * 16807 % 2147483647) / 2147483647)(7);
-const SEA = [[24, 92, 214], [32, 112, 232], [44, 130, 244]], GAP = .93, TILT = 14 * rad, ct = Math.cos(TILT), st = Math.sin(TILT);
+const SEA = [[24, 92, 214], [32, 112, 232], [44, 130, 244]], GAP = .93, TILT = 12 * rad, ct = Math.cos(TILT), st = Math.sin(TILT);
 const unit = (lon, lat) => [Math.cos(lat) * Math.sin(lon), Math.sin(lat), Math.cos(lat) * Math.cos(lon)];
 /* each mirror sits a few degrees off true, which is what makes a real one twinkle */
 const mirrors = ROWS.flatMap((row, i) => { const h = Math.PI / ROWS.length, lat = Math.PI / 2 - h * (i + .5), w = 2 * Math.PI / row.length; return row.map((m, k) => {
@@ -15,7 +15,7 @@ const SPOTS = Array.from({ length: 150 }, () => ({ a: rnd() * 2 * Math.PI, y: rn
 
 export const ball = { lon: 10, found: new Set(), place: null };
 function draw(t) {
-  const W = innerWidth, H = innerHeight, d = Math.min(devicePixelRatio || 1, 2), { x: X, y: Y, r: r0 } = ball.place();
+  const W = innerWidth, H = innerHeight, d = Math.min(devicePixelRatio || 1, 2), { x: X, y: Y, r: r0, lon } = ball.place(); ball.lon = lon ?? ball.lon;
   if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
   cx.setTransform(d, 0, 0, d, 0, 0); cx.clearRect(0, 0, W, H);
   const L = -ball.lon * rad, cl = Math.cos(L), sl = Math.sin(L), far = Math.max(W, H) * .62;

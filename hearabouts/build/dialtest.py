@@ -73,8 +73,8 @@ with sync_playwright() as pw:
         p.evaluate("u => __game.lines.get(u).a.dispatchEvent(new Event('error'))", was)
         p.wait_for_timeout(1500)
         on(p)
-        check('a dying station is replaced in place, free', p.evaluate('__game.radio.i') == 1 and p.evaluate('__game.radio.on[1][1]') != was and p.evaluate('__game.radio.paid.size') == 0,
-              p.evaluate('[__game.radio.i, __game.radio.state, __game.radio.paid.size]'))
+        check('a dying station is replaced in place', p.evaluate('__game.radio.i') == 1 and p.evaluate('__game.radio.on[1][1]') != was,
+              p.evaluate('[__game.radio.i, __game.radio.state]'))
         check('still three on the dial', p.locator('#presets button').count() == 3 and p.locator('#presets button.dead').count() == 0)
         p.close()
     b.close()

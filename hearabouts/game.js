@@ -2,7 +2,7 @@ import * as ml from "./maplibre/maplibre-gl.mjs";
 import { ball } from "./ball.js";
 
 const NAME = "Hearabouts";
-const ROUNDS = 5, FULL = 5000, EXTRA = 500, FOR_COUNTRY = 1000, FOR_DISTANCE = FULL - FOR_COUNTRY;
+const ROUNDS = 5, FULL = 5000, FOR_COUNTRY = 1000, FOR_DISTANCE = FULL - FOR_COUNTRY;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const n0 = x => Math.round(x).toLocaleString("en-AU");
@@ -79,7 +79,7 @@ ml.addProtocol("dark", async ({ url }, stop) => {
 });
 const dark = () => [`dark://{z}/{x}/{y}/${Math.floor(Date.now() / 6e5)}`];
 /* tiers 0-2 are countries, 3-5 cities; the font is drawn in the browser from style.css */
-const lbl = (k, min, size) => ({ id: "l" + k, type: "symbol", source: "labels", minzoom: min, filter: ["==", ["get", "k"], k], layout: { "text-field": ["get", "n"], "text-font": [k < 3 ? "Map Bold" : "Map"], "text-size": size, "symbol-sort-key": ["get", "o"], "text-max-width": 8, "text-line-height": 1.1, "text-padding": 8 }, paint: { "text-color": k < 3 ? "#fff" : "#dfe4ee", "text-halo-color": "#05070dcc", "text-halo-width": 1.3, "text-halo-blur": .4, "text-opacity": ["case", ["boolean", ["feature-state", "off"], false], 0, 1] } });
+const lbl = (k, min, size) => ({ id: "l" + k, type: "symbol", source: "labels", minzoom: min, filter: ["==", ["get", "k"], k], layout: { "text-field": ["get", "n"], "text-font": [k < 3 ? "Map Bold" : "Map"], "text-size": size, "symbol-sort-key": ["get", "o"], "text-max-width": 8, "text-line-height": 1.1, "text-padding": 8 }, paint: { "text-color": k < 3 ? "#fff" : "#dfe4ee", "text-halo-color": "#05070dcc", "text-halo-width": 1.3, "text-halo-blur": .4, "text-opacity": ["-", 1, ["number", ["feature-state", "off"], 0]] } });
 const grow = ["interpolate", ["linear"], ["zoom"], 1, 12, 3, 13.5, 6, 18];
 const map = new ml.Map({
   container: "map", center: [20, 12], zoom: 1.4, minZoom: -1, maxZoom: 9, attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false, doubleClickZoom: false,
@@ -101,20 +101,24 @@ const map = new ml.Map({
     ],
   },
 });
-/* a name that would hang past the edge of the globe is hidden until it turns into view */
-const off = new Set();
+/* a name that would hang past the edge of the globe fades out, and back in as it turns into view */
+const off = new Map();
 function edge() {
-  if (map.getZoom() > 5.5) return off.size && (off.forEach(i => map.setFeatureState({ source: "labels", id: i }, { off: false })), off.clear());
+  if (map.getZoom() > 5.5) return off.size && (off.forEach((_, i) => map.setFeatureState({ source: "labels", id: i }, { off: 0 })), off.clear());
   const c = map.getCenter(), r = 512 * 2 ** map.getZoom() / (2 * Math.PI * Math.cos(c.lat * rad)), far = 1.5 * innerHeight, lim = Math.acos(r / (r + far)), max = half => Math.cos(Math.max(lim * .45, Math.asin(Math.max(0, Math.sin(lim) - half / r))));
   const sy = Math.sin(c.lat * rad), cy = Math.cos(c.lat * rad);
-  labels.forEach((L, i) => { const hide = sy * Math.sin(L[2] * rad) + cy * Math.cos(L[2] * rad) * Math.cos((L[1] - c.lng) * rad) < max(Math.min(62, 22 + L[0].length * 2.6)); if (hide !== off.has(i)) { off[hide ? "add" : "delete"](i); map.setFeatureState({ source: "labels", id: i }, { off: hide }); } });
+  labels.forEach((L, i) => { const near = sy * Math.sin(L[2] * rad) + cy * Math.cos(L[2] * rad) * Math.cos((L[1] - c.lng) * rad) - max(Math.min(62, 22 + L[0].length * 2.6)), hide = Math.round(Math.min(1, Math.max(0, 1 - near / .05)) * 20) / 20; if (hide !== (off.get(i) ?? 0)) { hide ? off.set(i, hide) : off.delete(i); map.setFeatureState({ source: "labels", id: i }, { off: hide }); } });
 }
 map.touchZoomRotate.disableRotation(); map.keyboard.disable();
 map.addControl(new ml.AttributionControl({ compact: true, customAttribution: '<a href="https://www.radio-browser.info" target="_blank" rel="noopener">Radio Browser</a>, <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a>' }), "bottom-right");
 const ready = new Promise(r => map.once("load", r)); ready.then(() => { edge(); map.on("move", edge); });
 
-/* the disco ball hangs where the globe will be, and hands over the side it was showing */
-ball.place = () => { const pad = roomAt ?? (roomAt = room()), w = innerWidth, h = innerHeight - pad.top - pad.bottom; return { x: w / 2, y: pad.top + h / 2, r: Math.min(w, h) / 2 * .87 }; };
+/* the disco ball hangs where the globe will be. Once the game starts it fades on top of the globe, so it takes its place, size and turn from the map */
+const deep = () => 1.5 * innerHeight; // how far the map's camera stands back
+const limb = r => r * deep() / Math.sqrt(deep() ** 2 + 2 * r * deep()), unlimb = s => (s * s + s * Math.hypot(s, deep())) / deep(); // a globe of radius r looks smaller up close, and the reverse
+ball.place = () => {
+  if (document.body.dataset.view !== "start") { const c = map.getCenter(), p = map.project(c); return { x: p.x, y: p.y, r: limb(512 * 2 ** map.getZoom() / (2 * Math.PI * Math.cos(c.lat * rad))), lon: c.lng }; }
+  const pad = roomAt ?? (roomAt = room()), w = innerWidth, h = innerHeight - pad.top - pad.bottom; return { x: w / 2, y: pad.top + h / 2, r: Math.min(w, h) / 2 * .87 }; };
 /* what the panels leave free, and the camera that fills it */
 function room() {
   const top = phone() ? 112 : 64, v = document.body.dataset.view, tall = v === "final" || v === "history";
@@ -123,12 +127,17 @@ function room() {
   return { top, bottom, left: side, right: 0 };
 }
 function zoomFor(radius, lat) { return Math.log2(radius * 2 * Math.PI * Math.cos(lat * rad) / 512); }
-function frame(center, fill, angle = 180, max = 5.5, ms = 1400) {
+function frame(center, fill, angle = 180, max = 5.5, ms = 1400, keep) {
   const pad = room(), box = Math.min(innerWidth - pad.left, innerHeight - pad.top - pad.bottom) / 2;
-  const zoom = Math.min(max, zoomFor(box * fill / Math.sin(Math.max(angle, 2) * rad / 2), center[1]));
+  const zoom = keep ?? Math.min(max, zoomFor(box * fill / Math.sin(Math.max(angle, 2) * rad / 2), center[1]));
   map.easeTo({ center, zoom, padding: pad, duration: calm ? 0 : ms, essential: true });
 }
-const whole = (c = [map.getCenter().lng, 12], ms) => frame(c, .94, 180, 5.5, ms);
+const whole = (c = [map.getCenter().lng, 12], ms, keep) => frame(c, .94, 180, 5.5, ms, keep);
+/* puts the globe exactly under the ball before the ball goes; returns the zoom, so the first round can keep it */
+function under() {
+  if (document.body.dataset.view !== "start") return;
+  const b = ball.place(), zoom = zoomFor(unlimb(b.r), 12); map.jumpTo({ center: [ball.lon, 12], zoom, padding: roomAt }); return zoom;
+}
 let roomAt = null, spinning = false;
 function spin(on) {
   if (on === spinning) return; spinning = on;
@@ -139,9 +148,9 @@ function spin(on) {
 let ac = null, hiss = null, an = null, spec = null;
 /* Safari gives a live stream's analyser nothing but zeros, so it gets the drawn meter only */
 const safari = /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent) || /iP(hone|ad|od)/.test(navigator.userAgent);
-/* `on` is the three on the dial, `spare` waits for one of them to die; dead, heard and paid hold stations, not positions */
+/* `on` is the three on the dial, `spare` waits for one of them to die; dead and heard hold stations, not positions */
 const SLOTS = 3, P = [.2, .5, .8];
-const radio = { city: null, on: [], spare: [], i: 0, line: null, state: "off", auto: false, dead: new Set(), heard: new Set(), paid: new Set(), again: new Set(), t0: 0, lastT: 0, lastMove: 0, lastLoud: 0, needle: .5 };
+const radio = { city: null, on: [], spare: [], i: 0, line: null, state: "off", dead: new Set(), heard: new Set(), again: new Set(), t0: 0, lastT: 0, lastMove: 0, lastLoud: 0, needle: .5 };
 function wake() {
   if (!ac) {
     try {
@@ -174,17 +183,16 @@ const icon = () => $("playicon").setAttribute("d", radio.state === "off" ? "M8 5
 /* the stations open in order: the next one unlocks once the one before it has been heard */
 const reach = () => { const n = radio.on.findIndex(o => !radio.heard.has(o) && !radio.dead.has(o)); return n < 0 ? SLOTS : n; };
 const pick = i => { if (i > reach()) return say(`Station ${reach() + 1} comes first`); radio.dead.delete(radio.on[i]); tune(i); };
-function tune(i, auto = false) {
+function tune(i) {
   wake(); if (radio.line) radio.line.a.muted = true;
   const st = radio.on[i], now = performance.now(); if (lines.get(st[1])?.failed) close(st[1]);
   radio.on.forEach(o => radio.dead.has(o) && o !== st || open(o));
-  const L = radio.line = open(st); Object.assign(radio, { i, auto, state: "seek", t0: now, lastT: 0, lastMove: now, lastLoud: now }); an = null;
+  const L = radio.line = open(st); Object.assign(radio, { i, state: "seek", t0: now, lastT: 0, lastMove: now, lastLoud: now }); an = null;
   presets(); icon(); say(""); setHiss(.16); if (L.a.paused || L.blocked) { L.blocked = false; L.go(); }
   if (L.ready) setTimeout(() => radio.line === L && radio.state === "seek" && onAir(), 180);
 }
 function onAir() {
-  /* the first station heard is free, and so is any the dial moves to by itself */
-  const st = radio.on[radio.i]; if (!radio.heard.has(st)) { if (!G.free && radio.heard.size && !radio.auto) radio.paid.add(st); radio.heard.add(st); presets(); }
+  const st = radio.on[radio.i]; if (!radio.heard.has(st)) { radio.heard.add(st); presets(); }
   const L = radio.line, a = L.a, now = performance.now(); radio.state = "on"; radio.lastMove = radio.lastLoud = now; a.volume = $("vol").value; a.muted = false; setHiss(0); say("");
   if (L.cors && !L.an && ac?.state === "running" && !safari) try { const n = ac.createAnalyser(); n.fftSize = 256; n.smoothingTimeConstant = .75; ac.createMediaElementSource(a).connect(n).connect(ac.destination); L.an = n; } catch {}
   an = L.an; spec = an && new Uint8Array(an.frequencyBinCount); if (!radio.took) radio.took = []; radio.took.push(Math.round(now - radio.t0));
@@ -194,7 +202,7 @@ setInterval(() => {
   const L = radio.line, t = performance.now(); if (!L) return;
   if (radio.state === "seek") {
     /* a slow one swaps places with a later one that is ready, as long as neither has been heard */
-    const st = radio.on[radio.i]; if (!radio.heard.has(st) && t - radio.t0 > 600) { const j = radio.on.findIndex((o, j) => j > radio.i && !radio.heard.has(o) && !radio.dead.has(o) && lines.get(o[1])?.ready); if (j > 0) { radio.on[radio.i] = radio.on[j]; radio.on[j] = st; return tune(radio.i, radio.auto); } }
+    const st = radio.on[radio.i]; if (!radio.heard.has(st) && t - radio.t0 > 600) { const j = radio.on.findIndex((o, j) => j > radio.i && !radio.heard.has(o) && !radio.dead.has(o) && lines.get(o[1])?.ready); if (j > 0) { radio.on[radio.i] = radio.on[j]; radio.on[j] = st; return tune(radio.i); } }
     if (t - radio.t0 > 1500) say("Tuning in"); if (t - radio.t0 > 6000) dropped(); return;
   }
   if (L.a.currentTime !== radio.lastT) { radio.lastT = L.a.currentTime; radio.lastMove = t; }
@@ -205,17 +213,17 @@ setInterval(() => {
 }, 200);
 /* a dead station gives its place to a spare; with none left an unheard one goes to the end of the dial */
 function lose(st) {
-  radio.dead.add(st); radio.paid.delete(st); close(st[1]);
+  radio.dead.add(st); close(st[1]);
   const k = radio.on.indexOf(st), s = radio.spare.shift();
   if (s) { radio.on[k] = s; open(s); } else if (!radio.heard.has(st)) { radio.on.splice(k, 1); radio.on.push(st); }
 }
 function dropped() {
   const st = radio.on[radio.i]; an = null; setHiss(0);
-  if (document.body.dataset.view !== "play") { radio.paid.delete(st); return hush(); }
-  if (radio.heard.has(st) && !radio.again.has(st)) { radio.again.add(st); close(st[1]); return tune(radio.i, true); }  // one reconnect first
+  if (document.body.dataset.view !== "play") return hush();
+  if (radio.heard.has(st) && !radio.again.has(st)) { radio.again.add(st); close(st[1]); return tune(radio.i); }  // one reconnect first
   radio.line = null; lose(st); presets();
   const alive = i => !radio.dead.has(radio.on[i]), next = [radio.i, radio.i + 1, radio.i + 2, radio.i - 1, radio.i - 2].find(i => radio.on[i] && alive(i));
-  if (next != null) { tune(next, true); say("That station went quiet, trying another"); } else swapCity();
+  if (next != null) { tune(next); say("That station went quiet, trying another"); } else swapCity();
 }
 function swapCity() {
   const used = new Set(G.cities.map(c => c.cc)), pool = places.filter(p => !used.has(p.cc));
@@ -223,7 +231,7 @@ function swapCity() {
 }
 function presets() {
   const far = reach();
-  $("presets").innerHTML = radio.on.map((o, i) => { const dead = radio.dead.has(o), cost = !G.free && radio.heard.size && !radio.heard.has(o) && !dead, lock = i > far; return `<button type="button" data-i="${i}" style="left:${P[i] * 100}%" aria-pressed="${i === radio.i}" aria-disabled="${lock}" class="${dead ? "dead" : lock ? "lock" : ""}" aria-label="Station ${i + 1}${cost ? `, costs ${EXTRA} points` : ""}">${i + 1}${cost ? `<small>-${EXTRA}</small>` : ""}</button>`; }).join("");
+  $("presets").innerHTML = radio.on.map((o, i) => { const dead = radio.dead.has(o), lock = i > far; return `<button type="button" data-i="${i}" style="left:${P[i] * 100}%" aria-pressed="${i === radio.i}" aria-disabled="${lock}" class="${dead ? "dead" : lock ? "lock" : ""}" aria-label="Station ${i + 1}">${i + 1}</button>`; }).join("");
 }
 const say = t => { $("msg").textContent = t; };
 
@@ -263,21 +271,20 @@ function score(d, right) { return { dist: Math.round(FOR_DISTANCE * Math.exp(-Ma
 
 /* ---------- the game ---------- */
 let G = null, pin = null, masts = [];
-const link = () => { const m = location.hash.match(/^#p=([\d.]+)&s=(\d{1,5})(&free)?$/); if (!m) return null; const c = m[1].split(".").map(i => byId.get(i)); return c.length === ROUNDS && c.every(Boolean) ? { cities: c, s: Math.min(+m[2], ROUNDS * FULL), free: !!m[3] } : null; };
+const link = () => { const m = location.hash.match(/^#p=([\d.]+)&s=(\d{1,5})(?:&free)?$/); if (!m) return null; const c = m[1].split(".").map(i => byId.get(i)); return c.length === ROUNDS && c.every(Boolean) ? { cities: c, s: Math.min(+m[2], ROUNDS * FULL) } : null; };
 const total = rs => rs.reduce((s, r) => s + r.pts, 0);
-function begin(kind, cities, beat, free = false) {
-  if (document.body.dataset.view === "start") map.jumpTo({ center: [ball.lon, 12] });
-  spin(false); wake(); const day = dayKey(), saved = kind === "daily" && store.get("now", null);
-  G = { kind, day, cities, r: 0, rounds: [], beat, free: kind === "free" || free };
+function begin(kind, cities, beat) {
+  const keep = under(); spin(false); wake(); const day = dayKey(), saved = kind === "daily" && store.get("now", null);
+  G = { kind, day, cities, r: 0, rounds: [], beat };
   if (saved?.day === day) { G.rounds = saved.rounds; G.cities = saved.ids.map(i => byId.get(i)).filter(Boolean).length === ROUNDS ? saved.ids.map(i => byId.get(i)) : cities; G.r = G.rounds.length; }
-  openRound();
+  openRound(keep);
 }
 function clearMap() { pin?.remove(); pin = null; masts.forEach(m => m.remove()); masts = []; for (const s of ["arcs", "truth"]) map.getSource(s).setData(fc([])); }
-function openRound() {
+function openRound(size) {
   clearMap(); G.at = null; view("play"); track();
-  radio.city = G.cities[G.r]; radio.on = radio.city.on.slice(0, SLOTS); radio.spare = radio.city.on.slice(SLOTS); for (const k of ["dead", "heard", "paid", "again"]) radio[k] = new Set(); radio.on.filter(o => lines.get(o[1])?.failed).forEach(lose); radio.needle = .02;
+  radio.city = G.cities[G.r]; radio.on = radio.city.on.slice(0, SLOTS); radio.spare = radio.city.on.slice(SLOTS); for (const k of ["dead", "heard", "again"]) radio[k] = new Set(); radio.on.filter(o => lines.get(o[1])?.failed).forEach(lose); radio.needle = .02;
   $("guess").disabled = true; $("guess").textContent = "Pin the globe";
-  keep(radio.on.map(o => o[1])); whole(); tune(0, true);
+  keep(radio.on.map(o => o[1])); whole(undefined, undefined, size); tune(0);
 }
 function track() {
   $("track").innerHTML = Array.from({ length: ROUNDS }, (_, i) => { const r = G.rounds[i]; return `<li class="${r ? "done" : i === G.rounds.length ? "now" : ""}">${r ? n0(r.pts) + `<i style="--w:${r.pts / FULL * 100}%"></i>` : i + 1}</li>`; }).join("");
@@ -291,20 +298,20 @@ function place(at) {
   if (!pin) { const el = document.createElement("div"); el.className = "pinwrap"; el.innerHTML = '<div class="pin"></div>'; pin = new ml.Marker({ element: el, anchor: "bottom", draggable: true, opacityWhenCovered: "0" }).setLngLat(at).addTo(map); pin.on("dragend", () => { const p = pin.getLngLat().wrap(); place([p.lng, p.lat]); }); }
   pin.setLngLat(at); const c = countryAt(at); G.cc = c?.cc; $("guess").disabled = false; $("guess").textContent = c ? `Guess ${c.name}` : "Guess here";
 }
-function mast(at, cc, still) { const el = document.createElement("div"); el.innerHTML = `<div class="mast${still ? " still" : ""}" style="background-image:url(flags/${cc.toLowerCase()}.svg)"></div>`; masts.push(new ml.Marker({ element: el, opacityWhenCovered: "0" }).setLngLat(at).addTo(map)); }
+function mast(at, cc, still) { const el = document.createElement("div"); el.innerHTML = `<div class="mast${still ? " still" : ""}" style="background-image:url(flags/${cc.toLowerCase()}.svg)"></div>`; masts.push(new ml.Marker({ element: el, subpixelPositioning: true, opacityWhenCovered: "0" }).setLngLat(at).addTo(map)); }
 function guess() {
   if (!G?.at || document.body.dataset.view !== "play") return;
-  const c = G.cities[G.r], d = km(G.at, c.at), right = G.cc === c.cc, s = score(d, right), n = radio.paid.size, pts = Math.max(0, s.dist + s.land - n * EXTRA), keepk = pts / (s.dist + s.land || 1);
+  const c = G.cities[G.r], d = km(G.at, c.at), right = G.cc === c.cc, s = score(d, right), pts = s.dist + s.land;
   G.rounds.push({ id: c.id, city: c.city, cc: c.cc, at: c.at, me: G.at.map(v => +v.toFixed(2)), km: Math.round(d), pts, ok: right });
   if (G.kind === "daily") store.set("now", { day: G.day, ids: G.cities.map(x => x.id), rounds: G.rounds });
   if (radio.line) keep([radio.line.url]); if (G.cities[G.r + 1]) warm(G.cities[G.r + 1]);
   const last = G.rounds.length === ROUNDS, others = radio.on.map(o => o[2] ? `<a href="${esc(o[2])}" target="_blank" rel="noopener">${esc(o[0])}</a>` : esc(o[0]));
   $("result").innerHTML = `<div class="res"><div class="place"><img src="flags/${c.cc.toLowerCase()}.svg" alt="">${esc(c.city)}, ${esc(cname.get(c.cc))}</div><div class="pts"><span id="count">0</span></div>
     <div class="bar"><i></i><i></i></div>
-    <div class="split"><span><b>${n0(d)} km</b> away, ${n0(s.dist)} points</span><span><b>${right ? "Right country" : "Wrong country"}</b>, ${n0(s.land)} points</span>${n ? `<span><b>${n} extra station${n > 1 ? "s" : ""}</b>, -${n0(n * EXTRA)} points</span>` : ""}</div></div>
+    <div class="split"><span><b>${n0(d)} km</b> away, ${n0(s.dist)} points</span><span><b>${right ? "Right country" : "Wrong country"}</b>, ${n0(s.land)} points</span></div></div>
     <div class="foot"><p class="heard">On air: ${others.join(", ")}</p><button id="next" class="go" type="button">${last ? "See the result" : "Next city"}</button></div>`;
   view("result"); track(); $("next").onclick = last ? finish : () => { G.r++; openRound(); };
-  const bars = $("result").querySelectorAll(".bar i"); requestAnimationFrame(() => requestAnimationFrame(() => { bars[0].style.width = s.dist * keepk / FULL * 100 + "%"; bars[1].style.width = s.land * keepk / FULL * 100 + "%"; }));
+  const bars = $("result").querySelectorAll(".bar i"); requestAnimationFrame(() => requestAnimationFrame(() => { bars[0].style.width = s.dist / FULL * 100 + "%"; bars[1].style.width = s.land / FULL * 100 + "%"; }));
   const t0 = performance.now(), ms = calm ? 1 : 1400; (function up(t) { const k = Math.min(1, Math.max(0, (t - t0) / ms)); if ($("count")) $("count").textContent = n0(pts * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(up); })(t0);
   pin.setDraggable(false); mast(c.at, c.cc); const path = arc(G.at, c.at);
   map.getSource("truth").setData(shapes(cc => cc === c.cc));
@@ -313,7 +320,7 @@ function guess() {
   $("next").focus({ preventScroll: true });
 }
 function finish() {
-  hush(); const rec = { day: G.day, kind: G.kind, rounds: G.rounds, total: total(G.rounds), free: G.free }, H = store.get("history", []);
+  hush(); const rec = { day: G.day, kind: G.kind, rounds: G.rounds, total: total(G.rounds) }, H = store.get("history", []);
   const past = H.map(h => h.total); H.push(rec); store.set("history", H.slice(-500)); if (G.kind === "daily") store.set("now", null);
   showFinal(rec, G.beat, past);
 }
@@ -335,7 +342,7 @@ const free = () => begin("free", five(String(Math.random())));
 /* ---------- sharing and history ---------- */
 const square = p => p >= 4000 ? "🟩" : p >= 2500 ? "🟨" : p >= 1000 ? "🟧" : "⬛";
 async function share(rec) {
-  const url = `${location.origin}${location.pathname}#p=${rec.rounds.map(r => r.id).join(".")}&s=${rec.total}${rec.free ? "&free" : ""}`;
+  const url = `${location.origin}${location.pathname}#p=${rec.rounds.map(r => r.id).join(".")}&s=${rec.total}`;
   const text = `${NAME}, ${dayName(rec.day)}\n${n0(rec.total)} / ${n0(ROUNDS * FULL)}\n${rec.rounds.map(r => square(r.pts)).join("")}`;
   if (navigator.share && matchMedia("(pointer:coarse)").matches) { try { await navigator.share({ text, url }); } catch {} return; }
   try { await navigator.clipboard.writeText(`${text}\n${url}`); toast("Copied"); } catch { toast("Copying was blocked"); }
@@ -347,7 +354,7 @@ function streak() {
   while (days.has(dayKey(d))) { n++; d.setDate(d.getDate() - 1); } return n;
 }
 function showHistory() {
-  const H = store.get("history", []); hush(); clearMap(); view("history"); setTimeout(() => { if (document.body.dataset.view === "history") { whole(); setTimeout(() => document.body.dataset.view === "history" && spin(true), 1500); } }, 0);
+  const H = store.get("history", []); under(); hush(); clearMap(); view("history"); setTimeout(() => { if (document.body.dataset.view === "history") { whole(); setTimeout(() => document.body.dataset.view === "history" && spin(true), 1500); } }, 0);
   if (!H.length) { $("history").innerHTML = '<h2>No games finished yet</h2><div class="btns" style="margin-top:16px"><button class="go" id="hgo" type="button">Play</button></div>'; $("hgo").onclick = home; return; }
   const T = H.map(h => h.total), tile = (v, l) => `<div><b>${v}</b>${l}</div>`;
   const n = lit();
@@ -369,10 +376,10 @@ function home() {
   $("today").textContent = new Date().toLocaleDateString("en-AU", { weekday: "long", day: "numeric", month: "long" });
   $("streaks").textContent = s ? `Streak ${s}` : "";
   const ids = five(day), same = L && L.cities.every((c, i) => c === ids[i]);
-  $("startline").textContent = L && !(same && done) ? `Beat ${n0(L.s)} on the same five cities.` : done ? `Today's score: ${n0(done.total)}` : "Hear the radio. Guess the city.";
+  $("startline").textContent = L && !(same && done) ? `Beat ${n0(L.s)} on the same five cities.` : done ? `Today's score: ${n0(done.total)}` : "Guess where the radio's from";
   const b = $("daily"); b.disabled = $("free").disabled = false;
-  if (L && !(same && done)) { b.textContent = "Take it on"; b.onclick = () => begin(same ? "daily" : "challenge", L.cities, L.s, L.free); }
-  else if (done) { b.textContent = "See the result"; b.onclick = () => { spin(false); showFinal(done, same ? L.s : null); }; }
+  if (L && !(same && done)) { b.textContent = "Take it on"; b.onclick = () => begin(same ? "daily" : "challenge", L.cities, L.s); }
+  else if (done) { b.textContent = "See the result"; b.onclick = () => { under(); spin(false); showFinal(done, same ? L.s : null); }; }
   else { b.textContent = now?.day === day && now.rounds.length ? "Continue" : "Play today's five"; b.onclick = () => begin("daily", ids); }
   $("free").onclick = free; if (!done || L) warm(now?.day === day && !L ? byId.get(now.ids[now.rounds.length]) ?? ids[0] : (L?.cities ?? ids)[0]);
   clearTimeout(idle); idle = setTimeout(() => document.body.dataset.view === "start" && keep([]), 60000); whole(undefined, 600);
