@@ -33,6 +33,9 @@ with sync_playwright() as pw:
         if extra:
             im.save(HERE / 'og-card-2.jpg', quality=82, progressive=True, optimize=True)
             assert (HERE / 'og-card-2.jpg').stat().st_size < 300_000, 'WhatsApp drops heavy pictures'
+            old = im.resize((1200, 630), Image.LANCZOS)  # Facebook still asks for the first names
+            old.save(HERE / 'og-card.jpg', quality=85, progressive=True, optimize=True)
+            old.quantize(128).save(HERE / 'og-card.png', optimize=True)
         else:
             im.resize((1400, 875), Image.LANCZOS).save(SITE / 'assets/hearabouts.webp', quality=86)
         p.close()

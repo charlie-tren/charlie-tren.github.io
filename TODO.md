@@ -73,6 +73,15 @@ project's own repo, since most directories here are deploy targets.
   the `the-aftertimes/` redirect from git history (commit "Retire The Aftertimes"), the
   `tools/test_estate_head.mjs` entry, and its site-stats jobs.json and probes.json entries.
 
+- [ ] **Hearabouts: refresh its Messenger preview.** **Charlie-only** (needs his Facebook sign-in). Open
+  https://developers.facebook.com/tools/debug/?q=https%3A%2F%2Fcharlietrenorden.com%2Fhearabouts%2F, press "Scrape Again",
+  then paste the link into a new message. The deleted card files went back up on 21/12/2026; that they were the cause is
+  not confirmed. If it still shows nothing, the debugger's error text is the next lead.
+
+- [ ] **Hearabouts: play one game on a real iPhone and a real Android.** **Charlie-only** (a phone in hand). Simulated on 15
+  screens on 21/12/2026 and all pass; sound starting, unmuting between stations and turning the phone sideways are what a
+  simulation can miss. Default: leave it until someone reports a problem.
+
 ## Shipped
 
 - ~~Link the podcast from the homepage~~ - the Elsewhere row links the Thinkerings
