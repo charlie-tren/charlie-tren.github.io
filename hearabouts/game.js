@@ -72,22 +72,41 @@ const point = L => ({ type: "Feature", properties: { n: L[0], k: L[3], o: L[4] }
 const LIGHTS = "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png";
 /* iPhones before iOS 16.4 have no OffscreenCanvas */
 const sheet = n => window.OffscreenCanvas ? new OffscreenCanvas(n, n) : Object.assign(document.createElement("canvas"), { width: n, height: n });
-const png = async c => (await (c.convertToBlob ? c.convertToBlob({ type: "image/png" }) : new Promise(r => c.toBlob(r)))).arrayBuffer();
+const png = async (c, type = "image/png") => (await (c.convertToBlob ? c.convertToBlob({ type, quality: .9 }) : new Promise(r => c.toBlob(r, type, .9)))).arrayBuffer();
 const blank = (() => { const c = sheet(1); c.getContext("2d"); return png(c); })();
-ml.addProtocol("dark", async ({ url }, stop) => {
-  const [z, x, y] = url.match(/\d+/g).map(Number), N = 2 ** z, S = 256, { A, B, noon } = sun(), alpha = new Uint8Array(S * S); let any = 0;
+/* how dark each pixel of a tile is right now, 0 to 225, or null when it is all day */
+const S = 256;
+function night(z, x, y) {
+  const N = 2 ** z, { A, B, noon } = sun(), alpha = new Uint8Array(S * S); let any = 0;
   const cos = Float32Array.from({ length: S }, (_, i) => Math.cos(((x + (i + .5) / S) / N * 360 - 180) * rad - noon));
   for (let j = 0, k = 0; j < S; j++) {
     const lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + (j + .5) / S) / N))), a = A * Math.sin(lat), b = B * Math.cos(lat);
     for (let i = 0; i < S; i++, k++) { const t = Math.max(0, Math.min(1, -(a + b * cos[i]) / .2)); any |= alpha[k] = t * t * (3 - 2 * t) * 225; }
   }
-  if (!any) return { data: (await blank).slice(0) };
-  const r = await fetch(LIGHTS.replace("{z}", z).replace("{y}", y).replace("{x}", x), { signal: stop.signal }); if (!r.ok) throw new Error(r.status);
-  const cv = sheet(S), cx = cv.getContext("2d"); cx.drawImage(await createImageBitmap(await r.blob()), 0, 0, S, S);
+  return any ? alpha : null;
+}
+const tile = async (u, z, x, y, signal) => { const r = await fetch(u.replace("{z}", z).replace("{y}", y).replace("{x}", x), { signal }); if (!r.ok) throw new Error(r.status); return r.blob(); };
+ml.addProtocol("dark", async ({ url }, stop) => {
+  const [z, x, y] = url.match(/\d+/g).map(Number), alpha = night(z, x, y);
+  if (!alpha) return { data: (await blank).slice(0) };
+  const cv = sheet(S), cx = cv.getContext("2d"); cx.drawImage(await createImageBitmap(await tile(LIGHTS, z, x, y, stop.signal)), 0, 0, S, S);
   const px = cx.getImageData(0, 0, S, S); for (let k = 0; k < S * S; k++) px.data[k * 4 + 3] = alpha[k]; cx.putImageData(px, 0, 0);
   return { data: await png(cv) };
 });
-const dark = () => [`dark://{z}/{x}/{y}/${Math.floor(Date.now() / 6e5)}`];
+/* the photo by day; by night the same photo dimmed, with the city lights glowing through it */
+ml.addProtocol("near", async ({ url }, stop) => {
+  const [z, x, y] = url.match(/\d+/g).map(Number), alpha = night(z, x, y), up = Math.max(0, z - 8), f = 2 ** up;
+  const [photo, lights] = await Promise.all([tile(NEAR, z, x, y, stop.signal), alpha && tile(LIGHTS, z - up, x >> up, y >> up, stop.signal)]);
+  if (!alpha) return { data: await photo.arrayBuffer() };
+  const draw = async (b, ...at) => { const cx = sheet(S).getContext("2d", { willReadFrequently: true }); cx.imageSmoothingQuality = "high"; cx.drawImage(await createImageBitmap(b), ...at); return [cx, cx.getImageData(0, 0, S, S)]; };
+  const [[cx, P], [, L]] = await Promise.all([draw(photo, 0, 0, S, S), draw(lights, -(x % f) * S, -(y % f) * S, S * f, S * f)]), p = P.data, l = L.data;
+  for (let k = 0, i = 0; k < S * S; k++, i += 4) {
+    const a = alpha[k] / 255, lum = (p[i] + p[i + 1] + p[i + 2]) / 765, glow = a * (.6 * .5 ** up + 1.15 * lum);
+    for (let c = 0; c < 3; c++) p[i + c] = p[i + c] * (1 - a * (.86 - .05 * c)) + l[i + c] * glow;
+  }
+  cx.putImageData(P, 0, 0); return { data: await png(cx.canvas, "image/jpeg") };
+});
+const now10 = s => [`${s}://{z}/{x}/{y}/${Math.floor(Date.now() / 6e5)}`];
 /* tiers 0-2 are countries, 3-5 cities; the font is drawn in the browser from style.css */
 const lbl = (k, min, size) => ({ id: "l" + k, type: "symbol", source: "labels", minzoom: min, filter: ["==", ["get", "k"], k], layout: { "text-field": ["get", "n"], "text-font": [k < 3 ? "Map Bold" : "Map"], "text-size": size, "symbol-sort-key": ["get", "o"], "text-max-width": 8, "text-line-height": 1.1, "text-padding": 8 }, paint: { "text-color": k < 3 ? "#fff" : "#dfe4ee", "text-halo-color": "#05070dcc", "text-halo-width": 1.3, "text-halo-blur": .4, "text-opacity": ["-", 1, ["number", ["feature-state", "off"], 0]] } });
 const grow = ["interpolate", ["linear"], ["zoom"], 1, 12, 3, 13.5, 6, 18];
@@ -97,15 +116,15 @@ const map = new ml.Map({
     version: 8, projection: { type: "globe" }, sky: { "sky-color": "#3d7bd9", "horizon-color": "#3d7bd9", "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, .8, 5, .6, 7, 0] }, 
     sources: {
       sat: { type: "raster", tiles: [gibs("BlueMarble_ShadedRelief_Bathymetry")], tileSize: 256, maxzoom: 8, attribution: "NASA" },
-      dark: { type: "raster", tiles: dark(), tileSize: 256, maxzoom: 8 },
-      near: { type: "raster", tiles: [NEAR], tileSize: 256, maxzoom: 13, attribution: '<a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by EOX (modified Copernicus Sentinel data 2020)' },
+      dark: { type: "raster", tiles: now10("dark"), tileSize: 256, maxzoom: 8 },
+      near: { type: "raster", tiles: now10("near"), tileSize: 256, maxzoom: 13, attribution: '<a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by EOX (modified Copernicus Sentinel data 2020)' },
       countries: { type: "geojson", data: countries }, labels: { type: "geojson", data: fc(labels.map(point)), generateId: true },
       arcs: { type: "geojson", data: fc([]) }, truth: { type: "geojson", data: fc([]) },
     },
     layers: [
       { id: "sea", type: "background", paint: { "background-color": "#0b1a33" } },
       ...["sat", "dark"].map(s => ({ id: s, type: "raster", source: s, paint: { "raster-fade-duration": 150 } })),
-      { id: "near", type: "raster", source: "near", minzoom: 6, paint: { "raster-fade-duration": 150, "raster-opacity": ["interpolate", ["linear"], ["zoom"], 6, 0, 7, 1], "raster-brightness-min": .04, "raster-contrast": -.05 } },
+      { id: "near", type: "raster", source: "near", minzoom: 5.5, paint: { "raster-fade-duration": 400, "raster-opacity": ["interpolate", ["linear"], ["zoom"], 6, 0, 7.5, 1] } },
       { id: "truth", type: "fill", source: "truth", paint: { "fill-color": "#46e0a0", "fill-opacity": .35 } },
       { id: "lines", type: "line", source: "countries", paint: { "line-color": "#fff", "line-opacity": ["interpolate", ["linear"], ["zoom"], 6.5, .38, 8.5, 0], "line-width": ["interpolate", ["linear"], ["zoom"], 1, .6, 6, 1.6] } },
       { id: "arcs", type: "line", source: "arcs", layout: { "line-cap": "round" }, paint: { "line-color": "#fff", "line-width": 3, "line-dasharray": [.1, 2] } },
@@ -280,11 +299,15 @@ function score(d, right) { return { dist: Math.round(FOR_DISTANCE * Math.exp(-Ma
 
 /* ---------- the game ---------- */
 let G = null, pin = null, masts = [];
-const link = () => { const m = location.hash.match(/^#p=([\d.]+)&([st])=(\d{1,5})(?:&free)?$/); /* s is a link from when it was out of 25,000 */ if (!m) return null; const c = m[1].split(".").map(i => byId.get(i)); return c.length === ROUNDS && c.every(Boolean) ? { cities: c, s: Math.min(m[3] * (m[2] === "s" ? 2 : 1), ROUNDS * FULL) } : null; };
+/* a short link is the seed and the score: #1221-21918 is the game of 21 December, #kzrt-21918 a free one */
+const daySeed = md => { const d = new Date(); let y = d.getFullYear(); if (new Date(`${y}-${md.slice(0, 2)}-${md.slice(2)}T12:00`) - d > 2 * 864e5) y--; return `${y}-${md.slice(0, 2)}-${md.slice(2)}`; };
+const word = () => Array.from({ length: 4 }, () => "bcdfghjklmnpqrstvwxz"[Math.random() * 20 | 0]).join("");
+const link = () => { const q = location.hash.match(/^#(\d{4}|[a-z]{4})-(\d{1,5})$/); if (q) { const seed = q[1] > "9" ? q[1] : daySeed(q[1]); return { cities: five(seed), s: Math.min(+q[2], ROUNDS * FULL), seed }; }
+  const m = location.hash.match(/^#p=([\d.]+)&([st])=(\d{1,5})(?:&free)?$/); /* s is a link from when it was out of 25,000 */ if (!m) return null; const c = m[1].split(".").map(i => byId.get(i)); return c.length === ROUNDS && c.every(Boolean) ? { cities: c, s: Math.min(m[3] * (m[2] === "s" ? 2 : 1), ROUNDS * FULL) } : null; };
 const total = rs => rs.reduce((s, r) => s + r.pts, 0);
-function begin(kind, cities, beat) {
+function begin(kind, cities, beat, seed) {
   const keep = under(); spin(false); wake(); const day = dayKey(), saved = kind === "daily" && store.get("now", null);
-  G = { kind, day, cities, r: 0, rounds: [], beat };
+  G = { kind, day, cities, r: 0, rounds: [], beat, seed: kind === "daily" ? day : seed };
   if (saved?.day === day) { G.rounds = saved.rounds; G.cities = saved.ids.map(i => byId.get(i)).filter(Boolean).length === ROUNDS ? saved.ids.map(i => byId.get(i)) : cities; G.r = G.rounds.length; }
   openRound(keep);
 }
@@ -292,7 +315,7 @@ function clearMap() { pin?.remove(); pin = null; masts.forEach(m => m.remove());
 function openRound(size) {
   clearMap(); G.at = null; view("play"); track();
   radio.city = G.cities[G.r]; radio.on = radio.city.on.slice(0, SLOTS); radio.spare = radio.city.on.slice(SLOTS); for (const k of ["dead", "heard", "again"]) radio[k] = new Set(); radio.on.filter(o => lines.get(o[1])?.failed).forEach(lose); radio.needle = .02;
-  $("guess").disabled = true; $("guess").textContent = "Place your pin";
+  $("guess").disabled = true; $("guess").textContent = "Place Your Pin";
   keep(radio.on.map(o => o[1])); whole(undefined, undefined, size); tune(0);
 }
 function track() {
@@ -319,7 +342,7 @@ function guess() {
   $("result").innerHTML = `<div class="res"><div class="place"><img src="flags/${c.cc.toLowerCase()}.svg" alt="">${esc(c.city)}, ${esc(cname.get(c.cc))}</div><div class="pts"><span id="count">0</span></div>
     <div class="bar"><i></i><i></i></div>
     <div class="split"><span><b>${n0(d)} km</b> away, ${n0(s.dist)} points</span><span><b>${right ? "Right country" : "Wrong country"}</b>, ${right ? `${n0(s.land)} bonus` : "no bonus"}</span></div></div>
-    <div class="foot"><p class="heard">Stations: ${others.join(", ")}</p><button id="next" class="go" type="button">${last ? "Final score" : "Next city"}</button></div>`;
+    <div class="foot"><p class="heard">Stations: ${others.join(", ")}</p><button id="next" class="go" type="button">${last ? "Final Score" : "Next City"}</button></div>`;
   view("result"); track(); $("next").onclick = last ? finish : () => { G.r++; openRound(); };
   const bars = $("result").querySelectorAll(".bar i"); requestAnimationFrame(() => requestAnimationFrame(() => { bars[0].style.width = s.dist / FULL * 100 + "%"; bars[1].style.width = s.land / FULL * 100 + "%"; }));
   const t0 = performance.now(), ms = calm ? 1 : 1400; (function up(t) { const k = Math.min(1, Math.max(0, (t - t0) / ms)); if ($("count")) $("count").textContent = n0(pts * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(up); })(t0);
@@ -330,8 +353,8 @@ function guess() {
   $("next").focus({ preventScroll: true });
 }
 function finish() {
-  hush(); const rec = { day: G.day, kind: G.kind, rounds: G.rounds, total: total(G.rounds) }, H = store.get("history", []);
-  const past = H.map(h => h.total); H.push(rec); store.set("history", H.slice(-500)); if (G.kind === "daily") store.set("now", null);
+  hush(); const rec = { day: G.day, kind: G.kind, seed: G.seed, rounds: G.rounds, total: total(G.rounds) }, H = store.get("history", []);
+  const past = G.kind === "daily" ? H.filter(h => h.kind === "daily").map(h => h.total) : []; H.push(rec); store.set("history", H.slice(-500)); if (G.kind === "daily") store.set("now", null);
   showFinal(rec, G.beat, past);
 }
 function showFinal(rec, beat, past = []) {
@@ -339,21 +362,22 @@ function showFinal(rec, beat, past = []) {
   const notes = []; if (beat != null) notes.push(rec.total > beat ? `You beat ${n0(beat)} by ${n0(rec.total - beat)}` : rec.total === beat ? `Tied on ${n0(beat)}` : `${n0(beat - rec.total)} short of ${n0(beat)}`);
   if (past.length) notes.push(rec.total > Math.max(...past) ? "Your best score so far" : `Your average is ${n0(past.reduce((a, b) => a + b) / past.length)}`);
   const s = streak(); if (rec.kind === "daily" && s > 1) notes.push(`${s} days in a row`);
-  $("final").innerHTML = `<p class="date">${rec.kind === "daily" ? "Daily" : rec.kind === "free" ? "Free play" : "Challenge"}, ${dayName(rec.day)}</p><h2>${n0(rec.total)} <small>/ ${n0(ROUNDS * FULL)}</small></h2>${notes.length ? `<p class="soft">${notes.join(". ")}</p>` : ""}
+  $("final").innerHTML = `<p class="date">${rec.kind === "daily" ? "Daily" : rec.kind === "free" ? "Free Play" : "Challenge"}, ${dayName(rec.day)}</p><h2>${n0(rec.total)} <small>/ ${n0(ROUNDS * FULL)}</small></h2>${notes.length ? `<p class="soft">${notes.join(". ")}</p>` : ""}
     <div class="rows">${rec.rounds.map(r => `<div class="row"><img src="flags/${r.cc.toLowerCase()}.svg" alt=""><div><b>${esc(r.city)}, ${esc(cname.get(r.cc))}</b><span>${n0(r.km)} km away</span></div><strong>${n0(r.pts)}</strong></div>`).join("")}</div>
-    <div class="btns"><button id="share" class="go" type="button">Share</button><button id="again" type="button">Free play</button></div>`;
+    <div class="btns"><button id="share" class="go" type="button">Share</button><button id="again" type="button">Free Play</button></div>`;
   $("share").onclick = () => share(rec); $("again").onclick = free;
   rec.rounds.forEach(r => mast(r.at, r.cc, true)); rec.rounds.forEach(r => guesspin(r.me));
   map.getSource("arcs").setData(fc(rec.rounds.map(r => ({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: arc(r.me, r.at) } }))));
   whole([rec.rounds[0].at[0], 12]); setTimeout(() => document.body.dataset.view === "final" && spin(true), 1800);
 }
-const free = () => begin("free", five(String(Math.random())));
+const free = () => { const seed = word(); begin("free", five(seed), null, seed); };
 
 /* ---------- sharing and history ---------- */
-const square = p => p >= 8000 ? "🟩" : p >= 5000 ? "🟨" : p >= 2000 ? "🟧" : "⬛";
+const light = p => p >= 9500 ? "🎯" : p >= 6500 ? "🟢" : p >= 3500 ? "🟡" : p >= 1500 ? "🟠" : "🔴";
 async function share(rec) {
-  const url = `${location.origin}${location.pathname}#p=${rec.rounds.map(r => r.id).join(".")}&t=${rec.total}`;
-  const text = `${NAME}, ${dayName(rec.day)}\n${n0(rec.total)} / ${n0(ROUNDS * FULL)}\n${rec.rounds.map(r => square(r.pts)).join("")}`;
+  const seed = rec.seed ?? (rec.kind === "daily" ? rec.day : ""), ids = rec.rounds.map(r => r.id), short = seed && five(seed).every((c, i) => c.id === ids[i]);
+  const url = `${location.origin}${location.pathname}#${short ? `${seed.replace(/^\d{4}|-/g, "")}-${rec.total}` : `p=${ids.join(".")}&t=${rec.total}`}`;
+  const text = `${NAME}, ${dayName(rec.day)}\n${n0(rec.total)} / ${n0(ROUNDS * FULL)}\n${rec.rounds.map(r => light(r.pts)).join("")}`;
   if (navigator.share && matchMedia("(pointer:coarse)").matches) { try { await navigator.share({ text, url }); } catch {} return; }
   try { await navigator.clipboard.writeText(`${text}\n${url}`); toast("Copied"); } catch { toast("Couldn't copy"); }
 }
@@ -364,14 +388,14 @@ function streak() {
   while (days.has(dayKey(d))) { n++; d.setDate(d.getDate() - 1); } return n;
 }
 function showHistory() {
-  const H = store.get("history", []); under(); hush(); clearMap(); view("history"); setTimeout(() => { if (document.body.dataset.view === "history") { whole(); setTimeout(() => document.body.dataset.view === "history" && spin(true), 1500); } }, 0);
-  if (!H.length) { $("history").innerHTML = '<h2>No games finished yet</h2><div class="btns" style="margin-top:16px"><button class="go" id="hgo" type="button">Play</button></div>'; $("hgo").onclick = home; return; }
+  const H = store.get("history", []).map((h, i) => ({ ...h, i })).filter(h => h.kind === "daily"); under(); hush(); clearMap(); view("history"); setTimeout(() => { if (document.body.dataset.view === "history") { whole(); setTimeout(() => document.body.dataset.view === "history" && spin(true), 1500); } }, 0);
+  if (!H.length) { $("history").innerHTML = '<h2>No daily games yet</h2><div class="btns" style="margin-top:16px"><button class="go" id="hgo" type="button">Play</button></div>'; $("hgo").onclick = home; return; }
   const T = H.map(h => h.total), tile = (v, l) => `<div><b>${v}</b>${l}</div>`;
   const n = lit();
-  $("history").innerHTML = `<h2>Your scores</h2><div class="tiles">${tile(H.length, "Played")}${tile(n0(T.reduce((a, b) => a + b) / T.length), "Average")}${tile(n0(Math.max(...T)), "Best")}${tile(streak(), "Streak")}</div>
+  $("history").innerHTML = `<h2>Your Scores</h2><div class="tiles">${tile(H.length, "Played")}${tile(n0(T.reduce((a, b) => a + b) / T.length), "Average")}${tile(n0(Math.max(...T)), "Best")}${tile(streak(), "Streak")}</div>
     <p class="found"><b>${n}</b> of ${groups.length} countries found</p>
     ${T.length > 2 ? `<div class="spark" aria-hidden="true">${T.slice(-30).map(t => `<i style="height:${t / (ROUNDS * FULL) * 100}%"></i>`).join("")}</div>` : ""}
-    <div>${H.map((h, i) => `<button class="row" type="button" data-h="${i}"><div><b>${dayName(h.day)}</b><span>${h.kind === "daily" ? "Daily" : h.kind === "free" ? "Free play" : "Challenge"}</span></div><div class="mini">${h.rounds.map(r => `<i style="height:${r.pts / FULL * 100}%"></i>`).join("")}</div><strong>${n0(h.total)}</strong></button>`).reverse().slice(0, 60).join("")}</div>`;
+    <div>${H.map(h => `<button class="row" type="button" data-h="${h.i}"><div><b>${dayName(h.day)}</b></div><div class="mini">${h.rounds.map(r => `<i style="height:${r.pts / FULL * 100}%"></i>`).join("")}</div><strong>${n0(h.total)}</strong></button>`).reverse().slice(0, 60).join("")}</div>`;
 }
 $("history").addEventListener("click", e => { const b = e.target.closest("[data-h]"); if (b) { spin(false); showFinal(store.get("history", [])[+b.dataset.h]); } });
 
@@ -388,9 +412,9 @@ function home() {
   const ids = five(day), same = L && L.cities.every((c, i) => c === ids[i]);
   $("startline").textContent = L && !(same && done) ? `Your friend got ${n0(L.s)}` : done ? `Today's score: ${n0(done.total)}` : "Guess where the radio's from";
   const b = $("daily"); b.disabled = $("free").disabled = false;
-  if (L && !(same && done)) { b.textContent = "Play the same five"; b.onclick = () => begin(same ? "daily" : "challenge", L.cities, L.s); }
-  else if (done) { b.textContent = "See your guesses"; b.onclick = () => { under(); spin(false); showFinal(done, same ? L.s : null); }; }
-  else { b.textContent = now?.day === day && now.rounds.length ? "Continue" : "Play today's five"; b.onclick = () => begin("daily", ids); }
+  if (L && !(same && done)) { b.textContent = "Play the Same Five"; b.onclick = () => begin(same ? "daily" : "challenge", L.cities, L.s, L.seed); }
+  else if (done) { b.textContent = "See Your Guesses"; b.onclick = () => { under(); spin(false); showFinal(done, same ? L.s : null); }; }
+  else { b.textContent = now?.day === day && now.rounds.length ? "Continue" : "Play Today's Five"; b.onclick = () => begin("daily", ids); }
   $("free").onclick = free; if (!done || L) warm(now?.day === day && !L ? byId.get(now.ids[now.rounds.length]) ?? ids[0] : (L?.cities ?? ids)[0]);
   clearTimeout(idle); idle = setTimeout(() => document.body.dataset.view === "start" && keep([]), 60000); whole(undefined, 600);
 }
@@ -410,6 +434,6 @@ let rz; addEventListener("resize", () => { roomAt = null; clearTimeout(rz); rz =
 
 await ready;
 document.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"); document.querySelector(".maplibregl-ctrl-attrib")?.removeAttribute("open");
-setInterval(() => map.getSource("dark").setTiles(dark()), 6e5);
+setInterval(() => ["dark", "near"].forEach(s => map.getSource(s).setTiles(now10(s))), 6e5);
 home();
 if (["localhost", "127.0.0.1"].includes(location.hostname)) window.__game = { map, ball, radio, lines, tune, five, score, km, countryAt, place, get G() { return G; } };

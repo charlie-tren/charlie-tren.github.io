@@ -102,6 +102,7 @@ with sync_playwright() as pw:
             text = p.evaluate('navigator.clipboard.readText()')
             print(text)
             link = text.split('\n')[-1]
+            check('share link is short', len(link.split('#')[1]) <= 10, link)
             check('share names no city', not any(r['city'] in text for r in H[0]['rounds']))
             p2 = b.new_context(viewport=dict(width=1440, height=900)).new_page()
             p2.goto(link)
@@ -123,7 +124,7 @@ with sync_playwright() as pw:
         check(f'{size} old game reopens', p.evaluate('document.body.dataset.view') == 'final')
         p.reload()
         p.wait_for_selector('#daily:not([disabled])')
-        check(f'{size} daily is once a day', 'See your guesses' in p.inner_text('#daily'))
+        check(f'{size} daily is once a day', 'See Your Guesses' in p.inner_text('#daily'))
         check(f'{size} no script errors', not errs, errs)
         cx.close()
 
@@ -144,6 +145,17 @@ with sync_playwright() as pw:
     p.evaluate("ids => { location.hash = `#p=${ids.join('.')}&t=12000`; }", ids)
     p.wait_for_timeout(500)
     check('a new link is not', '12,000' in p.inner_text('#startline'), p.inner_text('#startline'))
+    for h, seed in (('#kzrt-4321', "'kzrt'"), ('#0101-4321', "new Date().getFullYear() + '-01-01'")):
+        p.evaluate('h => { location.hash = h; }', h)
+        p.wait_for_timeout(500)
+        p.click('#daily')
+        check(f'{h} opens its own five', p.evaluate(f"__game.G.beat === 4321 && __game.G.cities.map(c => c.id).join() === __game.five({seed}).map(c => c.id).join()"))
+        p.click('#home')
+    # free games stay out of History
+    p.evaluate("() => { const H = JSON.parse(localStorage.getItem('radio.history')); H.push({ ...H[0], kind: 'daily', day: '2026-12-19' }); localStorage.setItem('radio.history', JSON.stringify(H)); }")
+    p.click('#histbtn')
+    check('history is daily games only', p.locator('#history [data-h]').count() == 1 and p.locator('#history [data-h="1"]').count() == 1 and p.inner_text('.tiles b >> nth=0') == '1')
+    p.click('#home')
     p.click('#daily')
     p.evaluate("__game.map.jumpTo({ center: [2.17, 41.42], zoom: 9 })")
     p.wait_for_timeout(5000)

@@ -23,7 +23,7 @@ with sync_playwright() as pw:
         p.goto(URL)
         p.wait_for_selector('#daily:not([disabled])', timeout=60000)
         cities = p.evaluate('''fetch("data/places.json").then(r => r.json()).then(P => ["MX", "BR", "PL", "ID", "GR"].map(cc => P.find(x => x.cc === cc)).map(c => ({ id: c.id, city: c.city, cc: c.cc, at: c.at, me: [c.at[0] + 8, c.at[1] + 3], km: 900, pts: 3000, ok: true })))''')
-        p.evaluate('R => localStorage.setItem("radio.history", JSON.stringify([{ day: "2026-12-01", kind: "free", rounds: R, total: 15000 }]))', cities)
+        p.evaluate('R => localStorage.setItem("radio.history", JSON.stringify([{ day: "2026-12-01", kind: "daily", rounds: R, total: 15000 }]))', cities)
         p.reload()
         p.wait_for_selector('#daily:not([disabled])')
         p.click('#histbtn')
