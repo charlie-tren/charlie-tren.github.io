@@ -13,9 +13,13 @@ for line in open('countryInfo.txt', encoding='utf-8'):
         SPEAKS[f[0]] = {x.split('-')[0].strip() for x in f[15].split(',') if x.strip()} - {'en'}
 
 
+SAME = {'hr': 'sh', 'sr': 'sh', 'bs': 'sh'}  # the ear cannot tell these apart
+
+
 def share(clips, cc):
     """How much of what was heard was in one of the country's own languages."""
-    return sum(l in SPEAKS[cc] and p > .5 for l, p in clips) / len(clips) if clips else 0
+    own = {SAME.get(x, x) for x in SPEAKS[cc]}
+    return sum(SAME.get(l, l) in own and p > .5 for l, p in clips) / len(clips) if clips else 0
 
 
 def load():

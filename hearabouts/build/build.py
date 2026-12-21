@@ -5,6 +5,7 @@ import requests
 from shapely.geometry import mapping, shape
 from shapely.strtree import STRtree
 import pick  # re-reads the topology, city list and country names
+from listen import load, share
 
 OUT = Path('../data')
 info, topo = pick.info, pick.topo
@@ -18,8 +19,8 @@ def dump(name, obj):
 C = {s['id']: s for s in json.load(open('candidates.json', encoding='utf-8'))}
 by = collections.defaultdict(list)
 speed = json.load(open('speed.json'))  # ms from play to sound in Chrome
-heard = json.load(open('heard.json')) if Path('heard.json').exists() else {}  # [language, confidence] by ear
-local = lambda s: heard.get(s['id'], ['en', 0])[0] != 'en' and heard[s['id']][1] > .5  # English pop on a Spanish station reads as English, so this ranks and never drops
+heard = load()
+local = lambda s: share(heard.get(s['id'], []), s['cc'])  # English pop on a Spanish station reads as English, so this ranks and never drops
 for r in json.load(open('probe.json')):
     s = C.get(r['id'])
     if s and r['why'] == 'ok' and 0 <= speed.get(r['id'], -1) <= 7500:  # timed 20 at once, about double the real wait
@@ -29,8 +30,10 @@ places = []
 for gid, L in by.items():
     if len(L) < 3:  # three on the dial in every city, up to two more as spares
         continue
-    L.sort(key=lambda x: -x[0]['sc'] - .5 * x[1]['cors'] - 2 * local(x[0]))
-    L = sorted(L[:3], key=lambda x: speed[x[0]['id']]) + L[3:5]  # the quickest to start is first on the dial
+    if not any(local(x[0]) >= .5 for x in L):  # nothing on air in the local language
+        continue
+    L.sort(key=lambda x: -x[0]['sc'] - .5 * x[1]['cors'] - 4 * local(x[0]))
+    L = sorted(L[:3], key=lambda x: (local(x[0]) < .5, speed[x[0]['id']])) + L[3:5]  # local first, then the quickest to start
     s = L[0][0]
     places.append(dict(id=gid, city=pick.tidy(s['city'], s['cc']), cc=s['cc'], at=[round(s['lon'], 3), round(s['lat'], 3)],
                        cont=info[s['cc']]['cont'], pop=s['pop'],
