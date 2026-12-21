@@ -102,7 +102,8 @@ with sync_playwright() as pw:
             text = p.evaluate('navigator.clipboard.readText()')
             print(text)
             link = text.split('\n')[-1]
-            check('no score a phone turns into a phone number', not re.search(r'\d[ ./()-]+\d', text.replace(link, '')), text)  # WhatsApp on Android linked the middle of "21,918 / 50,000"
+            check('no score a phone turns into a phone number', not re.search(r'\d[ ./()\u200b\u2060-]+\d', text.replace(link, '')), text)  # WhatsApp on Android linked the middle of "21,918 / 50,000"
+            check('shared score reads as it does in the game', p.inner_text('#final h2').strip() in text.replace('\u200c', ''), text)
             check('share link is short', len(link.split('#')[1]) <= 10, link)
             check('share names no city', not any(r['city'] in text for r in H[0]['rounds']))
             p2 = b.new_context(viewport=dict(width=1440, height=900)).new_page()
