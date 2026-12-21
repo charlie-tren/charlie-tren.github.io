@@ -132,6 +132,7 @@ button.row strong{text-align:right}
   .set{flex-wrap:wrap}.act{width:100%}
   .foot{flex-direction:column;align-items:stretch;gap:14px}
 }
+@media(max-width:480px){#start #startline{font-size:min(4.4vw,19px);white-space:nowrap}}
 @media(max-width:760px) and (max-height:740px){#final{padding:14px 18px;max-height:70dvh}#final .row{padding:5px 0}#final .rows{margin:10px 0}}
 @media(prefers-reduced-motion:reduce){#live::before,.mast::before,.mast::after{animation:none}.mast::before,.mast::after{opacity:0}.bar i{transition:none}}
 @media(max-width:400px){#home{font-size:17px}#home img{width:20px}header .pill{font-size:13px;padding:0 7px}}

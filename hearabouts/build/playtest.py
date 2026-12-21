@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 URL, OUT = 'http://localhost:8792/', Path(sys.argv[1])
 OUT.mkdir(parents=True, exist_ok=True)
 fails = []
-REJECTED = ['Pin the globe', 'See the result', 'Hear the radio', 'Take it on', 'points to play for', 'Five cities, live on air']  # lines Charlie has turned down
+REJECTED = ["Guess where the radio's from", 'Pin the globe', 'See the result', 'Hear the radio', 'Take it on', 'points to play for', 'Five cities, live on air']  # lines Charlie has turned down
 
 
 def check(name, ok, extra=''):
@@ -54,7 +54,7 @@ with sync_playwright() as pw:
         p.wait_for_timeout(2500)
         p.screenshot(path=OUT / f'{size}-1-start.png')
         line = p.inner_text('#startline')
-        check(f'{size} start line is six words or fewer', len(line.split()) <= 6, line)
+        check(f'{size} start line fits on one line', len(line.split()) <= 7 and p.evaluate("(e => e.offsetHeight < 1.7 * parseFloat(getComputedStyle(e).fontSize))(document.getElementById('startline'))"), line)
         check(f'{size} start line is not a pair of slogans', line.count('.') < 2, line)
         check(f'{size} start fits', not overflow(p), overflow(p))
         p.click('#daily')

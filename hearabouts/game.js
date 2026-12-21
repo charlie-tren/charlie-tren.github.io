@@ -410,7 +410,7 @@ function home() {
   $("today").textContent = new Date().toLocaleDateString("en-AU", { weekday: "long", day: "numeric", month: "long" });
   $("streaks").textContent = s ? `${s}-day streak` : "";
   const ids = five(day), same = L && L.cities.every((c, i) => c === ids[i]);
-  $("startline").textContent = L && !(same && done) ? `Your friend got ${n0(L.s)}` : done ? `Today's score: ${n0(done.total)}` : "Guess where the radio's from";
+  $("startline").textContent = L && !(same && done) ? `Your friend got ${n0(L.s)}` : done ? `Today's score: ${n0(done.total)}` : "Where on Earth is this music playing?";
   const b = $("daily"); b.disabled = $("free").disabled = false;
   if (L && !(same && done)) { b.textContent = "Play the Same Five"; b.onclick = () => begin(same ? "daily" : "challenge", L.cities, L.s, L.seed); }
   else if (done) { b.textContent = "See Your Guesses"; b.onclick = () => { under(); spin(false); showFinal(done, same ? L.s : null); }; }
