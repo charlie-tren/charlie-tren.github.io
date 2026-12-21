@@ -1,5 +1,5 @@
 """Plays the game end to end in real Chrome. Usage: python playtest.py <screenshot dir>"""
-import json, struct, sys, time
+import json, re, struct, sys, time
 from pathlib import Path
 from PIL import Image
 from playwright.sync_api import sync_playwright
@@ -102,6 +102,7 @@ with sync_playwright() as pw:
             text = p.evaluate('navigator.clipboard.readText()')
             print(text)
             link = text.split('\n')[-1]
+            check('no score a phone turns into a phone number', not re.search(r'\d[ ./()-]+\d', text.replace(link, '')), text)  # WhatsApp on Android linked the middle of "21,918 / 50,000"
             check('share link is short', len(link.split('#')[1]) <= 10, link)
             check('share names no city', not any(r['city'] in text for r in H[0]['rounds']))
             p2 = b.new_context(viewport=dict(width=1440, height=900)).new_page()
@@ -188,7 +189,7 @@ with sync_playwright() as pw:
     p = cx.new_page()
     p.goto(URL)
     p.wait_for_selector('#daily:not([disabled])')
-    P = json.load(open('../data/places.json', encoding='utf-8'))
+    P = json.load(open(Path(__file__).resolve().parent.parent / 'data/places.json', encoding='utf-8'))
     days = p.evaluate("Array.from({ length: 365 }, (_, i) => __game.five('d' + i).map(c => [c.city, c.cc, c.cont, c.pop]))")
     flat = [c for d in days for c in d]
     check('five different countries every day', all(len({c[1] for c in d}) == 5 for d in days))

@@ -378,7 +378,7 @@ const light = p => p >= 9500 ? "🎯" : p >= 6500 ? "🟢" : p >= 3500 ? "🟡" 
 async function share(rec) {
   const seed = rec.seed ?? (rec.kind === "daily" ? rec.day : ""), ids = rec.rounds.map(r => r.id), short = seed && five(seed).every((c, i) => c.id === ids[i]);
   const url = `${location.origin}${location.pathname}#${short ? `${seed.replace(/^\d{4}|-/g, "")}-${rec.total}` : `p=${ids.join(".")}&t=${rec.total}`}`;
-  const text = `${NAME}, ${dayName(rec.day)}\n${n0(rec.total)} / ${n0(ROUNDS * FULL)}\n${rec.rounds.map(r => light(r.pts)).join("")}`;
+  const text = `${NAME}, ${dayName(rec.day)}\n${n0(rec.total)} out of ${n0(ROUNDS * FULL)}\n${rec.rounds.map(r => light(r.pts)).join("")}`;
   if (navigator.share && matchMedia("(pointer:coarse)").matches) { try { await navigator.share({ text, url }); } catch {} return; }
   try { await navigator.clipboard.writeText(`${text}\n${url}`); toast("Copied"); } catch { toast("Couldn't copy"); }
 }
