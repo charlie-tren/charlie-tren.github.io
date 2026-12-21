@@ -901,9 +901,9 @@
     // one row per company: dual listings and share classes (RIO.L / RIO.AX, HEI / HEI-A) share a name and a cap
     var kept = {};
     return L.filter(function (r) {
-      var c = D.names[r.id].cap, k = (r.co || r.id).toLowerCase().replace(/[,.]/g, " ").split(/\s+/).filter(Boolean).slice(0, 2).join(" ");
+      var c = D.names[r.id].cap, k = (r.co || r.id).toLowerCase().replace(/[,.]/g, " ").split(/\s+/).filter(function (w) { return w && !/^(of|the|and|&)$/.test(w); }).slice(0, 2).join(" ");
       if (!(c > 0)) return true;
-      if ((kept[k] || []).some(function (c0) { return Math.max(c, c0) / Math.min(c, c0) < 1.12; })) return false;
+      if ((kept[k] || []).some(function (c0) { return Math.max(c, c0) / Math.min(c, c0) < 1.06; })) return false;
       (kept[k] = kept[k] || []).push(c); return true;
     }).slice(0, 100);
   }
