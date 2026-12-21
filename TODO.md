@@ -73,7 +73,7 @@ project's own repo, since most directories here are deploy targets.
   the `the-aftertimes/` redirect from git history (commit "Retire The Aftertimes"), the
   `tools/test_estate_head.mjs` entry, and its site-stats jobs.json and probes.json entries.
 
-- [ ] **Hearabouts: refresh its Messenger preview.** **Charlie-only** (needs his Facebook sign-in). Open
+- [x] **Hearabouts: refresh its Messenger preview.** DECLINED 21/12/2026: "not going to sign into facebook". The old way: open
   https://developers.facebook.com/tools/debug/?q=https%3A%2F%2Fcharlietrenorden.com%2Fhearabouts%2F, press "Scrape Again",
   then paste the link into a new message. The deleted card files went back up on 21/12/2026; that they were the cause is
   not confirmed. If it still shows nothing, the debugger's error text is the next lead.
