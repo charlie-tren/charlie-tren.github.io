@@ -287,10 +287,18 @@ const cv = $("scope"), cx = cv.getContext("2d");
 function hash(s) { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return ((h ^ h >>> 16) >>> 0) / 4294967296; }
 const groups = [...places.reduce((m, p) => m.set(p.cc, [...(m.get(p.cc) ?? []), p]), new Map())];
 /* each country draws its own number, so adding or losing a city elsewhere does not reshuffle the day */
-function five(seed) {
+function draw(seed, skip) {
   const per = {}, out = [], order = groups.map(([cc, L]) => [-Math.log(hash(seed + cc) || 1e-9) / Math.sqrt(L.length), L]).sort((a, b) => a[0] - b[0]);
-  for (const [, L] of order) { const k = L[0].cont; if ((per[k] ?? 0) >= 2) continue; per[k] = (per[k] ?? 0) + 1; const pull = p => -Math.log(hash(seed + p.id) || 1e-9) / (p.pop + 2e4) ** .5; out.push(L.reduce((a, b) => pull(a) < pull(b) ? a : b)); if (out.length === ROUNDS) break; }
+  for (const [, L] of order) { const k = L[0].cont; if ((per[k] ?? 0) >= 2 || skip?.has(L[0].cc)) continue; per[k] = (per[k] ?? 0) + 1; const pull = p => -Math.log(hash(seed + p.id) || 1e-9) / (p.pop + 2e4) ** .5; out.push(L.reduce((a, b) => pull(a) < pull(b) ? a : b)); if (out.length === ROUNDS) break; }
   return out;
+}
+/* no country twice in the daily between Monday and Sunday; days before this rule keep the cities they had */
+const FRESH = "2026-12-23";
+function five(seed) {
+  if (!(seed >= FRESH && seed < "3")) return draw(seed);
+  const d = new Date(seed + "T12:00"), used = new Set(); d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+  for (let day; (day = dayKey(d)) < seed; d.setDate(d.getDate() + 1)) draw(day, day < FRESH ? null : used).forEach(c => used.add(c.cc));
+  return draw(seed, used);
 }
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const dayName = k => new Date(k + "T12:00").toLocaleDateString("en-AU", { day: "numeric", month: "short" });
@@ -371,7 +379,12 @@ function showFinal(rec, beat, past = []) {
   map.getSource("arcs").setData(fc(rec.rounds.map(r => ({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: arc(r.me, r.at) } }))));
   whole([rec.rounds[0].at[0], 12]); setTimeout(() => document.body.dataset.view === "final" && spin(true), 1800);
 }
-const free = () => { const seed = word(); begin("free", five(seed), null, seed); };
+/* free play leaves out the countries in your last three games */
+const free = () => {
+  const last = new Set(store.get("history", []).slice(-3).flatMap(h => h.rounds.map(r => r.cc))); let seed, n = 0;
+  do seed = word(); while (n++ < 300 && five(seed).some(c => last.has(c.cc)));
+  begin("free", five(seed), null, seed);
+};
 
 /* ---------- sharing and history ---------- */
 const light = p => p >= 9500 ? "🎯" : p >= 6500 ? "🟢" : p >= 3500 ? "🟡" : p >= 1500 ? "🟠" : "🔴";
@@ -414,9 +427,9 @@ function home() {
   const ids = five(day), same = L && L.cities.every((c, i) => c === ids[i]);
   $("startline").textContent = L && !(same && done) ? `Your friend got ${n0(L.s)}` : done ? `Today's score: ${n0(done.total)}` : "Where on Earth is this music playing?";
   const b = $("daily"); b.disabled = $("free").disabled = false;
-  if (L && !(same && done)) { b.textContent = "Play the Same Five"; b.onclick = () => begin(same ? "daily" : "challenge", L.cities, L.s, L.seed); }
+  if (L && !(same && done)) { b.textContent = "Beat Their Score"; b.onclick = () => begin(same ? "daily" : "challenge", L.cities, L.s, L.seed); }
   else if (done) { b.textContent = "See Your Guesses"; b.onclick = () => { under(); spin(false); showFinal(done, same ? L.s : null); }; }
-  else { b.textContent = now?.day === day && now.rounds.length ? "Continue" : "Play Today's Five"; b.onclick = () => begin("daily", ids); }
+  else { b.textContent = now?.day === day && now.rounds.length ? "Continue" : "Play Today's Game"; b.onclick = () => begin("daily", ids); }
   $("free").onclick = free; if (!done || L) warm(now?.day === day && !L ? byId.get(now.ids[now.rounds.length]) ?? ids[0] : (L?.cities ?? ids)[0]);
   clearTimeout(idle); idle = setTimeout(() => document.body.dataset.view === "start" && keep([]), 60000); whole(undefined, 600);
 }

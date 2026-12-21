@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 URL, OUT = 'http://localhost:8792/', Path(sys.argv[1])
 OUT.mkdir(parents=True, exist_ok=True)
 fails = []
-REJECTED = ["Guess where the radio's from", 'Pin the globe', 'See the result', 'Hear the radio', 'Take it on', 'points to play for', 'Five cities, live on air']  # lines Charlie has turned down
+REJECTED = ["Guess where the radio's from", 'Pin the globe', 'See the result', 'Hear the radio', 'Take it on', 'points to play for', 'Five cities, live on air', 'Same Five', "Today's Five", ' out of 50,000']  # lines Charlie has turned down
 
 
 def check(name, ok, extra=''):
@@ -195,6 +195,19 @@ with sync_playwright() as pw:
     flat = [c for d in days for c in d]
     check('five different countries every day', all(len({c[1] for c in d}) == 5 for d in days))
     print('a year of dailies uses', len({c[0] for c in flat}), 'cities in', len({c[1] for c in flat}), 'countries; median population', sorted(c[3] for c in flat)[len(flat) // 2])
+    dates = p.evaluate("""Array.from({ length: 364 }, (_, i) => { const d = new Date(2026, 11, 28 + i, 12), k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; return __game.five(k).map(c => c.cc); })""")
+    check('every date has five cities', all(len(d) == 5 for d in dates))
+    check('no country twice in a week of dailies', all(len({c for d in dates[i:i + 7] for c in d}) == 35 for i in range(0, 364, 7)))
+    check('days already played keep their cities', p.evaluate("['2026-12-21', '2026-12-22'].map(d => __game.five(d).map(c => c.city).join())") == ['Rome,Bratislava,Buenos Aires,Phnom Penh,Panama City', 'Zurich,Moscow,Arequipa,Mérida,Bogotá'])
+    old = [c['cc'] for d in ('a', 'b', 'c') for c in p.evaluate(f"__game.five('{d}').map(c => ({{ cc: c.cc }}))")]
+    p.evaluate("cc => localStorage.setItem('radio.history', JSON.stringify([0, 1, 2].map(i => ({ day: '2026-01-0' + (i + 1), kind: 'free', total: 0, rounds: cc.slice(i * 5, i * 5 + 5).map(c => ({ cc: c, ok: false, pts: 0, me: [0, 0], at: [0, 0] })) }))))", old)
+    seen = []
+    for _ in range(6):
+        p.reload()
+        p.wait_for_selector('#daily:not([disabled])')
+        p.click('#free')
+        seen += p.evaluate('__game.G.cities.map(c => c.cc)')
+    check('free play leaves out the last three games', len(seen) == 30 and not set(seen) & set(old), sorted(set(seen) & set(old)))
     print('sample', [[f'{c[0]}, {c[1]}' for c in d] for d in days[:3]])
     b.close()
 print('FAILED' if fails else 'ALL PASS', fails)
