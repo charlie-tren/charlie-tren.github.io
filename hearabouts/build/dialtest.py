@@ -1,4 +1,4 @@
-"""The dial: it stays put when the window is hidden, opens in order, and swaps dead stations in place. Muted, headless."""
+"""The dial: it stays put when the window is hidden, any station opens at any time, and dead stations are swapped in place. Muted, headless."""
 import sys
 from playwright.sync_api import sync_playwright
 
@@ -39,13 +39,22 @@ with sync_playwright() as pw:
     p.click('#daily')
     on(p)
     check('a round opens on 1', p.evaluate('__game.radio.i') == 0, p.evaluate('__game.radio.i'))
-    third = p.locator('#presets button').nth(2)
-    third.click(force=True)
-    p.wait_for_timeout(1200)
-    check('3 is locked before 2', p.evaluate('__game.radio.i') == 0, p.evaluate('__game.radio.i'))
-    p.keyboard.press('3')
-    p.wait_for_timeout(600)
-    check('3 is locked on the keyboard', p.evaluate('__game.radio.i') == 0, p.evaluate('__game.radio.i'))
+    first = p.evaluate('__game.radio.on[0][1]')
+    p.wait_for_timeout(700)
+    check('the live light is on with sound', p.is_visible('#live'))
+    p.locator('#presets button').nth(2).click(force=True)
+    p.wait_for_timeout(400)
+    on(p)
+    check('3 opens straight from 1', p.evaluate('__game.radio.i') == 2, p.evaluate('__game.radio.i'))
+    p.keyboard.press('1')
+    p.wait_for_timeout(400)
+    on(p)
+    check('1 is still the same station', p.evaluate('__game.radio.on[__game.radio.i][1]') == first and p.evaluate('__game.radio.i') == 0)
+    p.click('#play')
+    p.wait_for_timeout(500)
+    check('the live light is off when paused', not p.is_visible('#live'))
+    p.click('#play')
+    on(p)
     p.locator('#presets button').nth(1).click(force=True)
     p.wait_for_timeout(800)
     on(p)
@@ -55,7 +64,7 @@ with sync_playwright() as pw:
     p.locator('#presets button').nth(2).click(force=True)
     p.wait_for_timeout(800)
     on(p)
-    check('3 opens after 2', p.evaluate('__game.radio.i') == 2, p.evaluate('__game.radio.i'))
+    check('3 opens with the window hidden', p.evaluate('__game.radio.i') == 2, p.evaluate('__game.radio.i'))
     p.close()
 
     if 'before' not in sys.argv:

@@ -7,6 +7,7 @@ from playwright.sync_api import sync_playwright
 URL, OUT = 'http://localhost:8792/', Path(sys.argv[1])
 OUT.mkdir(parents=True, exist_ok=True)
 fails = []
+REJECTED = ['Pin the globe', 'See the result', 'Hear the radio', 'Take it on', 'points to play for', 'Five cities, live on air']  # lines Charlie has turned down
 
 
 def check(name, ok, extra=''):
@@ -40,6 +41,8 @@ def overflow(p):
 EDGE = '''() => { const m = __game.map, c = m.project(m.getCenter()), r = 512 * 2 ** m.getZoom() / (2 * Math.PI * Math.cos(m.getCenter().lat * Math.PI / 180));
   return m.queryRenderedFeatures({ layers: ['l0', 'l1', 'l2'] }).filter(f => !(f.state.off > .5)).filter(f => { const p = m.project(f.geometry.coordinates); return Math.hypot(Math.abs(p.x - c.x) + Math.min(30, f.properties.n.length * 3), p.y - c.y) > r + 4; }).map(f => f.properties.n); }'''
 
+src = ''.join((Path(__file__).parent.parent / f).read_text(encoding='utf-8') for f in ('game.js', 'index.html'))
+check('no line he has turned down', not [w for w in REJECTED if w.lower() in src.lower()], [w for w in REJECTED if w.lower() in src.lower()])
 with sync_playwright() as pw:
     b = pw.chromium.launch(channel='chrome', headless=True, args=['--autoplay-policy=no-user-gesture-required', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'])
     for size, (w, h) in dict(desktop=(1440, 900), phone=(390, 844)).items():
@@ -89,6 +92,8 @@ with sync_playwright() as pw:
         check(f'{size} every line closed at the end', p.evaluate('__game.lines.size') == 0)
         p.wait_for_timeout(3000)
         p.screenshot(path=OUT / f'{size}-4-final.png')
+        check(f'{size} a flag and a guess for every round', p.locator('.mast').count() == 5 and p.locator('.pinwrap.still').count() == 5)
+        check(f'{size} out of 50,000', '/ 50,000' in p.inner_text('#final h2'), p.inner_text('#final h2'))
         H = p.evaluate("JSON.parse(localStorage.getItem('radio.history'))")
         check(f'{size} saved once', len(H) == 1 and H[0]['total'] == sum(r['pts'] for r in H[0]['rounds']), [r['pts'] for r in H[0]['rounds']])
         if size == 'desktop':
@@ -118,9 +123,36 @@ with sync_playwright() as pw:
         check(f'{size} old game reopens', p.evaluate('document.body.dataset.view') == 'final')
         p.reload()
         p.wait_for_selector('#daily:not([disabled])')
-        check(f'{size} daily is once a day', 'See the result' in p.inner_text('#daily'))
+        check(f'{size} daily is once a day', 'See your guesses' in p.inner_text('#daily'))
         check(f'{size} no script errors', not errs, errs)
         cx.close()
+
+    # scores and links from when a game was out of 25,000
+    cx = b.new_context(viewport=dict(width=1200, height=760))
+    p = cx.new_page()
+    p.goto(URL)
+    p.wait_for_selector('#daily:not([disabled])')
+    ids = p.evaluate("__game.five('x').map(c => c.id)")
+    p.evaluate("""ids => { localStorage.removeItem('radio.scale'); localStorage.setItem('radio.history', JSON.stringify([{ day: '2026-12-20', kind: 'free', total: 12000, rounds: ids.map(id => ({ id, city: 'X', cc: 'FR', at: [2, 48], me: [3, 48], km: 1, pts: 2400, ok: true })) }])); location.hash = `#p=${ids.join('.')}&s=12000`; location.reload(); }""", ids)
+    p.wait_for_timeout(1500)
+    p.wait_for_selector('#daily:not([disabled])')
+    p.reload()
+    p.wait_for_selector('#daily:not([disabled])')
+    old = p.evaluate("JSON.parse(localStorage.getItem('radio.history'))[0]")
+    check('old scores are doubled once', old['total'] == 24000 and old['rounds'][0]['pts'] == 4800, old['total'])
+    check('an old link is doubled', '24,000' in p.inner_text('#startline'), p.inner_text('#startline'))
+    p.evaluate("ids => { location.hash = `#p=${ids.join('.')}&t=12000`; }", ids)
+    p.wait_for_timeout(500)
+    check('a new link is not', '12,000' in p.inner_text('#startline'), p.inner_text('#startline'))
+    p.click('#daily')
+    p.evaluate("__game.map.jumpTo({ center: [2.17, 41.42], zoom: 9 })")
+    p.wait_for_timeout(5000)
+    p.screenshot(path=OUT / 'near.png')
+    im = Image.open(OUT / 'near.png').convert('L').crop((100, 80, 1100, 560))
+    px = im.load()
+    flat = sum(px[x, y] == px[x + 1, y] for x in range(0, 500) for y in range(0, 480, 4)) / 60000
+    check('close up is a sharp photo', p.evaluate("__game.map.isSourceLoaded('near')") and flat < .5, round(flat, 2))
+    cx.close()
 
     # a dead station, then a silent one, then nothing at all
     cx = b.new_context(viewport=dict(width=1440, height=900))

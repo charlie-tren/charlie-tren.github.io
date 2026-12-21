@@ -27,21 +27,27 @@ for r in json.load(open('probe.json')):
     if s and r['why'] == 'ok' and 0 <= speed.get(r['id'], -1) <= 7500:  # timed 20 at once, about double the real wait
         by[C[r['id']]['gid']].append((C[r['id']], r))
 
-places = []
+places, spare = [], dict(local=[], keep=[], more={})  # spare is what recheck.py replaces a dead station with
 for gid, L in by.items():
     if len(L) < 3:  # three on the dial in every city, up to two more as spares
         continue
     if (L[0][0]['cc'], L[0][0]['city']) not in KEEP and not any(local(x[0]) >= .5 for x in L):  # nothing on air in the local language
         continue
     L.sort(key=lambda x: -x[0]['sc'] - .5 * x[1]['cors'] - 4 * local(x[0]))
+    rest = L[5:]
     L = sorted(L[:3], key=lambda x: (local(x[0]) < .5, speed[x[0]['id']])) + L[3:5]  # local first, then the quickest to start
     s = L[0][0]
+    row = lambda x, r: [x['name'][:60], x['url'], x['home'] if (x['home'] or '').startswith('http') else '', int(r['cors'])]
+    spare['local'] += [x['url'] for x, _ in L + rest if local(x) >= .5]
+    spare['keep'] += [gid] if (s['cc'], s['city']) in KEEP else []
+    if rest:
+        spare['more'][gid] = [row(*x) for x in rest]
     places.append(dict(id=gid, city=pick.tidy(s['city'], s['cc']), cc=s['cc'], at=[round(s['lon'], 3), round(s['lat'], 3)],
                        cont=info[s['cc']]['cont'], pop=s['pop'],
-                       on=[[x['name'][:60], x['url'], x['home'] if (x['home'] or '').startswith('http') else '', int(r['cors'])]
-                           for x, r in L]))
+                       on=[row(*x) for x in L]))
 places.sort(key=lambda p: (p['cc'], p['id']))
 dump('places.json', places)
+json.dump(spare, open('spare.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
 feats, geoms = [], []
 for g in topo['objects']['countries']['geometries']:

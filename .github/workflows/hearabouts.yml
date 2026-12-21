@@ -1,0 +1,57 @@
+name: Hearabouts stations
+
+# Radio stations go off air. Every week this plays each one for 8 seconds; a station that
+# misses two weeks running is replaced from hearabouts/build/spare.json, and a city with
+# fewer than three left comes out. The run fails, which emails Charlie, when too many stations
+# fail at once or the game is down to 200 cities - then the full rebuild in build/ is due.
+
+on:
+  schedule:
+    - cron: "17 14 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hearabouts-stations
+
+jobs:
+  recheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - run: pip install requests imageio-ffmpeg
+      - name: Test the rules
+        working-directory: hearabouts/build
+        run: python rechecktest.py
+      - name: Play every station
+        working-directory: hearabouts/build
+        run: python recheck.py
+
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          files="hearabouts/data/places.json hearabouts/build/spare.json hearabouts/build/misses.json"
+          for attempt in 1 2 3; do
+            git add $files
+            git diff --cached --quiet && { echo "nothing changed"; exit 0; }
+            git commit -m "Hearabouts stations: $(date -u +%Y-%m-%d)"
+            git push && exit 0
+            # --mixed, not --soft: see ghostwriters.yml
+            git fetch origin main
+            git reset --mixed origin/main
+            sleep 3
+          done
+          echo "::error::could not push after 3 attempts"
+          exit 1
+
+      - name: Enough cities left
+        run: |
+          n=$(python -c "import json;print(len(json.load(open('hearabouts/data/places.json', encoding='utf-8'))))")
+          echo "$n cities"
+          test "$n" -ge 200 || { echo "::error::$n cities left, rebuild the station list"; exit 1; }

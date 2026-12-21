@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hearabouts</title>
-<meta name="description" content="Free daily geography game: listen to live radio from five cities around the world and pin each one on the globe. 25,000 points to play for.">
+<meta name="description" content="Free daily geography game. Listen to live radio from five cities around the world and guess where each one is.">
 <link rel="canonical" href="https://charlietrenorden.com/hearabouts/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Hearabouts">
@@ -48,8 +48,8 @@
 <section id="radio">
   <div class="set">
     <button id="play" type="button" aria-label="Play or pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playicon" d="M8 5v14l11-7z"/></svg></button>
-    <div class="dial" id="dial"><canvas id="scope"></canvas><span id="msg" role="status"></span><div id="presets"></div></div>
-    <div class="act"><input id="vol" type="range" min="0" max="1" step=".05" value=".8" aria-label="Volume"><button id="guess" class="go" type="button" disabled>Pin the globe</button></div>
+    <div class="dial" id="dial"><canvas id="scope"></canvas><span id="msg" role="status"></span><span id="live" hidden>Live</span><div id="presets"></div></div>
+    <div class="act"><input id="vol" type="range" min="0" max="1" step=".05" value=".8" aria-label="Volume"><button id="guess" class="go" type="button" disabled>Place your pin</button></div>
   </div>
 </section>
 
