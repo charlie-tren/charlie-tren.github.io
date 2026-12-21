@@ -7,7 +7,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const n0 = x => Math.round(x).toLocaleString("en-AU");
 const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
-const phone = () => innerWidth <= 760;
+const flat = () => innerHeight <= 500 && innerWidth > 540, phone = () => innerWidth <= 900 && !flat(); // flat is a phone held sideways
 const view = v => { document.body.dataset.view = v; };
 const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem("radio." + k)) ?? d; } catch { return d; } },
@@ -149,9 +149,10 @@ const deep = () => 1.5 * innerHeight; // how far the map's camera stands back
 const limb = r => r * deep() / Math.sqrt(deep() ** 2 + 2 * r * deep()), unlimb = s => (s * s + s * Math.hypot(s, deep())) / deep(); // a globe of radius r looks smaller up close, and the reverse
 ball.place = () => {
   if (document.body.dataset.view !== "start") { const c = map.getCenter(), p = map.project(c); return { x: p.x, y: p.y, r: limb(512 * 2 ** map.getZoom() / (2 * Math.PI * Math.cos(c.lat * rad))), lon: c.lng }; }
-  const pad = roomAt ?? (roomAt = room()), w = innerWidth, h = innerHeight - pad.top - pad.bottom; return { x: w / 2, y: pad.top + h / 2, r: Math.min(w, h) / 2 * .87 }; };
+  const pad = roomAt ?? (roomAt = room()), w = innerWidth - pad.right, h = innerHeight - pad.top - pad.bottom; return { x: w / 2, y: pad.top + h / 2, r: Math.min(w, h) / 2 * .87 }; };
 /* what the panels leave free, and the camera that fills it */
 function room() {
+  if (flat()) return { top: 54, bottom: 10, left: 0, right: innerWidth - document.querySelector(document.body.dataset.view === "play" ? "#radio" : "#" + document.body.dataset.view).getBoundingClientRect().left };
   const top = phone() ? 112 : 64, v = document.body.dataset.view, tall = v === "final" || v === "history";
   const side = !phone() && tall ? 470 : 0, card = side ? null : v === "play" ? $("radio") : $(v);
   const bottom = card ? Math.min(innerHeight * .66, innerHeight - card.getBoundingClientRect().top) : 20;
@@ -159,7 +160,7 @@ function room() {
 }
 function zoomFor(radius, lat) { return Math.log2(radius * 2 * Math.PI * Math.cos(lat * rad) / 512); }
 function frame(center, fill, angle = 180, max = 5.5, ms = 1400, keep) {
-  const pad = room(), box = Math.min(innerWidth - pad.left, innerHeight - pad.top - pad.bottom) / 2;
+  const pad = room(), box = Math.min(innerWidth - pad.left - pad.right, innerHeight - pad.top - pad.bottom) / 2;
   const zoom = keep ?? Math.min(max, zoomFor(box * fill / Math.sin(Math.max(angle, 2) * rad / 2), center[1]));
   map.easeTo({ center, zoom, padding: pad, duration: calm ? 0 : ms, essential: true });
 }
@@ -349,7 +350,7 @@ function guess() {
   pin.setDraggable(false); mast(c.at, c.cc); const path = arc(G.at, c.at);
   map.getSource("truth").setData(shapes(cc => cc === c.cc));
   map.getSource("arcs").setData(fc([{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: path } }]));
-  const mid = path[32]; frame([((mid[0] + 540) % 360) - 180, mid[1]], .72, Math.max(6, d / R / rad));
+  const mid = path[32]; (refit = () => frame([((mid[0] + 540) % 360) - 180, mid[1]], .72, Math.max(6, d / R / rad)))();
   $("next").focus({ preventScroll: true });
 }
 function finish() {
@@ -430,7 +431,7 @@ addEventListener("keydown", e => {
   const i = +e.key - 1; if (radio.on[i]) pick(i);
 });
 addEventListener("hashchange", home);
-let rz; addEventListener("resize", () => { roomAt = null; clearTimeout(rz); rz = setTimeout(() => ["start", "play"].includes(document.body.dataset.view) && whole(undefined, 200), 200); });
+let rz, refit; addEventListener("resize", () => { roomAt = null; clearTimeout(rz); rz = setTimeout(() => document.body.dataset.view === "result" ? refit() : whole(undefined, 200), 200); });
 
 await ready;
 document.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"); document.querySelector(".maplibregl-ctrl-attrib")?.removeAttribute("open");

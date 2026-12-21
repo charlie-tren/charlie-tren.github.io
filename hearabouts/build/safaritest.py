@@ -1,10 +1,9 @@
 """A full game in Safari's engine at iPhone size, tapping like a finger. Silent: volume is held at 0 and there is no Web Audio; WebKit has no --mute-audio.  Usage: python safaritest.py <screenshot dir> [url]"""
 import sys
 from playwright.sync_api import sync_playwright
+from safarihook import HOOK
 
 URL = sys.argv[2] if len(sys.argv) > 2 else 'http://localhost:8792/'
-HOOK = '''delete window.AudioContext; delete window.webkitAudioContext; window.AudioContext = window.webkitAudioContext = undefined; window.__a = []; window.__plays = []; const A = window.Audio; window.Audio = function (...x) { const a = new A(...x); __a.push(a);
-  a.volume = 0; Object.defineProperty(a, 'volume', { set() {}, get: () => 0 }); const play = a.play.bind(a); a.play = () => { __plays.push([a.src, navigator.userActivation ? navigator.userActivation.isActive : null]); return play(); }; return a; };'''
 bad = []
 
 

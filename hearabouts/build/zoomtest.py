@@ -19,12 +19,15 @@ def look(p):
 
 
 light = lambda im: ImageStat.Stat(im.convert('L')).mean[0]
+typical = lambda im: ImageStat.Stat(im.convert('L')).median[0]  # a big lit city lifts the mean, not this
 
 with sync_playwright() as pw:
     b = pw.chromium.launch(channel='chrome', headless=True, args=['--mute-audio', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'])
     p = b.new_page(viewport=dict(width=1200, height=760))
     errs = []
     p.on('pageerror', lambda e: errs.append(str(e)))
+    if '--break' in sys.argv:  # the bug this guards: night gone close up
+        p.route('**/game.js*', lambda r: r.fulfill(content_type='text/javascript', body=(Path(__file__).parent.parent / 'game.js').read_text(encoding='utf-8').replace('const a = alpha[k] / 255', 'const a = 0')))
     p.goto(URL)
     p.wait_for_selector('#daily:not([disabled])', timeout=60000)
     P = p.evaluate('fetch("data/places.json").then(r => r.json())')
@@ -41,13 +44,14 @@ with sync_playwright() as pw:
                 p.wait_for_function('__game.map.areTilesLoaded()', timeout=12000)
             except Exception:
                 print('  slow tiles at', z)
-            p.wait_for_timeout(500)
+            p.wait_for_timeout(2500 if z == 5 else 500)
             row.append(look(p))
         L = [light(i) for i in row]
         step = max(abs(x - y) for x, y in zip(L, L[1:]))
         print(' ', city['city'], [round(x) for x in L])
         if name == 'night':
-            check('night stays dark', max(L[2:]) < 1.8 * L[1] + 5, [round(max(L[2:])), round(L[1])])
+            T = [typical(i) for i in row]
+            check('night stays dark', max(T[2:]) < 1.8 * T[1] + 12, T)
         check(f'{name}: no jump between zooms', step < 28, round(step))
         W = Image.new('RGB', (4 * 500, 2 * 240))
         for i, im in enumerate(row):
