@@ -20,6 +20,7 @@ C = {s['id']: s for s in json.load(open('candidates.json', encoding='utf-8'))}
 by = collections.defaultdict(list)
 speed = json.load(open('speed.json'))  # ms from play to sound in Chrome
 heard = load()
+KEEP = {('CH', 'Zürich'), ('CH', 'Zurich'), ('GB', 'London')}  # Charlie's picks, local language or not
 local = lambda s: share(heard.get(s['id'], []), s['cc'])  # English pop on a Spanish station reads as English, so this ranks and never drops
 for r in json.load(open('probe.json')):
     s = C.get(r['id'])
@@ -30,7 +31,7 @@ places = []
 for gid, L in by.items():
     if len(L) < 3:  # three on the dial in every city, up to two more as spares
         continue
-    if not any(local(x[0]) >= .5 for x in L):  # nothing on air in the local language
+    if (L[0][0]['cc'], L[0][0]['city']) not in KEEP and not any(local(x[0]) >= .5 for x in L):  # nothing on air in the local language
         continue
     L.sort(key=lambda x: -x[0]['sc'] - .5 * x[1]['cors'] - 4 * local(x[0]))
     L = sorted(L[:3], key=lambda x: (local(x[0]) < .5, speed[x[0]['id']])) + L[3:5]  # local first, then the quickest to start
