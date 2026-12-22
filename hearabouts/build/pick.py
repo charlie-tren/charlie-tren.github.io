@@ -7,6 +7,7 @@ from shapely.prepared import prep
 raw = json.load(open('raw.json', encoding='utf-8'))
 topo = json.load(open('countries-50m.json'))
 info = {}
+BANNED = [l.split('#')[0].strip() for l in open('banned.txt', encoding='utf-8') if l.split('#')[0].strip()]
 RENAMED = {'Democratic Republic of the Congo': 'DR Congo', 'Republic of the Congo': 'Congo', 'Curacao': 'Curaçao', 'The Netherlands': 'Netherlands', 'Timor Leste': 'Timor-Leste', 'Sao Tome and Principe': 'São Tomé and Príncipe'}
 for l in open('countryInfo.txt', encoding='utf-8'):
     if l.startswith('#'):
@@ -79,6 +80,9 @@ for s in raw:
     cc, u = s['countrycode'], s['url_resolved'] or ''
     if s['hls'] or not u.startswith('https'):
         drop['hls/http'] += 1
+        continue
+    if any(b in u for b in BANNED):
+        drop['banned'] += 1
         continue
     if cc not in info or info[cc]['num'] not in poly:
         drop['country'] += 1

@@ -198,7 +198,10 @@ with sync_playwright() as pw:
     dates = p.evaluate("""Array.from({ length: 364 }, (_, i) => { const d = new Date(2026, 11, 28 + i, 12), k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; return __game.five(k).map(c => c.cc); })""")
     check('every date has five cities', all(len(d) == 5 for d in dates))
     check('no country twice in a week of dailies', all(len({c for d in dates[i:i + 7] for c in d}) == 35 for i in range(0, 364, 7)))
-    check('days already played keep their cities', p.evaluate("['2026-12-21', '2026-12-22'].map(d => __game.five(d).map(c => c.city).join())") == ['Rome,Bratislava,Buenos Aires,Phnom Penh,Panama City', 'Zurich,Moscow,Arequipa,Mérida,Bogotá'])
+    was, here = {'2026-12-20': 'Montreal,Montevideo,Trbovlje,Minsk,Río Blanco', '2026-12-21': 'Rome,Bratislava,Buenos Aires,Phnom Penh,Panama City', '2026-12-22': 'Zurich,Moscow,Arequipa,Mérida,Bogotá'}, {q['city'] for q in P}
+    now = {d: p.evaluate('d => __game.five(d).map(c => c.city)', d) for d in was}
+    left = {d: [c for c in was[d].split(',') if c in here] for d in was}  # a city whose stations went is replaced, the rest stay
+    check('days already played keep their cities', all(now[d][:len(left[d])] == left[d] for d in was), now)
     old = [c['cc'] for d in ('a', 'b', 'c') for c in p.evaluate(f"__game.five('{d}').map(c => ({{ cc: c.cc }}))")]
     p.evaluate("cc => localStorage.setItem('radio.history', JSON.stringify([0, 1, 2].map(i => ({ day: '2026-01-0' + (i + 1), kind: 'free', total: 0, rounds: cc.slice(i * 5, i * 5 + 5).map(c => ({ cc: c, ok: false, pts: 0, me: [0, 0], at: [0, 0] })) }))))", old)
     seen = []

@@ -1,0 +1,38 @@
+# Part of a stream address per line. Banned stations never go on air: recheck.py swaps them out, pick.py leaves them out of a rebuild.
+# Tested from the US on 22/12/2026 with adcheck.py: an American ad was heard, or two listeners got different sound in two rounds or more.
+
+# hosts that put in ads for the country the listener is in
+bauermedia.  # Bauer
+sharp-stream.com  # Bauer Nordics, BFBS
+mdstrm.com  # Mediastream
+centrocibernetico.com
+stream.laut.fm
+mp3.ffh.de
+tunein-ondemand.
+
+# single stations
+cast.egofm.de/egofmbw.mp3  # egoFM (BW), Stuttgart
+icy.unitedradio.it/105Zoo.aac  # Lo zoo di 105, Milan
+liveradio.mediainbox.net/fmcordoba.mp3  # FM Córdoba, Córdoba
+netradio.live24.gr/republicthess  # Republic 100.3, Thessaloniki
+playerservices.streamtheworld.com/api/livestream-redirect/ACIR34_s01AAC.aac  # Llegó El Mariachi (iHeart Radio) - Onlin, Mexico City
+playerservices.streamtheworld.com/api/livestream-redirect/CARACOL_RADIOAAC.aac  # Caracol Radio (Bogotá) - 100.9 FM / 810, Bogotá
+playerservices.streamtheworld.com/api/livestream-redirect/RAC105.mp3  # RAC105, Barcelona
+playerservices.streamtheworld.com/api/livestream-redirect/RAC_MES_1.mp3  # RAC1 +1, Barcelona
+playerservices.streamtheworld.com/api/livestream-redirect/RADIO_ACTIVAAAC.aac  # Radioacktiva (Bogotá) - 97.9 FM - HJJK -, Bogotá
+playerservices.streamtheworld.com/api/livestream-redirect/SER_TENERIFE.mp3  # SER Club Tenerife, Santa Cruz de Tenerife
+playerservices.streamtheworld.com/api/livestream-redirect/XHENOFMAAC.aac  # MIX 90.1 (Toluca) - 90.1 FM - XHENO-FM -, Toluca
+playerservices.streamtheworld.com/api/livestream-redirect/XHRHFMAAC.aac  # AMOR 103.3 (Puebla) - 103.3 FM - XHRH-FM, Puebla
+playerservices.streamtheworld.com/api/livestream-redirect/XHYIFMAAC.aac  # 580 Mix (Cancún) - 580 AM - XEYI-AM - Gr, Cancún
+rn1.fluidstream.eu/millenote.mp3  # radio mille note, Bergamo
+stream.flaixfm.cat/icecast  # Flaix FM, Barcelona
+stream.gigantfm.nl/gigantfm  # Gigant FM, Emmen
+stream.grunnfm.nl/grunnfm  # Grunn FM, Groningen
+stream.radiotedu.com/radio  # RadioTEDU, Ankara
+stream.streambase.ch/radio24/mp3-192/direct/  # Radio 24, Zurich
+streams.fluxfm.de/indiedisco/mp3-320/streams.fluxfm.de/  # FluxFM - Indie Disco, Berlin
+
+# not from the city they were listed in, or not playable there
+streaming.radio.co/sd48fd711d  # LDP Radio is British, not Cambodian
+AXR_MANILA  # not from Singapore
+LOVE972FM  # plays a licensing notice in the US

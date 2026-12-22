@@ -1,4 +1,4 @@
-"""Weekly, on GitHub: plays every station for 8 seconds. Two misses in a row and it is replaced from spare.json.  Usage: python recheck.py [--dry]"""
+"""Weekly, on GitHub: plays every station for 8 seconds. Two misses in a row, or a line in banned.txt, and it is replaced from spare.json.  Usage: python recheck.py [--dry]"""
 import collections, json, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -6,15 +6,18 @@ from probe import probe
 
 B = Path(__file__).parent
 PLACES, SPARE, MISSES = B.parent / 'data' / 'places.json', B / 'spare.json', B / 'misses.json'
+BANNED = [l.split('#')[0].strip() for l in (B / 'banned.txt').read_text(encoding='utf-8').splitlines() if l.split('#')[0].strip()]
 MOST = .25  # more than this failing at once is our own connection, not the stations
 
 
-def swap(places, spare, misses, ok):
+def swap(places, spare, misses, ok, banned=()):
     """ok: url -> True, False or None when the station will not answer a server but may answer a player."""
     local, keep, out, log = set(spare['local']), set(spare['keep']), [], []
     misses = {o[1]: misses.get(o[1], 0) + 1 for p in places for o in p['on'] if ok(o[1]) is False}
+    bad = lambda o: any(b in o[1] for b in banned)
+    spare['more'] = {i: [o for o in L if not bad(o)] for i, L in spare['more'].items()}
     for p in places:
-        gone = [o for o in p['on'] if misses.get(o[1], 0) >= 2]
+        gone = [o for o in p['on'] if misses.get(o[1], 0) >= 2 or bad(o)]
         on = [o for o in p['on'] if o not in gone]
         for o in spare['more'].get(p['id'], []):
             if gone and len(on) < 5 and o not in on and o not in gone and ok(o[1]):
@@ -49,7 +52,7 @@ if __name__ == '__main__':
     print(len(on), 'stations', dict(collections.Counter(got[u] for u in on).most_common()), f'{share:.0%} failing')
     if share > MOST:
         sys.exit('::error::too many failing at once, nothing changed')
-    new, misses, log = swap(places, spare, misses, answer.get)
+    new, misses, log = swap(places, spare, misses, answer.get, BANNED)
     print('\n'.join(log) or 'nothing to replace')
     print(len(places), '->', len(new), 'cities;', len(misses), 'missed once')
     if '--dry' not in sys.argv:

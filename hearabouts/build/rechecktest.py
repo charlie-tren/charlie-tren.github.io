@@ -21,4 +21,9 @@ new, m, _ = swap(P()[:1], dict(SP(), local=['https://x/a'], more={}), {'https://
 assert not new, 'no local station left: the city goes'
 new, m, _ = swap(P()[:1], dict(SP(), local=['https://x/a'], more={}, keep=['1']), {'https://x/a': 1}, dead('a'))
 assert names(new[0]) == 'bcd', 'unless it is one Charlie keeps'
+new, m, _ = swap(P(), SP(), {}, dead(), ['x/a'])
+assert names(new[0]) == 'bhcd', 'a banned station goes at once, however well it plays'
+sp = SP()
+new, m, _ = swap(P(), sp, {'https://x/a': 1}, dead('a'), ['x/h'])
+assert names(new[0]) == 'bcd' and not sp['more']['1'], 'and never comes in as a spare'
 print('ALL PASS')
