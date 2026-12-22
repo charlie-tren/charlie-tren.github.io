@@ -10,7 +10,7 @@ for f in LIVE:
         shutil.copy(SRC / f, D / f) if (SRC / f).exists() else (D / f).unlink(missing_ok=True)
     elif (D / f).exists():
         shutil.copy(D / f, SRC / f)
-for f in ('index.html', 'build/banned.txt', 'style.css', 'game.js', 'ball.js', 'favicon.svg', 'og-card-2.jpg', 'og-card.jpg', 'og-card.png'):  # old card names stay: Facebook keeps a page's first card address
+for f in ('index.html', 'build/banned.txt', 'build/allowed.txt', 'style.css', 'game.js', 'ball.js', 'favicon.svg', 'og-card-2.jpg', 'og-card.jpg', 'og-card.png'):  # old card names stay: Facebook keeps a page's first card address
     shutil.copy(SRC / f, D / f)
 for d in ('data', 'fonts', 'flags'):
     shutil.copytree(SRC / d, D / d, dirs_exist_ok=True)

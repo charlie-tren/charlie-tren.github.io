@@ -1,0 +1,11 @@
+# Let through by hand. The UK plays only these: British community stations, Welsh and Gaelic ones where there are any. KAN is public radio, clean in three US rounds.
+live.argyllfm.com/stream  # Argyll FM, GB
+monfm.streammachine.co.uk/stream/monfm1  # Môn FM, GB
+stream.rcs.revma.com/96z3d1qs5bcwv  # Radio Wester Ross, GB
+streamer.radio.co/s6832865c1/listen  # Cymru FM, GB
+streaming.broadcast.radio/radioskye  # Radio Skye, GB
+streaming.broadcastradio.com/wmcorg  # Radio Platfform, GB
+streaming04.liveboxstream.uk/proxy/nevisrad/stream  # Nevis Radio, GB
+uksoutha.streaming.broadcast.radio/brorad  # Bro Radio, GB
+welshcoastradio.radioca.st/stream  # Welsh Coast Radio, GB
+27873.live.streamtheworld.com/KAN_GIMMEL.mp3  # KAN Gimel כאן גימל, IL

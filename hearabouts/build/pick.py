@@ -8,6 +8,8 @@ raw = json.load(open('raw.json', encoding='utf-8'))
 topo = json.load(open('countries-50m.json'))
 info = {}
 BANNED = [l.split('#')[0].strip() for l in open('banned.txt', encoding='utf-8') if l.split('#')[0].strip()]
+ALLOWED = [l.split('#')[0].strip() for l in open('allowed.txt', encoding='utf-8') if l.split('#')[0].strip()]
+ON = {p['cc']: len(p['on']) for p in json.load(open('../data/stations.json', encoding='utf-8'))}
 RENAMED = {'Democratic Republic of the Congo': 'DR Congo', 'Republic of the Congo': 'Congo', 'Curacao': 'Curaçao', 'The Netherlands': 'Netherlands', 'Timor Leste': 'Timor-Leste', 'Sao Tome and Principe': 'São Tomé and Príncipe'}
 for l in open('countryInfo.txt', encoding='utf-8'):
     if l.startswith('#'):
@@ -44,7 +46,7 @@ for g in topo['objects']['countries']['geometries']:
     s = shape({'type': 'MultiPolygon', 'coordinates': [[ring(r) for r in p] for p in ps]}).buffer(0)
     poly[g['id']] = prep(s.buffer(.35))
 
-RENAME = {'Köln': 'Cologne', 'Gent': 'Ghent', 'Sevilla': 'Seville', 'Luzern': 'Lucerne', 'Århus': 'Aarhus', 'Zürich': 'Zurich', 'Montréal': 'Montreal', 'Québec': 'Quebec City', 'Hannover': 'Hanover',
+RENAME = {'Petaẖ Tiqva': 'Petah Tikva', 'Köln': 'Cologne', 'Gent': 'Ghent', 'Sevilla': 'Seville', 'Luzern': 'Lucerne', 'Århus': 'Aarhus', 'Zürich': 'Zurich', 'Montréal': 'Montreal', 'Québec': 'Quebec City', 'Hannover': 'Hanover',
           'Lárisa': 'Larissa', 'Karpenísi': 'Karpenisi', 'Thessaloníki': 'Thessaloniki', 'Gasteiz / Vitoria': 'Vitoria-Gasteiz', 'Donostia / San Sebastián': 'San Sebastián', 'Santiago de Querétaro': 'Querétaro',
           'León de los Aldama': 'León', 'Victoria de Durango': 'Durango', 'Acapulco de Juárez': 'Acapulco', 'Halle (Saale)': 'Halle', 'Makkah': 'Mecca', 'Madinah': 'Medina', 'Nizhniy Novgorod': 'Nizhny Novgorod',
           'New York City': 'New York', 'İzmir': 'Izmir', 'Ludwigshafen am Rhein': 'Ludwigshafen', 'Al Fallujah': 'Fallujah', 'Xi’an': "Xi'an"}
@@ -76,13 +78,15 @@ GENERIC = re.compile(r'\b(lounge|chillout|chill|trance|techno|house|edm|electron
 FREQ = re.compile(r'\b\d{2,3}[.,]\d\b|\b(fm|am)\b', re.I)
 
 MIDDLE = json.load(open('centroids.json'))  # the directory puts a station with no address on this point, one per country
+was = {r['id']: r['why'] for r in json.load(open('probe.json'))}
 seen, groups, drop = set(), collections.defaultdict(list), collections.Counter()
 for s in raw:
     cc, u = s['countrycode'], s['url_resolved'] or ''
     if s['hls'] or not u.startswith('https'):
         drop['hls/http'] += 1
         continue
-    if any(b in u for b in BANNED):
+    ok = any(a in u for a in ALLOWED)
+    if not ok and (cc == 'GB' or any(b in u for b in BANNED)):
         drop['banned'] += 1
         continue
     if cc not in info or info[cc]['num'] not in poly:
@@ -97,11 +101,15 @@ for s in raw:
         continue
     seen.add(key)
     la, lo = s['geo_lat'], s['geo_long']
-    if not poly[info[cc]['num']].contains(Point(lo, la)):
+    placed = la is not None
+    if not placed and not ok and s['stationuuid'] not in was and (ON.get(cc, 0) > 8 or not s['homepage']):  # these only fill short countries, and build.py wants the local language heard on them
+        drop['no place, not needed'] += 1
+        continue
+    if placed and not poly[info[cc]['num']].contains(Point(lo, la)):
         drop['outside its country'] += 1
         continue
     best, mid = None, MIDDLE.get(cc, [99, 999])
-    for n, a, b, pop, gid in [] if abs(la - mid[0]) + abs(lo - mid[1]) < .02 else cities[cc]:
+    for n, a, b, pop, gid in [] if not placed or abs(la - mid[0]) + abs(lo - mid[1]) < .02 else cities[cc]:
         if abs(a - la) > .5:
             continue
         d = km(la, lo, a, b)
@@ -111,17 +119,17 @@ for s in raw:
                 best = (w, n, a, b, pop, gid)
     # no English: nothing listed as English, nothing unlisted from a country that speaks it first, no US at all
     lang = (s['language'] or '').lower()
-    if 'english' in lang or cc == 'US' or (info[cc]['en'] and not lang):
+    if not ok and ('english' in lang or cc == 'US' or (info[cc]['en'] and not lang)):
         drop['English'] += 1
         continue
     tags, name = (s['tags'] or '').lower(), s['name'].strip()
     sc = (math.log10(max(s['votes'], 0) + 1) + .5 * bool(lang) + 1.2 * bool(LOCAL.search(tags)) + 1.0 * bool(FREQ.search(name))
           - 1.6 * bool(GENERIC.search(tags + ' ' + name.lower())))
-    groups[cc].append(dict(id=s['stationuuid'], name=name, url=u, home=s['homepage'], lang=s['language'], sc=sc, cc=cc,
+    groups[cc].append(dict(id=s['stationuuid'], name=name, url=u, home=s['homepage'], lang=s['language'], sc=sc, cc=cc, placed=placed,
                            city=best[1] if best else '', at=[round(best[3], 2), round(best[2], 2)] if best else []))
 print(drop)
 
-out, was = [], {r['id']: r['why'] for r in json.load(open('probe.json'))}
+out = []
 for cc, L in groups.items():
     L.sort(key=lambda s: -s['sc'])
     dom, room = set(), 24 - sum(was.get(s['id']) == 'ok' for s in L)  # try new ones until a country has about 24

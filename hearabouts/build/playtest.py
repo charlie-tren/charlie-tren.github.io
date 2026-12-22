@@ -1,4 +1,5 @@
 """Plays the game end to end in real Chrome. Usage: python playtest.py <screenshot dir>"""
+import collections
 import json, re, struct, sys, time
 from pathlib import Path
 from PIL import Image
@@ -200,10 +201,16 @@ with sync_playwright() as pw:
     flat = [c for d in days for c in d]
     check('five different countries every day', all(len({c[1] for c in d}) == 5 for d in days))
     print('a year of dailies uses', len({c[1] for c in flat}), 'countries and', len({u for c in flat for u in c[3]}), 'stations')
-    check('never three from one continent', all(max(sum(x[2] == c[2] for x in d) for c in d) <= 2 for d in days))
+    towns = {q['cc']: len({o[5] or o[1] for o in q['on']}) for q in json.load(open(Path(__file__).resolve().parent.parent / 'data/stations.json', encoding='utf-8'))}
+    dials = p.evaluate("Array.from({ length: 200 }, (_, i) => __game.five('d' + i)).flat().map(c => [c.cc, c.on.slice(0, 3).map(o => o[5] || o[1])])")
+    twice = [d for d in dials if towns[d[0]] >= 3 and len(set(d[1])) < 3]
+    check('no two stations from one city when there are others', not twice, twice[:3])
+    check('two continents or more every day', all(len({c[2] for c in d}) >= 2 for d in days), collections.Counter(len({c[2] for c in d}) for d in days))
     check('first station is in the local language', all(c[4] or c[1] == 'GB' for c in flat))
     dates = p.evaluate("""Array.from({ length: 364 }, (_, i) => { const d = new Date(2026, 11, 28 + i, 12), k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; return __game.five(k).map(c => c.cc); })""")
     check('every date has five countries', all(len(d) == 5 for d in dates))
+    often = collections.Counter(c for d in dates for c in d)
+    check('no country comes up over 2.5 times as often as the average', often.most_common(1)[0][1] < 2.5 * 1820 / len(often), (often.most_common(3), round(1820 / len(often))))
     check('no country twice in a week of dailies', all(len({c for d in dates[i:i + 7] for c in d}) == 35 for i in range(0, 364, 7)))
     was, here = {'2026-12-20': 'Montreal,Montevideo,Trbovlje,Minsk,Río Blanco', '2026-12-21': 'Rome,Bratislava,Buenos Aires,Phnom Penh,Panama City', '2026-12-22': 'Zurich,Moscow,Arequipa,Mérida,Bogotá'}, {q['city'] for q in P}
     p.evaluate("location.hash = '#1221-4321'")  # an old link is what fetches the cities

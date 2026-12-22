@@ -31,6 +31,7 @@ for r in json.load(open('probe.json')):
 
 
 def choose(cc, L):
+    L = [x for x in L if x[0].get('placed', True) or local(x[0]) > .3 or cc in KEEP]
     L = sorted(L, key=lambda x: -x[0]['sc'] - .5 * x[1]['cors'] - 4 * local(x[0]))
     real = [x for x in L if local(x[0])]  # ones never heard in the local language only fill a short list
     L = (real + [x for x in L if not local(x[0])][:max(0, 8 - len(real))])[:MOST]
@@ -38,7 +39,7 @@ def choose(cc, L):
 
 
 if '--unchecked' in sys.argv:
-    todo = [dict(cc=cc, city=s['city'], on=[[s['name'], s['url']]]) for cc, L in by.items() for s, _ in choose(cc, L) if s['url'] not in clean]
+    todo = [dict(cc=cc, city=s['city'], on=[[s['name'], s['url']]]) for cc, L in by.items() if len(L) >= 3 for s, _ in L if s['url'] not in clean and (s['id'] not in heard or s in [x for x, _ in choose(cc, L)])]  # ones never heard go too: that run also names the language
     json.dump(todo, open('unchecked.json', 'w', encoding='utf-8'), ensure_ascii=False)
     sys.exit(f'{len(todo)} to check in {len({s["cc"] for s in todo})} countries')
 

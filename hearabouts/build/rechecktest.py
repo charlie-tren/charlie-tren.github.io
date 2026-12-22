@@ -24,4 +24,6 @@ new, m, _ = prune([dict(one[0], cc='GB')], M('a'), dead('a'))
 assert names(new[0]) == 'bcd', 'unless it is one Charlie keeps'
 new, m, _ = prune(P(), {}, dead(), ['x/a'])
 assert names(new[0]) == 'bcd', 'a banned station goes at once, however well it plays'
+new, m, _ = prune(P(), {}, dead(), ['x/a', 'x/b'], ['x/a'])
+assert names(new[0]) == 'acd', 'unless it is on the allowed list'
 print('ALL PASS')

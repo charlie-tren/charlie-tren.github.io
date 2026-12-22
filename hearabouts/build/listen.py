@@ -24,7 +24,7 @@ def share(clips, cc):
 
 def load():
     h = json.load(open('heard.json')) if os.path.exists('heard.json') else {}
-    return {k: v if v and isinstance(v[0], list) else [v] for k, v in h.items()}
+    return {k: v if isinstance(v[0], list) else [v] for k, v in h.items() if v}
 
 
 def clip(s):

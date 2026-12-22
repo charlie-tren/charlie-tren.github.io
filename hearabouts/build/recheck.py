@@ -7,16 +7,17 @@ from probe import probe
 B = Path(__file__).parent
 STATIONS, MISSES = B.parent / 'data' / 'stations.json', B / 'misses.json'
 BANNED = [l.split('#')[0].strip() for l in (B / 'banned.txt').read_text(encoding='utf-8').splitlines() if l.split('#')[0].strip()]
+ALLOWED = [l.split('#')[0].strip() for l in (B / 'allowed.txt').read_text(encoding='utf-8').splitlines() if l.split('#')[0].strip()]
 MOST = .25  # more than this failing at once is our own connection, not the stations
 KEEP = {'GB'}  # stays without a station in the local language
 
 
-def prune(lands, misses, ok, banned=()):
+def prune(lands, misses, ok, banned=(), allowed=()):
     """ok: url -> True, False or None when the station will not answer a server but may answer a player."""
     out, log = [], []
     misses = {o[1]: misses.get(o[1], 0) + 1 for p in lands for o in p['on'] if ok(o[1]) is False}
     for p in lands:
-        gone = [o for o in p['on'] if misses.get(o[1], 0) >= 2 or any(b in o[1] for b in banned)]
+        gone = [o for o in p['on'] if misses.get(o[1], 0) >= 2 or any(b in o[1] for b in banned) and not any(a in o[1] for a in allowed)]
         on = [o for o in p['on'] if o not in gone]
         log += [f"{p['name']}: lost {o[0]}" for o in gone]
         if len(on) < 3 or (p['cc'] not in KEEP and not any(o[4] for o in on)):
@@ -44,7 +45,7 @@ if __name__ == '__main__':
     print(len(on), 'stations', dict(collections.Counter(got[u] for u in on).most_common()), f'{share:.0%} failing')
     if share > MOST:
         sys.exit('::error::too many failing at once, nothing changed')
-    new, misses, log = prune(lands, misses, answer.get, BANNED)
+    new, misses, log = prune(lands, misses, answer.get, BANNED, ALLOWED)
     print('\n'.join(log) or 'nothing to take out')
     print(len(lands), '->', len(new), 'countries;', len(misses), 'missed once')
     if '--dry' not in sys.argv:

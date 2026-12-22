@@ -2,6 +2,7 @@
 # Tested from the US on 22/12/2026 with adcheck.py: an American ad was heard, or two listeners got different sound in two rounds or more.
 
 # hosts that put in ads for the country the listener is in
+streamguys1.com
 bauermedia.  # Bauer
 sharp-stream.com  # Bauer Nordics, BFBS
 mdstrm.com  # Mediastream
@@ -9,6 +10,13 @@ centrocibernetico.com
 stream.laut.fm
 mp3.ffh.de
 tunein-ondemand.
+
+streamtheworld.com  # some of its stations put in ads, so all are out
+streamabc.net  # some of its stations put in ads, so all are out
+mediainbox.net  # some of its stations put in ads, so all are out
+fluidstream.eu  # some of its stations put in ads, so all are out
+live24.gr  # some of its stations put in ads, so all are out
+hostingradio.ru  # some of its stations put in ads, so all are out
 
 # single stations
 cast.egofm.de/egofmbw.mp3  # egoFM (BW), Stuttgart
@@ -33,6 +41,11 @@ stream.streambase.ch/radio24/mp3-192/direct/  # Radio 24, Zurich
 streams.fluxfm.de/indiedisco/mp3-320/streams.fluxfm.de/  # FluxFM - Indie Disco, Berlin
 
 rr-detskijkanal.hostingradio.ru/detskijkanal96.aacp  # Детский Канал - Русское Радио, RU
+
+kissfm-atunwadigital.streamguys1.com/kissfm  # KISS FM 102.3, RW
+mmg.streamguys1.com/AsempaFM-mp3  # Asempa Fm, GH
+radiosimba-atunwadigital.streamguys1.com/radiosimba  # Radio Simba, UG
+stream.rcs.revma.com/5k0z5ssbv4uvv  # THR Gegar, MY
 
 # not from the country they were listed in, in English, or not playable there
 streaming.radio.co/sd48fd711d  # LDP Radio is British, not Cambodian
@@ -85,3 +98,100 @@ uk5.internet-radio.com/proxy/mmr?mp=/stream  # Moon Mission, JP
 video1.getstreamhosting.com:8340/stream  # SMOOTH FM, SR
 vm65162.streamerr.co/listen/mirchi/radio.mp3  # Mirchi FM, ZA
 wuga-ice.streamguys1.com/live-mp3  # WUGA, GE
+01.solumedia.com.ar:8352/stream  # FM Buenos Aires, UY
+cp-1.owh.radio.br/listen/owh_s35225/radio-mp3  # 76,8 OCEANO PACIFICO, PT
+cuba.radioantennaweb.com/havana  # Antenna Web Havana, CU
+listen.radioking.com/radio/103396/stream/142219  # yalnizfm.com, AZ
+listen.radioking.com/radio/397789/stream/449770  # Afrobeat international, CI
+listen.radioking.com/radio/709946/stream/775490  # Airadio.wolrd, SK
+online.radiodifusion.net:8028/stream  # Top Latino Radio, PE
+playerservices.streamtheworld.com/api/livestream-redirect/VIRGIN_RADIO_SC  # Albtimes Radio, AL
+s5.radio.co/s5f6124412/listen  # Radio Jugoslavija, SI
+solid55.streamupsolutions.com/proxy/jtnpkssu/stream  # Radio Put Srece, SI
+stream.bigfm.de/jokefm/mp3-128/jokefm  # JOKE FM, LU
+stream.radiogbg.se:8050/relay  # Radio Gbg ZABAVNA, SE
+stream.radiogbg.se:8050/relay2  # Radio Gbg NARODNA, SE
+stream.radiogbg.se:8050/relay3  # Radio Gbg LAGANINI, SE
+stream.radiolatinamerika.no/latam_hq  # Radio Latin-Amerika, NO
+stream.zeno.fm/tghzpiblktzvv  # freefm.lk - Korea South Sinhala Radio, KR
+streaming.coollective.nl:8443/UbuntuFMafrica  # UbuntuFM Africa, ZA
+streams.radio.co/s790fe269d/listen  # Thuthi FM, NO
+tinyurl.com/Antenna-Web-Tokyo  # Antenna Web Tokyo, JP
+www.rtvpendimi.com:8020/stream  # Pendimi Kanali 2, AL
+replaynewsfi.ice.infomaniak.ch/replaynewsfi-128.mp3  # FI REPLAY NEWS - Suomi
+ic2326.c1261.fastserv.com/rm128  # IR Radio Mojdeh - Iranian Farsi/Persian Christian mus
+s2.radio.co/sbe3f44c5d/listen  # IR Radio Mokashefeh
+listen.radioking.com/radio/526993/stream/585379  # IR Radio ZZA (Zan Zendegi Azadi)
+stream.zeno.fm/v5kxmagseg0uv  # IR go
+free.rcast.net/230792  # IR Radio Faaz
+s2.radio.co/s830691c74/listen  # IR Radio Mojahed - رادیو مجاهد
+stream.zeno.fm/jl8n7thgcdftv  # IR Radio Simorgh
+rdtk.out.airtime.pro/rdtk_a  # LT Радио RDTK
+s10.webradio-hosting.com/proxy/fredradiolt/stream  # LT Fred Film Radio-24 lietuvių kalba
+radio.universalhealthradio.org/uhr-bn.mp3  # BD Universal Health Radio (বাংলা)
+qurango.net/radio/fares_abbad  # TN الشيخ فارس عباد
+radio.universalhealthradio.org/uhr-ur.mp3  # PK Universal Health Radio (اردو)
+s10.webradio-hosting.com/proxy/fredradiosk/stream  # SK Fred Film Radio-25 Slovenčina
+radio.mp3islam.com/listen/sudais/radio.mp3  # KW Quran Radio راديو القرآن - Abdulrahman Alsudais - 
+listen.radioking.com/radio/280804/stream/451810  # KW moja
+serverkw.quran-uni.com:8068/;  # KW Quran Recitation by Sheikh Faris `Abbad
+serverkw.quran-uni.com:8318/;  # KW Sunan Abu Dawud 10 - 23
+stream.zeno.fm/fvrx47wpg0quv  # NP Radio Audio
+radio.universalhealthradio.org/uhr-ne.mp3  # NP Universal Health Radio (नेपाली)
+stream.zeno.fm/mxvhs9rxcfhvv  # CR Radio Cristiana Costa Rica
+stream.zeno.fm/zv3e5wykprhvv.mp3  # MA Fayroz
+streamer.radio.co/s34b5469e0/listen  # GE Radio Amra
+icecast-rian.cdnvideo.ru/voicesuh  # GE Арадио Sputnik Аҧсны
+tinyurl.com/AntennaWebMaputo  # MZ Antenna Web Maputo
+stream.zeno.fm/z6hdhgcpq18uv  # PY Reggaeton Exitos de Hoy
+stream.zeno.fm/k1o5gpvancntv  # JO Fyrozzzz
+s10.webradio-hosting.com/proxy/fredradiocn/stream  # CN Fred Film Radio(中文)
+replaynewszh.ice.infomaniak.ch/replaynewszh-128.mp3  # CN REPLAY NEWS - 中文 每5分钟播报一次新闻的电台
+radio.universalhealthradio.org/uhr-zh.mp3  # CN Universal Health Radio (中文)
+ly729.out.airtime.pro/ly729_b  # CN Radio Liangyou Tongxing Channel
+replaynewsse.ice.infomaniak.ch/replaynewsse-128.mp3  # SE REPLAY NEWS - Svenska
+stream.zeno.fm/fpasc3up26ptv  # SA Maura ✨ ( AR )
+s10.webradio-hosting.com/proxy/fredradioar/stream  # SA Fred Film Radio(لغة عربية)
+radio.universalhealthradio.org/uhr-ar.mp3  # SA Universal Health Radio (العربية)
+base44.app/api/apps/6a1fdf6444e437e5f3a701be/files/mp/public/6a1fdf6444e437e5f3a701be/cee738f00_WithoutLoveWhatsLife_.mp3  # SA Jeddah
+stream.zeno.fm/2ajykhn6m8hvv  # CU CVCradio-online
+stream.zeno.fm/f2fzx88xcfhvv  # CU Radio Cristiana Cuba
+s10.webradio-hosting.com/proxy/fredradiojp/stream  # JP Fred Film Radio(日本語)
+replaynewsja.ice.infomaniak.ch/replaynewsja-128.mp3  # JP REPLAY NEWS - 日本語 5分ごとのニュースラジオ
+stream.zeno.fm/qpn8mkt8c4duv  # JP Anime Para Ti
+stream.zenolive.com/xwa8ckz7mzzuv.aac  # JP Animenfo
+antares.dribbcast.com/proxy/jpop?mp=/s  # JP Big B Radio #JPOP
+miku.fm/listen/miku/mp3-320  # JP Miku Radio
+sp0.redeaudio.com/8084/stream  # LU Antena Mais
+s10.webradio-hosting.com/proxy/fredradiois/stream  # IS Fred Film Radio-26 Íslenska
+2.mystreaming.net/uber/bollywoodmix/icecast.audio  # AE Tinder radio bollywood
+streaming.exclusive.radio/er/kraftwerk/icecast.audio  # AE Exclusiv Kraftwerk
+streams.svetilo.online/listen/svetilo.online/radio.mp3  # KZ SVETILO.ONLINE - духовно - осознанное
+vm65162.streamerr.co/listen/ultracol_/radio.mp3  # ZA ultracol FM
+broadcast.shoutstream.co.uk/stream/8112  # SY Al Karma FM
+stream.zeno.fm/sb6wmu58938uv  # SY Middle East Agape Radio - صوت المحبة الشرق الأوسط
+replaynewsvi.ice.infomaniak.ch/replaynewsve-128.mp3  # VN REPLAY NEWS - Tiếng Việt   Radio tin tức mỗi 5 phú
+a11.asurahosting.com:6750/radio.mp3  # VN Cherry Radio - NHẠC TRỮ TÌNH 24/7
+livestream.rvasia.org:8443/Vietnamese.mp3  # VN RVA Vietnamese
+s10.webradio-hosting.com/proxy/fredradiokr/stream  # KR Fred Film Radio(한국어)
+replaynewskr.ice.infomaniak.ch/replaynewskr-128.mp3  # KR REPLAY NEWS - 한국어   5분마다 뉴스 라디오
+s5.radio.co/s0a9796fe3/listen  # KR K-RADIO
+listen.moe/kpop/fallback  # KR Listen.moe Kpop (MP3)
+092007.xyz/radio/soshisubs  # KR Soshi-Subs
+radio.themaestroradio.com/listen/maestro_korea/radio.mp3  # KR The Maestro Radio – Korea
+listen.nobexradio.com/station_akalsoundsanctuary?ref=radiobrowser  # KR Akal Sound Sanctuary Radio (432Hz)
+rfiswahili96k.ice.infomaniak.ch/rfiswahili-96k.mp3  # UG RFI Kiswahili
+replaynewssw.ice.infomaniak.ch/replaynewssw-128.mp3  # KE REPLAY NEWS - Kiswahili
+radio.universalhealthradio.org/uhr-sw.mp3  # KE Universal Health Radio (Kiswahili)
+radio.universalhealthradio.org/uhr-yue.mp3  # HK Universal Health Radio (粵語)
+stream.zeno.fm/2uvcyzjw38ivv  # HK ZENO FM 良友同行频道
+c25.radioboss.fm:8334/stream  # HK 良友电台友音乐频道
+live.talkonly.net:8443/talkonly.mp3  # HK 講台Talkonly
+das-edge14-live365-dal02.cdnstream.com/a57743_2  # HK 華語 HITS
+stream.rcs.revma.com/7x3gv2y4bshvv  # MY AFO Radio Chinese, same broadcaster as THR Gegar
+stream.rcs.revma.com/9ykdmcawe1bwv  # MY CITYPlus FM, same broadcaster as THR Gegar
+stream.rcs.revma.com/qp0xrd9mtd3vv  # MY Eight无限 FM, same broadcaster as THR Gegar
+n06.rcs.revma.com/1ut6qwtbv4uvv  # MY Raaga, same broadcaster as THR Gegar
+stream.rcs.revma.com/gs7xxfmbv4uvv  # MY ERA FM, same broadcaster as THR Gegar
+replaynews  # one news service listed under many countries
+fredradio  # one film festival station listed under many countries

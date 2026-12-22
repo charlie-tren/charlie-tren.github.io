@@ -304,12 +304,14 @@ function hash(s) { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.ch
 /* three stations for the dial and the rest as spares, in an order the seed decides; the first is one heard in the local language */
 function deal(L, seed) {
   const on = [...L.on].sort((a, b) => hash(seed + a[1]) - hash(seed + b[1])), k = on.findIndex(o => o[4]); if (k > 0) on.unshift(...on.splice(k, 1));
+  const had = new Set(), again = on.filter(o => o[5] && (had.has(o[5]) || !had.add(o[5]))); on.sort((a, b) => again.includes(a) - again.includes(b)); // a second station from a city waits behind the other cities
   return { ...L, on: [...on.slice(0, SLOTS).sort((a, b) => b[4] - a[4]), ...on.slice(SLOTS, SLOTS + 4)] };
 }
-/* each country draws its own number, so adding or losing one does not reshuffle the day; no more than two from a continent */
+/* each country draws its own number, so adding or losing one does not reshuffle the day; the continents fall as they may, but never all five from one */
 function draw(seed, skip) {
-  const per = {}, order = lands.map(L => [-Math.log(hash(seed + L.cc) || 1e-9) / L.people ** .15, L]).sort((a, b) => a[0] - b[0]).map(o => o[1]);
-  return order.filter(L => !skip?.has(L.cc) && (per[L.cont] ?? 0) < 2 && (per[L.cont] = (per[L.cont] ?? 0) + 1)).slice(0, ROUNDS).map(L => deal(L, seed));
+  const order = lands.filter(L => !skip?.has(L.cc)).map(L => [-Math.log(hash(seed + L.cc) || 1e-9) / L.people ** .15, L]).sort((a, b) => a[0] - b[0]).map(o => o[1]), out = order.slice(0, ROUNDS);
+  if (out.every(L => L.cont === out[0].cont)) out[ROUNDS - 1] = order.find(L => L.cont !== out[0].cont) ?? out[ROUNDS - 1];
+  return out.map(L => deal(L, seed));
 }
 /* no country twice in the daily between Monday and Sunday */
 const FRESH = "2026-12-23";
