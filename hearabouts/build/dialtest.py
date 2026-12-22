@@ -30,9 +30,9 @@ with sync_playwright() as pw:
         return p
 
     p = start()
-    P = p.evaluate("fetch('data/places.json').then(r => r.json())")
-    few = [c['city'] for c in P if len(c['on']) < 3]
-    check('three stations in every city', not few, f'{len(few)} short')
+    P = p.evaluate("fetch('data/stations.json').then(r => r.json())")
+    few = [c['name'] for c in P if len(c['on']) < 3]
+    check('three stations in every country', not few, f'{len(few)} short')
     full = [c for c in P if len(c['on']) > 2 and all(o[3] for o in c['on'][:3])]
     p.evaluate("id => { location.hash = `#p=${Array(5).fill(id).join('.')}&s=1` }", full[0]['id'])
     p.wait_for_timeout(500)

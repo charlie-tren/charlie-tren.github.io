@@ -66,8 +66,11 @@ if __name__ == '__main__':
     with ThreadPoolExecutor(50) as ex:
         R = list(ex.map(test, S))
     from faster_whisper import WhisperModel
-    w = WhisperModel('base', compute_type='int8', cpu_threads=4)
+    w, ear = WhisperModel('base', compute_type='int8', cpu_threads=4), WhisperModel('small', compute_type='int8', cpu_threads=4)
     for r in R:
+        if len(r.get('b', [])) >= 8 * 16000:  # the same model as listen.py, for heard.json
+            lang, p, _ = ear.detect_language(r['b'].astype(np.float32) / 32768)
+            r['heard'] = [lang, round(float(p), 2)]
         for side in ('a', 'b'):
             x = r.pop(side, None)
             bad = [v for v in r.get('match', [])[:10] if v is not None and v < .5]

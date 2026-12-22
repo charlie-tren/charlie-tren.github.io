@@ -1,5 +1,6 @@
-"""candidates.json + probe.json -> ../data/{places,countries,labels}.json and ../flags/"""
-import collections, json
+"""candidates.json + probe.json -> ../data/{stations,countries,labels}.json and ../flags/
+--unchecked writes the stations adcheck.py still has to hear to unchecked.json instead."""
+import collections, json, sys
 from pathlib import Path
 import requests
 from shapely.geometry import mapping, shape
@@ -17,37 +18,29 @@ def dump(name, obj):
 
 
 C = {s['id']: s for s in json.load(open('candidates.json', encoding='utf-8'))}
+speed = json.load(open('speed.json'))  # ms from play to sound in Chrome, timed 20 at once, about double the real wait
+heard, clean = load(), set(json.load(open('checked.json')))  # checked: played from the US without an American ad
+KEEP, MOST = {'GB'}, 40  # Charlie keeps London, local language or not
+KNOWN = {l.split('  #')[0] for l in open('known.txt', encoding='utf-8') if l[0] != '#'}
+local = lambda s: 1 if s['url'].split('//')[1] in KNOWN else share(heard.get(s['id'], []), s['cc'])
 by = collections.defaultdict(list)
-speed = json.load(open('speed.json'))  # ms from play to sound in Chrome
-heard = load()
-KEEP = {('CH', 'Zürich'), ('CH', 'Zurich'), ('GB', 'London')}  # Charlie's picks, local language or not
-local = lambda s: share(heard.get(s['id'], []), s['cc'])  # English pop on a Spanish station reads as English, so this ranks and never drops
 for r in json.load(open('probe.json')):
     s = C.get(r['id'])
-    if s and r['why'] == 'ok' and 0 <= speed.get(r['id'], -1) <= 7500:  # timed 20 at once, about double the real wait
-        by[C[r['id']]['gid']].append((C[r['id']], r))
+    if s and r['why'] == 'ok' and 0 <= speed.get(r['id'], -1) <= 7500:
+        by[s['cc']].append((s, r))
 
-places, spare = [], dict(local=[], keep=[], more={})  # spare is what recheck.py replaces a dead station with
-for gid, L in by.items():
-    if len(L) < 3:  # three on the dial in every city, up to two more as spares
-        continue
-    if (L[0][0]['cc'], L[0][0]['city']) not in KEEP and not any(local(x[0]) >= .5 for x in L):  # nothing on air in the local language
-        continue
-    L.sort(key=lambda x: -x[0]['sc'] - .5 * x[1]['cors'] - 4 * local(x[0]))
-    rest = L[5:]
-    L = sorted(L[:3], key=lambda x: (local(x[0]) < .5, speed[x[0]['id']])) + L[3:5]  # local first, then the quickest to start
-    s = L[0][0]
-    row = lambda x, r: [x['name'][:60], x['url'], x['home'] if (x['home'] or '').startswith('http') else '', int(r['cors'])]
-    spare['local'] += [x['url'] for x, _ in L + rest if local(x) >= .5]
-    spare['keep'] += [gid] if (s['cc'], s['city']) in KEEP else []
-    if rest:
-        spare['more'][gid] = [row(*x) for x in rest]
-    places.append(dict(id=gid, city=pick.tidy(s['city'], s['cc']), cc=s['cc'], at=[round(s['lon'], 3), round(s['lat'], 3)],
-                       cont=info[s['cc']]['cont'], pop=s['pop'],
-                       on=[row(*x) for x in L]))
-places.sort(key=lambda p: (p['cc'], p['id']))
-dump('places.json', places)
-json.dump(spare, open('spare.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+
+def choose(cc, L):
+    L = sorted(L, key=lambda x: -x[0]['sc'] - .5 * x[1]['cors'] - 4 * local(x[0]))
+    real = [x for x in L if local(x[0])]  # ones never heard in the local language only fill a short list
+    L = (real + [x for x in L if not local(x[0])][:max(0, 8 - len(real))])[:MOST]
+    return L if len(L) >= 3 and (cc in KEEP or any(local(s) >= .5 for s, _ in L)) else []
+
+
+if '--unchecked' in sys.argv:
+    todo = [dict(cc=cc, city=s['city'], on=[[s['name'], s['url']]]) for cc, L in by.items() for s, _ in choose(cc, L) if s['url'] not in clean]
+    json.dump(todo, open('unchecked.json', 'w', encoding='utf-8'), ensure_ascii=False)
+    sys.exit(f'{len(todo)} to check in {len({s["cc"] for s in todo})} countries')
 
 feats, geoms = [], []
 for g in topo['objects']['countries']['geometries']:
@@ -93,6 +86,22 @@ for L in pick.cities.values():
             labels.append([n, round(lo, 2), round(la, 2), 3 if pop >= 3e6 else 4 if pop >= 8e5 else 5, -pop])
 dump('labels.json', labels)
 
+places = []
+for cc, L in by.items():
+    L = choose(cc, [x for x in L if x[0]['url'] in clean])
+    i = next((i for i, f in enumerate(feats) if f['cc'] == cc), None)
+    if not L or i is None:
+        continue
+    big = max(geoms[i].geoms, key=lambda g: g.area) if geoms[i].geom_type == 'MultiPolygon' else geoms[i]
+    c = big.centroid if big.contains(big.centroid) else big.representative_point()
+    wide = 2 * max(pick.km(c.y, c.x, y, x) for x, y in big.exterior.coords) / 111.2  # the mainland, in degrees of the globe
+    if wide < .3:  # Monaco: nobody could put a pin in it
+        continue
+    places.append(dict(id=cc, cc=cc, name=info[cc]['name'], cont=info[cc]['cont'], people=info[cc]['people'], at=[round(c.x, 2), round(c.y, 2)], wide=round(wide, 1),
+                       on=[[s['name'][:60], s['url'], s['home'] if (s['home'] or '').startswith('http') else '', int(r['cors']), int(local(s) >= .5), s['city'], s['at'] or None] for s, r in L]))
+places.sort(key=lambda p: p['cc'])
+dump('stations.json', places)
+
 flags, missing = OUT.parent / 'flags', []
 flags.mkdir(exist_ok=True)
 for cc in sorted({p['cc'] for p in places}):
@@ -105,7 +114,6 @@ for cc in sorted({p['cc'] for p in places}):
     else:
         missing.append(cc)
 
-print(len(places), 'cities', len({p['cc'] for p in places}), 'countries', sum(len(p['on']) for p in places), 'stations;',
-      'three-station cities', sum(len(p['on']) == 3 for p in places), '; no flag:', missing)
+print(len(places), 'countries', sum(len(p['on']) for p in places), 'stations; five or fewer:', [p['cc'] for p in places if len(p['on']) <= 5], '; no flag:', missing)
 print(collections.Counter(p['cont'] for p in places))
 print({f.name: f.stat().st_size // 1024 for f in OUT.iterdir()}, 'KB')

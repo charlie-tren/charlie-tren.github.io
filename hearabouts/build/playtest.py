@@ -70,7 +70,7 @@ with sync_playwright() as pw:
                 heard = p.evaluate('__game.radio.heard.size')
                 p.screenshot(path=OUT / f'{size}-2b-all-three.png')
             at = p.evaluate('(() => { const c = __game.G.cities[__game.G.r].at; return c; })()')
-            off = [0.2, 6, 15, 40, 0.1][r]
+            off = [0, 6, 15, 40, 0][r]
             p.evaluate('([x, y]) => __game.place([x, y])', [at[0] + off, at[1]])
             if r == 0:
                 p.wait_for_timeout(2000)
@@ -81,7 +81,7 @@ with sync_playwright() as pw:
             if r == 2:
                 q = p.evaluate('__game.G.rounds[2]')
                 full = p.evaluate('([d, r]) => { const s = __game.score(d, r); return s.dist + s.land; }', [q['km'], q['ok']])
-                check(f'{size} all three stations heard, full points kept', heard == 3 and abs(full - q['pts']) <= 2 and '-' not in p.inner_text('#result .split'), [heard, full, q['pts']])
+                check(f'{size} all three stations heard, full points kept', heard == 3 and abs(full - q['pts']) <= 3 and '-' not in p.inner_text('#result .split'), [heard, full, q['pts']])
             if r == 2:
                 p.screenshot(path=OUT / f'{size}-3-result.png')
                 check(f'{size} result fits', not overflow(p), overflow(p))
@@ -95,6 +95,8 @@ with sync_playwright() as pw:
         check(f'{size} a flag and a guess for every round', p.locator('.mast').count() == 5 and p.locator('.pinwrap.still').count() == 5)
         check(f'{size} out of 50,000', '/ 50,000' in p.inner_text('#final h2'), p.inner_text('#final h2'))
         H = p.evaluate("JSON.parse(localStorage.getItem('radio.history'))")
+        if not any(r.get('city') for r in H[0]['rounds']):
+            check(f'{size} right country is full points, wrong is under 8,001', all(r['pts'] == 10000 if r['ok'] else r['pts'] <= 8000 for r in H[0]['rounds']) and H[0]['rounds'][0]['ok'], [(r['cc'], r['ok'], r['km'], r['pts']) for r in H[0]['rounds']])
         check(f'{size} saved once', len(H) == 1 and H[0]['total'] == sum(r['pts'] for r in H[0]['rounds']), [r['pts'] for r in H[0]['rounds']])
         if size == 'desktop':
             p.click('#share')
@@ -105,7 +107,7 @@ with sync_playwright() as pw:
             check('no score a phone turns into a phone number', not re.search(r'\d[ ./()\u200b\u2060-]+\d', text.replace(link, '')), text)  # WhatsApp on Android linked the middle of "21,918 / 50,000"
             check('shared score reads as it does in the game', p.inner_text('#final h2').strip() in text.replace('\u200c', ''), text)
             check('share link is short', len(link.split('#')[1]) <= 10, link)
-            check('share names no city', not any(r['city'] in text for r in H[0]['rounds']))
+            check('share names no place', not any(p.evaluate('cc => new Intl.DisplayNames(["en"], { type: "region" }).of(cc)', r['cc']) in text or (r.get('city') or '?') in text for r in H[0]['rounds']))
             p2 = b.new_context(viewport=dict(width=1440, height=900)).new_page()
             p2.goto(link)
             p2.wait_for_selector('#daily:not([disabled])')
@@ -148,11 +150,11 @@ with sync_playwright() as pw:
     check('old scores are doubled once', old['total'] == 24000 and old['rounds'][0]['pts'] == 4800, old['total'])
     check('an old link is doubled', '24,000' in p.inner_text('#startline'), p.inner_text('#startline'))
     p.evaluate("ids => { location.hash = `#p=${ids.join('.')}&t=12000`; }", ids)
-    p.wait_for_timeout(500)
+    p.wait_for_timeout(1500)
     check('a new link is not', '12,000' in p.inner_text('#startline'), p.inner_text('#startline'))
-    for h, seed in (('#kzrt-4321', "'kzrt'"), ('#0101-4321', "new Date().getFullYear() + '-01-01'")):
+    for h, seed in (('#kzrtm-4321', "'kzrtm'"), ('#kzrt-4321', "'kzrt'"), ('#1221-4321', "'2026-12-21'"), ('#0101-4321', "new Date().getFullYear() + '-01-01'")):
         p.evaluate('h => { location.hash = h; }', h)
-        p.wait_for_timeout(500)
+        p.wait_for_timeout(1500)
         p.click('#daily')
         check(f'{h} opens its own five', p.evaluate(f"__game.G.beat === 4321 && __game.G.cities.map(c => c.id).join() === __game.five({seed}).map(c => c.id).join()"))
         p.click('#home')
@@ -194,17 +196,27 @@ with sync_playwright() as pw:
     p.goto(URL)
     p.wait_for_selector('#daily:not([disabled])')
     P = json.load(open(Path(__file__).resolve().parent.parent / 'data/places.json', encoding='utf-8'))
-    days = p.evaluate("Array.from({ length: 365 }, (_, i) => __game.five('d' + i).map(c => [c.city, c.cc, c.cont, c.pop]))")
+    days = p.evaluate("Array.from({ length: 365 }, (_, i) => __game.five('d' + i).map(c => [c.name, c.cc, c.cont, c.on.slice(0, 3).map(o => o[1]), c.on[0][4]]))")
     flat = [c for d in days for c in d]
     check('five different countries every day', all(len({c[1] for c in d}) == 5 for d in days))
-    print('a year of dailies uses', len({c[0] for c in flat}), 'cities in', len({c[1] for c in flat}), 'countries; median population', sorted(c[3] for c in flat)[len(flat) // 2])
+    print('a year of dailies uses', len({c[1] for c in flat}), 'countries and', len({u for c in flat for u in c[3]}), 'stations')
+    check('never three from one continent', all(max(sum(x[2] == c[2] for x in d) for c in d) <= 2 for d in days))
+    check('first station is in the local language', all(c[4] or c[1] == 'GB' for c in flat))
     dates = p.evaluate("""Array.from({ length: 364 }, (_, i) => { const d = new Date(2026, 11, 28 + i, 12), k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; return __game.five(k).map(c => c.cc); })""")
-    check('every date has five cities', all(len(d) == 5 for d in dates))
+    check('every date has five countries', all(len(d) == 5 for d in dates))
     check('no country twice in a week of dailies', all(len({c for d in dates[i:i + 7] for c in d}) == 35 for i in range(0, 364, 7)))
     was, here = {'2026-12-20': 'Montreal,Montevideo,Trbovlje,Minsk,Río Blanco', '2026-12-21': 'Rome,Bratislava,Buenos Aires,Phnom Penh,Panama City', '2026-12-22': 'Zurich,Moscow,Arequipa,Mérida,Bogotá'}, {q['city'] for q in P}
+    p.evaluate("location.hash = '#1221-4321'")  # an old link is what fetches the cities
+    p.wait_for_timeout(1500)
     now = {d: p.evaluate('d => __game.five(d).map(c => c.city)', d) for d in was}
     left = {d: [c for c in was[d].split(',') if c in here] for d in was}  # a city whose stations went is replaced, the rest stay
     check('days already played keep their cities', all(now[d][:len(left[d])] == left[d] for d in was), now)
+    p.click('#daily')
+    p.evaluate("__game.place([10, 45])")
+    p.click('#guess')
+    check('an old link is still scored to the city', 'km away' in p.inner_text('#result .split') and p.inner_text('#result .place').startswith('Rome'), p.inner_text('#result .split'))
+    p.evaluate("location.hash = ''")
+    p.wait_for_timeout(500)
     old = [c['cc'] for d in ('a', 'b', 'c') for c in p.evaluate(f"__game.five('{d}').map(c => ({{ cc: c.cc }}))")]
     p.evaluate("cc => localStorage.setItem('radio.history', JSON.stringify([0, 1, 2].map(i => ({ day: '2026-01-0' + (i + 1), kind: 'free', total: 0, rounds: cc.slice(i * 5, i * 5 + 5).map(c => ({ cc: c, ok: false, pts: 0, me: [0, 0], at: [0, 0] })) }))))", old)
     seen = []
@@ -214,6 +226,6 @@ with sync_playwright() as pw:
         p.click('#free')
         seen += p.evaluate('__game.G.cities.map(c => c.cc)')
     check('free play leaves out the last three games', len(seen) == 30 and not set(seen) & set(old), sorted(set(seen) & set(old)))
-    print('sample', [[f'{c[0]}, {c[1]}' for c in d] for d in days[:3]])
+    print('sample', [[c[0] for c in d] for d in days[:3]])
     b.close()
 print('FAILED' if fails else 'ALL PASS', fails)

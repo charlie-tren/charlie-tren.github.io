@@ -28,7 +28,7 @@ SWEEP = '''() => {
     if ([...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 11.5) bad.push('small text ' + getComputedStyle(e).fontSize + ': ' + name(e)); }
   for (const e of all.filter(e => e.matches('button, a, input'))) { const r = box(e), s = inside(e), a = getComputedStyle(e, '::after'), pad = a.content !== 'none' && a.position === 'absolute' ? Math.max(0, -parseFloat(a.top) || 0) : 0;
     if (!e.closest('.names, .stations, p') && Math.min(r.width, r.height + 2 * pad) < 30) bad.push('hard to tap ' + Math.round(r.width) + 'x' + Math.round(r.height + 2 * pad) + ': ' + name(e));
-    const v = s ? box(s) : { top: 0, bottom: H }, y = r.top + r.height / 2, x = r.left + r.width / 2;
+    const v = s ? box(s) : { top: 0, bottom: H }, q = e.getClientRects()[0], y = q.top + q.height / 2, x = q.left + q.width / 2;
     if (y > v.top && y < v.bottom && !e.disabled) { const t = document.elementFromPoint(x, y); if (t && t !== e && !e.contains(t) && !t.contains(e)) bad.push('covered by ' + name(t) + ': ' + name(e)); }
     if (s && e.matches('.btns button') && (r.bottom > v.bottom + 1)) bad.push('button needs a scroll: ' + name(e)); }
   for (const e of all.filter(e => e.matches('button, .pill, .tiles div, #track li'))) { const g = document.createRange(); g.selectNodeContents(e); const t = g.getBoundingClientRect(), r = box(e); if (t.width && (t.left < r.left - .5 || t.right > r.right + .5)) bad.push('text spills out: ' + name(e)); }

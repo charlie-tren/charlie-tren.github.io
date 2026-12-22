@@ -41,8 +41,8 @@ def main():
     C = {s['id']: s for s in json.load(open('candidates.json', encoding='utf-8'))}
     speed, out = json.load(open('speed.json')), load()
     ok = [C[r['id']] for r in json.load(open('probe.json')) if r['why'] == 'ok' and r['id'] in C and 0 <= speed.get(r['id'], -1) <= 7500]
-    n = collections.Counter(s['gid'] for s in ok)
-    ok = [s for s in ok if n[s['gid']] >= 3]
+    n = collections.Counter(s['cc'] for s in ok)
+    ok = [s for s in ok if n[s['cc']] >= 3]
     model, t0 = WhisperModel('small', device='cpu', compute_type='int8', cpu_threads=10, local_files_only=True), time.time()
     for go in (1, 2, 3):
         todo = [s for s in ok if len(out.get(s['id'], [])) < go and not share(out.get(s['id'], []), s['cc'])]

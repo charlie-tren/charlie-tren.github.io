@@ -14,13 +14,13 @@ const store = {
   set(k, v) { try { localStorage.setItem("radio." + k, JSON.stringify(v)); } catch {} },
 };
 
-const [places, countries, labels] = await Promise.all(["places", "countries", "labels"].map(f => fetch(`data/${f}.json`).then(r => r.json())));
+const load = f => fetch(`data/${f}.json`).then(r => r.json());
+const [lands, countries, labels] = await Promise.all(["stations", "countries", "labels"].map(load));
 /* games saved before 21/12/2026 were out of 25,000 */
 if (store.get("scale", 1) < 2) {
   const twice = g => { g.rounds.forEach(r => { r.pts *= 2; }); if (g.total) g.total *= 2; return g; }, now = store.get("now", null);
   store.set("history", store.get("history", []).map(twice)); if (now) store.set("now", twice(now)); store.set("scale", 2);
 }
-const byId = new Map(places.map(p => [p.id, p]));
 const cname = new Map(countries.features.map(f => [f.properties.cc, f.properties.name]));
 
 /* ---------- geography ---------- */
@@ -55,6 +55,20 @@ function countryAt([x, y]) {
     if (f) return f.properties;
   }
   return null;
+}
+/* the nearest point of a country, for a pin outside it */
+function border(p, cc) {
+  const v = ([l, q]) => [Math.cos(q * rad) * Math.cos(l * rad), Math.cos(q * rad) * Math.sin(l * rad), Math.sin(q * rad)], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const P = v(p); let best = -2, at;
+  for (const f of countries.features) if (f.properties.cc === cc) for (const poly of f.polys) for (const ring of poly) for (let i = 1; i < ring.length; i++) {
+    const a = ring[i - 1], b = ring[i], n = Math.ceil(Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]), 1)); // a long edge follows its line of latitude, one degree at a time
+    for (let k = 0; k < n; k++) {
+      const s = [0, 1].map(m => a[m] + (b[m] - a[m]) * k / n), A = v(s), B = v([0, 1].map(m => a[m] + (b[m] - a[m]) * (k + 1) / n)), D = B.map((x, m) => x - A[m]);
+      const u = Math.max(0, Math.min(1, dot(P.map((x, m) => x - A[m]), D) / (dot(D, D) || 1))), Q = A.map((x, m) => x + D[m] * u), d = dot(P, Q) / Math.hypot(...Q);
+      if (d > best) { best = d; at = [Math.atan2(Q[1], Q[0]) / rad, Math.asin(Q[2] / Math.hypot(...Q)) / rad]; }
+    }
+  }
+  return at;
 }
 /* sine of the sun's height at a place is A*sin(lat) + B*cos(lat)*cos(lon - noon) */
 function sun(now = new Date()) {
@@ -119,15 +133,17 @@ const map = new ml.Map({
       dark: { type: "raster", tiles: now10("dark"), tileSize: 256, maxzoom: 8 },
       near: { type: "raster", tiles: now10("near"), tileSize: 256, maxzoom: 13, attribution: '<a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by EOX (modified Copernicus Sentinel data 2020)' },
       countries: { type: "geojson", data: countries }, labels: { type: "geojson", data: fc(labels.map(point)), generateId: true },
-      arcs: { type: "geojson", data: fc([]) }, truth: { type: "geojson", data: fc([]) },
+      arcs: { type: "geojson", data: fc([]) }, dots: { type: "geojson", data: fc([]) }, chosen: { type: "geojson", data: fc([]) }, truth: { type: "geojson", data: fc([]) },
     },
     layers: [
       { id: "sea", type: "background", paint: { "background-color": "#0b1a33" } },
       ...["sat", "dark"].map(s => ({ id: s, type: "raster", source: s, paint: { "raster-fade-duration": 150 } })),
       { id: "near", type: "raster", source: "near", minzoom: 5.5, paint: { "raster-fade-duration": 400, "raster-opacity": ["interpolate", ["linear"], ["zoom"], 6, 0, 7.5, 1] } },
+      { id: "chosen", type: "fill", source: "chosen", paint: { "fill-color": "#ff5a36", "fill-opacity": .4 } },
       { id: "truth", type: "fill", source: "truth", paint: { "fill-color": "#46e0a0", "fill-opacity": .35 } },
       { id: "lines", type: "line", source: "countries", paint: { "line-color": "#fff", "line-opacity": ["interpolate", ["linear"], ["zoom"], 6.5, .38, 8.5, 0], "line-width": ["interpolate", ["linear"], ["zoom"], 1, .6, 6, 1.6] } },
       { id: "arcs", type: "line", source: "arcs", layout: { "line-cap": "round" }, paint: { "line-color": "#fff", "line-width": 3, "line-dasharray": [.1, 2] } },
+      { id: "dots", type: "circle", source: "dots", paint: { "circle-radius": 5, "circle-color": "#46e0a0", "circle-stroke-color": "#05070d", "circle-stroke-width": 2 } },
       lbl(5, 5.4, 12), lbl(4, 4.3, 12.5), lbl(3, 3.4, 13), lbl(2, 3.6, 13), lbl(1, 2.5, grow), lbl(0, 0, grow),
     ],
   },
@@ -253,11 +269,11 @@ function dropped() {
   if (radio.heard.has(st) && !radio.again.has(st)) { radio.again.add(st); close(st[1]); return tune(radio.i); }  // one reconnect first
   radio.line = null; lose(st); presets();
   const alive = i => !radio.dead.has(radio.on[i]), next = [radio.i, radio.i + 1, radio.i + 2, radio.i - 1, radio.i - 2].find(i => radio.on[i] && alive(i));
-  if (next != null) { tune(next); say("Station dropped out, trying another"); } else swapCity();
+  if (next != null) { tune(next); say("Station dropped out, trying another"); } else swapCountry();
 }
-function swapCity() {
-  const used = new Set(G.cities.map(c => c.cc)), pool = places.filter(p => !used.has(p.cc));
-  G.cities[G.r] = pool[Math.floor(Math.random() * pool.length)]; openRound(); say("No stations working, new city");
+function swapCountry() {
+  const used = new Set(G.cities.map(c => c.cc)), pool = lands.filter(p => !used.has(p.cc));
+  G.cities[G.r] = deal(pool[Math.floor(Math.random() * pool.length)], word()); openRound(); say("No stations working, new country");
 }
 function presets() {
   $("presets").innerHTML = radio.on.map((o, i) => { const dead = radio.dead.has(o); return `<button type="button" data-i="${i}" style="left:${P[i] * 100}%" aria-pressed="${i === radio.i}" class="${dead ? "dead" : ""}" aria-label="Station ${i + 1}">${i + 1}</button>`; }).join("");
@@ -283,44 +299,60 @@ const cv = $("scope"), cx = cv.getContext("2d");
   radio.needle += (P[radio.i] - radio.needle) * .14; cx.globalAlpha = 1; cx.fillStyle = go; cx.fillRect(radio.needle * w - 1.5, 0, 3, h);
 })(0);
 
-/* ---------- picking the cities ---------- */
+/* ---------- picking the countries ---------- */
 function hash(s) { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return ((h ^ h >>> 16) >>> 0) / 4294967296; }
-const groups = [...places.reduce((m, p) => m.set(p.cc, [...(m.get(p.cc) ?? []), p]), new Map())];
-/* each country draws its own number, so adding or losing a city elsewhere does not reshuffle the day */
-function draw(seed, skip) {
-  const per = {}, out = [], order = groups.map(([cc, L]) => [-Math.log(hash(seed + cc) || 1e-9) / Math.sqrt(L.length), L]).sort((a, b) => a[0] - b[0]);
-  for (const [, L] of order) { const k = L[0].cont; if ((per[k] ?? 0) >= 2 || skip?.has(L[0].cc)) continue; per[k] = (per[k] ?? 0) + 1; const pull = p => -Math.log(hash(seed + p.id) || 1e-9) / (p.pop + 2e4) ** .5; out.push(L.reduce((a, b) => pull(a) < pull(b) ? a : b)); if (out.length === ROUNDS) break; }
-  return out;
+/* three stations for the dial and the rest as spares, in an order the seed decides; the first is one heard in the local language */
+function deal(L, seed) {
+  const on = [...L.on].sort((a, b) => hash(seed + a[1]) - hash(seed + b[1])), k = on.findIndex(o => o[4]); if (k > 0) on.unshift(...on.splice(k, 1));
+  return { ...L, on: [...on.slice(0, SLOTS).sort((a, b) => b[4] - a[4]), ...on.slice(SLOTS, SLOTS + 4)] };
 }
-/* no country twice in the daily between Monday and Sunday; days before this rule keep the cities they had */
+/* each country draws its own number, so adding or losing one does not reshuffle the day; no more than two from a continent */
+function draw(seed, skip) {
+  const per = {}, order = lands.map(L => [-Math.log(hash(seed + L.cc) || 1e-9) / L.people ** .15, L]).sort((a, b) => a[0] - b[0]).map(o => o[1]);
+  return order.filter(L => !skip?.has(L.cc) && (per[L.cont] ?? 0) < 2 && (per[L.cont] = (per[L.cont] ?? 0) + 1)).slice(0, ROUNDS).map(L => deal(L, seed));
+}
+/* no country twice in the daily between Monday and Sunday */
 const FRESH = "2026-12-23";
 function five(seed) {
-  if (!(seed >= FRESH && seed < "3")) return draw(seed);
-  const d = new Date(seed + "T12:00"), used = new Set(); d.setDate(d.getDate() - (d.getDay() + 6) % 7);
-  for (let day; (day = dayKey(d)) < seed; d.setDate(d.getDate() + 1)) draw(day, day < FRESH ? null : used).forEach(c => used.add(c.cc));
+  if (before(seed)) return oldFive(seed);
+  if (!/^\d{4}-/.test(seed)) return draw(seed);
+  const d = new Date(seed + "T12:00"), used = new Set(seed < "2026-12-28" ? ["IT", "SK", "AR", "PA", "TH", "CH", "RU", "PE", "MX", "CO"] : []); d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+  for (let day; (day = dayKey(d)) < seed; d.setDate(d.getDate() + 1)) if (day >= FRESH) draw(day, used).forEach(c => used.add(c.cc));
   return draw(seed, used);
 }
+/* games from before the switch to countries, a date or a four-letter seed, keep their cities */
+const before = seed => /^2026-/.test(seed) && seed < FRESH || /^[a-z]{4}$/.test(seed);
+let cities = null;
+const needCities = async () => { const h = location.hash; if (!cities && (dayKey() < FRESH || /^#[a-z]{4}-|^#p=\d/.test(h) || /^#\d{4}-/.test(h) && before(daySeed(h.slice(1, 5))))) cities = await load("places"); };
+function oldFive(seed) {
+  const per = {}, out = [], groups = [...(cities ?? []).reduce((m, p) => m.set(p.cc, [...(m.get(p.cc) ?? []), p]), new Map())];
+  const order = groups.map(([cc, L]) => [-Math.log(hash(seed + cc) || 1e-9) / Math.sqrt(L.length), L]).sort((a, b) => a[0] - b[0]);
+  for (const [, L] of order) { const k = L[0].cont; if ((per[k] ?? 0) >= 2) continue; per[k] = (per[k] ?? 0) + 1; const pull = p => -Math.log(hash(seed + p.id) || 1e-9) / (p.pop + 2e4) ** .5; out.push(L.reduce((a, b) => pull(a) < pull(b) ? a : b)); if (out.length === ROUNDS) break; }
+  return out;
+}
+const byId = (id, seed) => { const L = lands.find(l => l.id === id); return L ? deal(L, seed) : cities?.find(c => c.id === id); };
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const dayName = k => new Date(k + "T12:00").toLocaleDateString("en-AU", { day: "numeric", month: "short" });
 
-/* ---------- scoring: 8,000 for distance, 2,000 for the country ---------- */
+/* ---------- scoring: 10,000 for the country; outside it, 8,000 falling with the distance to its border ---------- */
 function score(d, right) { return { dist: Math.round(FOR_DISTANCE * Math.exp(-Math.max(0, d - 50) / 2000)), land: right ? FOR_COUNTRY : 0 }; }
 
 /* ---------- the game ---------- */
+const where = r => (r.city ? r.city + ", " : "") + cname.get(r.cc);
 let G = null, pin = null, masts = [];
-/* a short link is the seed and the score: #1221-21918 is the game of 21 December, #kzrt-21918 a free one */
+/* a short link is the seed and the score: #1223-21918 is the game of 23 December, #kzrtm-21918 a free one */
 const daySeed = md => { const d = new Date(); let y = d.getFullYear(); if (new Date(`${y}-${md.slice(0, 2)}-${md.slice(2)}T12:00`) - d > 2 * 864e5) y--; return `${y}-${md.slice(0, 2)}-${md.slice(2)}`; };
-const word = () => Array.from({ length: 4 }, () => "bcdfghjklmnpqrstvwxz"[Math.random() * 20 | 0]).join("");
-const link = () => { const q = location.hash.match(/^#(\d{4}|[a-z]{4})-(\d{1,5})$/); if (q) { const seed = q[1] > "9" ? q[1] : daySeed(q[1]); return { cities: five(seed), s: Math.min(+q[2], ROUNDS * FULL), seed }; }
-  const m = location.hash.match(/^#p=([\d.]+)&([st])=(\d{1,5})(?:&free)?$/); /* s is a link from when it was out of 25,000 */ if (!m) return null; const c = m[1].split(".").map(i => byId.get(i)); return c.length === ROUNDS && c.every(Boolean) ? { cities: c, s: Math.min(m[3] * (m[2] === "s" ? 2 : 1), ROUNDS * FULL) } : null; };
+const word = () => Array.from({ length: 5 }, () => "bcdfghjklmnpqrstvwxz"[Math.random() * 20 | 0]).join("");
+const link = () => { const q = location.hash.match(/^#(\d{4}|[a-z]{4,5})-(\d{1,5})$/); if (q) { const seed = q[1] > "9" ? q[1] : daySeed(q[1]); return { cities: five(seed), s: Math.min(+q[2], ROUNDS * FULL), seed }; }
+  const m = location.hash.match(/^#p=([\dA-Z.]+)&([st])=(\d{1,5})(?:&free)?$/); /* s is a link from when it was out of 25,000 */ if (!m) return null; const c = m[1].split(".").map(i => byId(i, m[1])); return c.length === ROUNDS && c.every(Boolean) ? { cities: c, s: Math.min(m[3] * (m[2] === "s" ? 2 : 1), ROUNDS * FULL) } : null; };
 const total = rs => rs.reduce((s, r) => s + r.pts, 0);
 function begin(kind, cities, beat, seed) {
   const keep = under(); spin(false); wake(); const day = dayKey(), saved = kind === "daily" && store.get("now", null);
   G = { kind, day, cities, r: 0, rounds: [], beat, seed: kind === "daily" ? day : seed };
-  if (saved?.day === day) { G.rounds = saved.rounds; G.cities = saved.ids.map(i => byId.get(i)).filter(Boolean).length === ROUNDS ? saved.ids.map(i => byId.get(i)) : cities; G.r = G.rounds.length; }
+  if (saved?.day === day) { G.rounds = saved.rounds; const had = saved.ids.map(i => byId(i, day)); if (had.every(Boolean)) G.cities = had; G.r = G.rounds.length; }
   openRound(keep);
 }
-function clearMap() { pin?.remove(); pin = null; masts.forEach(m => m.remove()); masts = []; for (const s of ["arcs", "truth"]) map.getSource(s).setData(fc([])); }
+function clearMap() { pin?.remove(); pin = null; masts.forEach(m => m.remove()); masts = []; for (const s of ["arcs", "truth", "dots", "chosen"]) map.getSource(s).setData(fc([])); }
 function openRound(size) {
   clearMap(); G.at = null; view("play"); track();
   radio.city = G.cities[G.r]; radio.on = radio.city.on.slice(0, SLOTS); radio.spare = radio.city.on.slice(SLOTS); for (const k of ["dead", "heard", "again"]) radio[k] = new Set(); radio.on.filter(o => lines.get(o[1])?.failed).forEach(lose); radio.needle = .02;
@@ -337,28 +369,28 @@ map.on("click", e => {
 function place(at) {
   G.at = at;
   if (!pin) { const el = document.createElement("div"); el.className = "pinwrap"; el.innerHTML = '<div class="pin"></div>'; pin = new ml.Marker({ element: el, anchor: "bottom", draggable: true, opacityWhenCovered: "0" }).setLngLat(at).addTo(map); pin.on("dragend", () => { const p = pin.getLngLat().wrap(); place([p.lng, p.lat]); }); }
-  pin.setLngLat(at); const c = countryAt(at); G.cc = c?.cc; $("guess").disabled = false; $("guess").textContent = c ? `Guess ${c.name}` : "Guess here";
+  pin.setLngLat(at); const c = countryAt(at); G.cc = c?.cc; map.getSource("chosen").setData(shapes(cc => cc && cc === c?.cc)); $("guess").disabled = false; $("guess").textContent = c ? `Guess ${c.name}` : "Guess here";
 }
 function mast(at, cc, still) { const el = document.createElement("div"); el.innerHTML = `<div class="mast${still ? " still" : ""}" style="background-image:url(flags/${cc.toLowerCase()}.svg)"></div>`; masts.push(new ml.Marker({ element: el, subpixelPositioning: true, opacityWhenCovered: "0" }).setLngLat(at).addTo(map)); }
 function guesspin(at) { const el = document.createElement("div"); el.className = "pinwrap still"; el.innerHTML = '<div class="pin"></div>'; masts.push(new ml.Marker({ element: el, anchor: "bottom", subpixelPositioning: true, opacityWhenCovered: "0" }).setLngLat(at).addTo(map)); }
 function guess() {
   if (!G?.at || document.body.dataset.view !== "play") return;
-  const c = G.cities[G.r], d = km(G.at, c.at), right = G.cc === c.cc, s = score(d, right), pts = s.dist + s.land;
+  const c = G.cities[G.r], right = G.cc === c.cc, to = c.city ? c.at : right ? null : border(G.at, c.cc), d = to ? km(G.at, to) : 0, s = score(d, right), pts = s.dist + s.land;
   G.rounds.push({ id: c.id, city: c.city, cc: c.cc, at: c.at, me: G.at.map(v => +v.toFixed(2)), km: Math.round(d), pts, ok: right });
   if (G.kind === "daily") store.set("now", { day: G.day, ids: G.cities.map(x => x.id), rounds: G.rounds });
   if (radio.line) keep([radio.line.url]); if (G.cities[G.r + 1]) warm(G.cities[G.r + 1]);
-  const last = G.rounds.length === ROUNDS, others = radio.on.map(o => o[2] ? `<a href="${esc(o[2])}" target="_blank" rel="noopener">${esc(o[0])}</a>` : esc(o[0]));
-  $("result").innerHTML = `<div class="res"><div class="place"><img src="flags/${c.cc.toLowerCase()}.svg" alt="">${esc(c.city)}, ${esc(cname.get(c.cc))}</div><div class="pts"><span id="count">0</span></div>
+  const last = G.rounds.length === ROUNDS, others = radio.on.map(o => (o[2] ? `<a href="${esc(o[2])}" target="_blank" rel="noopener">${esc(o[0])}</a>` : esc(o[0])) + (o[5] ? `<span> in ${esc(o[5])}</span>` : ""));
+  $("result").innerHTML = `<div class="res"><div class="place"><img src="flags/${c.cc.toLowerCase()}.svg" alt="">${esc(where(c))}</div><div class="pts"><span id="count">0</span></div>
     <div class="bar"><i></i><i></i></div>
-    <div class="split"><span><b>${n0(d)} km</b> away, ${n0(s.dist)} points</span><span><b>${right ? "Right country" : "Wrong country"}</b>, ${right ? `${n0(s.land)} bonus` : "no bonus"}</span></div></div>
-    <div class="foot"><p class="heard">Stations: ${others.join(", ")}</p><button id="next" class="go" type="button">${last ? "Final Score" : "Next City"}</button></div>`;
+    <div class="split">${c.city ? `<span><b>${n0(d)} km</b> away, ${n0(s.dist)} points</span><span><b>${right ? "Right country" : "Wrong country"}</b>, ${right ? `${n0(s.land)} bonus` : "no bonus"}</span>` : `<span><b>${right ? "Right country" : `${n0(d)} km`}</b>${right ? "" : " from the border"}</span>`}</div></div>
+    <div class="foot"><p class="heard">Stations: ${others.join(", ")}</p><button id="next" class="go" type="button">${last ? "Final Score" : c.city ? "Next City" : "Next Country"}</button></div>`;
   view("result"); track(); $("next").onclick = last ? finish : () => { G.r++; openRound(); };
   const bars = $("result").querySelectorAll(".bar i"); requestAnimationFrame(() => requestAnimationFrame(() => { bars[0].style.width = s.dist / FULL * 100 + "%"; bars[1].style.width = s.land / FULL * 100 + "%"; }));
   const t0 = performance.now(), ms = calm ? 1 : 1400; (function up(t) { const k = Math.min(1, Math.max(0, (t - t0) / ms)); if ($("count")) $("count").textContent = n0(pts * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(up); })(t0);
-  pin.setDraggable(false); mast(c.at, c.cc); const path = arc(G.at, c.at);
-  map.getSource("truth").setData(shapes(cc => cc === c.cc));
-  map.getSource("arcs").setData(fc([{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: path } }]));
-  const mid = path[32]; (refit = () => frame([((mid[0] + 540) % 360) - 180, mid[1]], .72, Math.max(6, d / R / rad)))();
+  pin.setDraggable(false); mast(c.at, c.cc); map.getSource("chosen").setData(fc([])); map.getSource("truth").setData(shapes(cc => cc === c.cc));
+  map.getSource("dots").setData(fc(c.city ? [] : radio.on.filter(o => o[6]).map(o => ({ type: "Feature", properties: {}, geometry: { type: "Point", coordinates: o[6] } }))));
+  if (to) map.getSource("arcs").setData(fc([{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: arc(G.at, to) } }]));
+  const mid = arc(G.at, c.at)[32], reach = c.city ? 0 : c.wide; (refit = () => frame([((mid[0] + 540) % 360) - 180, mid[1]], .72, Math.min(180, Math.max(6, km(G.at, c.at) / R / rad + reach))))();
   $("next").focus({ preventScroll: true });
 }
 function finish() {
@@ -372,7 +404,7 @@ function showFinal(rec, beat, past = []) {
   if (past.length) notes.push(rec.total > Math.max(...past) ? "Your best score so far" : `Your average is ${n0(past.reduce((a, b) => a + b) / past.length)}`);
   const s = streak(); if (rec.kind === "daily" && s > 1) notes.push(`${s} days in a row`);
   $("final").innerHTML = `<p class="date">${rec.kind === "daily" ? "Daily" : rec.kind === "free" ? "Free Play" : "Challenge"}, ${dayName(rec.day)}</p><h2>${n0(rec.total)} <small>/ ${n0(ROUNDS * FULL)}</small></h2>${notes.length ? `<p class="soft">${notes.join(". ")}</p>` : ""}
-    <div class="rows">${rec.rounds.map(r => `<div class="row"><img src="flags/${r.cc.toLowerCase()}.svg" alt=""><div><b>${esc(r.city)}, ${esc(cname.get(r.cc))}</b><span>${n0(r.km)} km away</span></div><strong>${n0(r.pts)}</strong></div>`).join("")}</div>
+    <div class="rows">${rec.rounds.map(r => `<div class="row"><img src="flags/${r.cc.toLowerCase()}.svg" alt=""><div><b>${esc(where(r))}</b><span>${r.ok && !r.city ? "Right country" : `${n0(r.km)} km away`}</span></div><strong>${n0(r.pts)}</strong></div>`).join("")}</div>
     <div class="btns"><button id="share" class="go" type="button">Share</button><button id="again" type="button">Free Play</button></div>`;
   $("share").onclick = () => share(rec); $("again").onclick = free;
   rec.rounds.forEach(r => mast(r.at, r.cc, true)); rec.rounds.forEach(r => guesspin(r.me));
@@ -407,9 +439,9 @@ function showHistory() {
   const H = store.get("history", []).map((h, i) => ({ ...h, i })).filter(h => h.kind === "daily"); under(); hush(); clearMap(); view("history"); setTimeout(() => { if (document.body.dataset.view === "history") { whole(); setTimeout(() => document.body.dataset.view === "history" && spin(true), 1500); } }, 0);
   if (!H.length) { $("history").innerHTML = '<h2>No daily games yet</h2><div class="btns" style="margin-top:16px"><button class="go" id="hgo" type="button">Play</button></div>'; $("hgo").onclick = home; return; }
   const T = H.map(h => h.total), tile = (v, l) => `<div><b>${v}</b>${l}</div>`;
-  lit(); const F = found(), per = Object.entries(CONT).map(([k, name]) => { const L = groups.filter(([, p]) => p[0].cont === k).map(([cc]) => cc); return [name, L.filter(cc => F.has(cc)).length, L.length]; }).filter(c => c[2]).sort((a, b) => b[2] - a[2]);
+  lit(); const F = found(), per = Object.entries(CONT).map(([k, name]) => { const L = lands.filter(l => l.cont === k).map(l => l.cc); return [name, L.filter(cc => F.has(cc)).length, L.length]; }).filter(c => c[2]).sort((a, b) => b[2] - a[2]);
   $("history").innerHTML = `<h2>Your Scores</h2><div class="tiles">${tile(H.length, "Played")}${tile(n0(T.reduce((a, b) => a + b) / T.length), "Average")}${tile(n0(Math.max(...T)), "Best")}${tile(streak(), "Streak")}</div>
-    <p class="found"><b>${per.reduce((s, c) => s + c[1], 0)}</b> of ${groups.length} countries found</p>
+    <p class="found"><b>${per.reduce((s, c) => s + c[1], 0)}</b> of ${lands.length} countries found</p>
     <ul class="conts">${per.map(([name, n, of]) => `<li>${name}<i style="--w:${n / of * 100}%"></i><span><b>${n}</b> of ${of}</span></li>`).join("")}</ul>
     ${T.length > 2 ? `<div class="spark" aria-hidden="true">${T.slice(-30).map(t => `<i style="height:${t / (ROUNDS * FULL) * 100}%"></i>`).join("")}</div>` : ""}
     <div>${H.map(h => `<button class="row" type="button" data-h="${h.i}"><div><b>${dayName(h.day)}</b></div><div class="mini">${h.rounds.map(r => `<i style="height:${r.pts / FULL * 100}%"></i>`).join("")}</div><strong>${n0(h.total)}</strong></button>`).reverse().slice(0, 60).join("")}</div>`;
@@ -426,13 +458,13 @@ function home() {
   hush(); clearMap(); lit(); ball.found = found(); roomAt = null; view("start"); const day = dayKey(), done = store.get("history", []).find(h => h.kind === "daily" && h.day === day), now = store.get("now", null), L = link(), s = streak();
   $("today").textContent = new Date().toLocaleDateString("en-AU", { weekday: "long", day: "numeric", month: "long" });
   $("streaks").textContent = s ? `${s}-day streak` : "";
-  const ids = five(day), same = L && L.cities.every((c, i) => c === ids[i]);
+  const ids = five(day), same = L && L.cities.every((c, i) => c.id === ids[i].id);
   $("startline").textContent = L && !(same && done) ? `Your friend got ${n0(L.s)}` : done ? `Today's score: ${n0(done.total)}` : "Where on Earth is this music playing?";
   const b = $("daily"); b.disabled = $("free").disabled = false;
   if (L && !(same && done)) { b.textContent = "Beat Their Score"; b.onclick = () => begin(same ? "daily" : "challenge", L.cities, L.s, L.seed); }
   else if (done) { b.textContent = "See Your Guesses"; b.onclick = () => { under(); spin(false); showFinal(done, same ? L.s : null); }; }
   else { b.textContent = now?.day === day && now.rounds.length ? "Continue" : "Play Today's Game"; b.onclick = () => begin("daily", ids); }
-  $("free").onclick = free; if (!done || L) warm(now?.day === day && !L ? byId.get(now.ids[now.rounds.length]) ?? ids[0] : (L?.cities ?? ids)[0]);
+  $("free").onclick = free; if (!done || L) warm(now?.day === day && !L ? byId(now.ids[now.rounds.length], day) ?? ids[0] : (L?.cities ?? ids)[0]);
   clearTimeout(idle); idle = setTimeout(() => document.body.dataset.view === "start" && keep([]), 60000); whole(undefined, 600);
 }
 
@@ -446,11 +478,11 @@ addEventListener("keydown", e => {
   if (e.key === "Enter" && G.at) { e.preventDefault(); guess(); }
   const i = +e.key - 1; if (radio.on[i]) pick(i);
 });
-addEventListener("hashchange", home);
+addEventListener("hashchange", async () => { await needCities(); home(); });
 let rz, refit; addEventListener("resize", () => { roomAt = null; clearTimeout(rz); rz = setTimeout(() => document.body.dataset.view === "result" ? refit() : whole(undefined, 200), 200); });
 
-await ready;
+await Promise.all([ready, needCities()]);
 document.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"); document.querySelector(".maplibregl-ctrl-attrib")?.removeAttribute("open");
 setInterval(() => ["dark", "near"].forEach(s => map.getSource(s).setTiles(now10(s))), 6e5);
 home();
-if (["localhost", "127.0.0.1"].includes(location.hostname)) window.__game = { map, ball, radio, lines, tune, five, score, km, countryAt, place, get G() { return G; } };
+if (["localhost", "127.0.0.1"].includes(location.hostname)) window.__game = { map, ball, radio, lines, tune, five, score, km, countryAt, border, place, get G() { return G; } };

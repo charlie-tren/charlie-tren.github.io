@@ -1,4 +1,4 @@
-"""raw.json (Radio Browser) -> candidates.json: local-sounding stations grouped by city."""
+"""raw.json (Radio Browser) -> candidates.json: local-sounding stations for each country."""
 import collections, json, math, re, unicodedata
 from urllib.parse import urlparse
 from shapely.geometry import shape, Point
@@ -75,6 +75,7 @@ LOCAL = re.compile(r'\b(news|talk|information|noticias|nachrichten|community|com
 GENERIC = re.compile(r'\b(lounge|chillout|chill|trance|techno|house|edm|electronic|[06789]0s|metal|jazz|smooth|christmas|workout|ambient|lofi|oldies|hits|dance|rock|classical|webradio|internet)\b')
 FREQ = re.compile(r'\b\d{2,3}[.,]\d\b|\b(fm|am)\b', re.I)
 
+MIDDLE = json.load(open('centroids.json'))  # the directory puts a station with no address on this point, one per country
 seen, groups, drop = set(), collections.defaultdict(list), collections.Counter()
 for s in raw:
     cc, u = s['countrycode'], s['url_resolved'] or ''
@@ -99,8 +100,8 @@ for s in raw:
     if not poly[info[cc]['num']].contains(Point(lo, la)):
         drop['outside its country'] += 1
         continue
-    best = None
-    for n, a, b, pop, gid in cities[cc]:
+    best, mid = None, MIDDLE.get(cc, [99, 999])
+    for n, a, b, pop, gid in [] if abs(la - mid[0]) + abs(lo - mid[1]) < .02 else cities[cc]:
         if abs(a - la) > .5:
             continue
         d = km(la, lo, a, b)
@@ -108,9 +109,6 @@ for s in raw:
             w = (pop + 1000) / (d + 6) ** 2
             if not best or w > best[0]:
                 best = (w, n, a, b, pop, gid)
-    if not best:
-        drop['no city within 30 km'] += 1
-        continue
     # no English: nothing listed as English, nothing unlisted from a country that speaks it first, no US at all
     lang = (s['language'] or '').lower()
     if 'english' in lang or cc == 'US' or (info[cc]['en'] and not lang):
@@ -119,29 +117,19 @@ for s in raw:
     tags, name = (s['tags'] or '').lower(), s['name'].strip()
     sc = (math.log10(max(s['votes'], 0) + 1) + .5 * bool(lang) + 1.2 * bool(LOCAL.search(tags)) + 1.0 * bool(FREQ.search(name))
           - 1.6 * bool(GENERIC.search(tags + ' ' + name.lower())))
-    groups[(cc, best[5])].append(dict(id=s['stationuuid'], name=name, url=u, home=s['homepage'], lang=s['language'],
-                                      sc=sc, city=best[1], lat=best[2], lon=best[3], pop=best[4]))
+    groups[cc].append(dict(id=s['stationuuid'], name=name, url=u, home=s['homepage'], lang=s['language'], sc=sc, cc=cc,
+                           city=best[1] if best else '', at=[round(best[3], 2), round(best[2], 2)] if best else []))
 print(drop)
 
-percc = collections.defaultdict(list)
-for (cc, gid), L in groups.items():
+out, was = [], {r['id']: r['why'] for r in json.load(open('probe.json'))}
+for cc, L in groups.items():
     L.sort(key=lambda s: -s['sc'])
-    keep, dom = [], set()
+    dom, room = set(), 24 - sum(was.get(s['id']) == 'ok' for s in L)  # try new ones until a country has about 24
     for s in L:
-        h = '.'.join(urlparse(s['home'] or s['url']).netloc.split('.')[-2:])
-        if h in dom:
-            continue
-        dom.add(h)
-        keep.append(s)
-        if len(keep) == 8:
-            break
-    if len(keep) >= 2:
-        percc[cc].append((gid, keep))
-
-out = []
-for cc, L in percc.items():
-    L.sort(key=lambda g: -(sum(s['sc'] for s in g[1][:3]) / 3 + math.log10(g[1][0]['pop'] + 1) * .5))
-    for gid, keep in L[:60 if cc == 'US' else 30]:
-        out += [dict(s, cc=cc, gid=gid) for s in keep]
+        h = '.'.join(urlparse(s['home']).netloc.split('.')[-2:]) if s['home'] else s['url']
+        if s['id'] in was or (h not in dom and room > 0):  # one new one from each broadcaster
+            room -= s['id'] not in was
+            dom.add(h)
+            out.append(s)
 json.dump(out, open('candidates.json', 'w', encoding='utf-8'), ensure_ascii=False)
-print(len(out), 'stations', len({s['gid'] for s in out}), 'cities', len(percc), 'countries')
+print(len(out), 'stations', len(groups), 'countries;', sum(s['id'] not in was for s in out), 'new')

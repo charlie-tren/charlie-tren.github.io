@@ -131,7 +131,7 @@ button.row strong{text-align:right}
   h1{line-height:0}#home{font-size:18px;gap:6px}#home img{width:22px}header .pill{padding:0 8px}header{gap:6px}
   .pill{min-height:34px;padding:0 11px;position:relative}.pill::after{content:"";position:absolute;inset:-5px 0}
   #track{left:12px;right:12px;top:60px;transform:none}#track li{flex:1;width:auto;height:32px;line-height:29px}
-  #vol{display:none}
+  #vol,.heard span{display:none}
   .maplibregl-ctrl-bottom-right{bottom:auto;top:98px}
   #radio,#result{bottom:10px;border-radius:20px}
   .card{padding:18px;border-radius:20px}
@@ -144,7 +144,7 @@ button.row strong{text-align:right}
 @media(max-width:900px) and (max-height:740px){#final{padding:14px 18px;max-height:70dvh}#final .row{padding:5px 0}#final .rows{margin:10px 0}}
 @media(prefers-reduced-motion:reduce){#live::before,.mast::before,.mast::after{animation:none}.mast::before,.mast::after{opacity:0}.bar i{transition:none}}
 @media(max-width:400px){.tiles{gap:6px}.tiles b{font-size:16px}#home{font-size:17px}#home img{width:20px}header .pill{font-size:13px;padding:0 7px}}
-@media(max-width:350px){#result{padding:12px 18px}#result .split{gap:2px 20px}#result .foot{gap:10px;margin-top:8px}.heard{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}#home{font-size:15px;gap:4px}header .pill{font-size:12px;padding:0 6px}.btns button{padding:0 8px;font-size:14px;flex:1 1 auto}.tiles b{font-size:15px}.row b{white-space:normal}}
+@media(max-width:350px){#result{padding:12px 18px}#result .split{gap:2px 20px}#result .foot{gap:10px;margin-top:8px}#home{font-size:15px;gap:4px}header .pill{font-size:12px;padding:0 6px}.btns button{padding:0 8px;font-size:14px;flex:1 1 auto}.tiles b{font-size:15px}.row b{white-space:normal}}
 /* a phone held sideways: the globe keeps the left, the panel takes the right */
 @media(max-height:500px) and (min-width:541px){
   :root{--t1:28px;--t2:18px;--t3:15px}

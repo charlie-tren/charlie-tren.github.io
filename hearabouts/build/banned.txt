@@ -32,7 +32,56 @@ stream.radiotedu.com/radio  # RadioTEDU, Ankara
 stream.streambase.ch/radio24/mp3-192/direct/  # Radio 24, Zurich
 streams.fluxfm.de/indiedisco/mp3-320/streams.fluxfm.de/  # FluxFM - Indie Disco, Berlin
 
-# not from the city they were listed in, or not playable there
+rr-detskijkanal.hostingradio.ru/detskijkanal96.aacp  # Детский Канал - Русское Радио, RU
+
+# not from the country they were listed in, in English, or not playable there
 streaming.radio.co/sd48fd711d  # LDP Radio is British, not Cambodian
 AXR_MANILA  # not from Singapore
 LOVE972FM  # plays a licensing notice in the US
+22253.live.streamtheworld.com/BFM_SC  # BFM 89.9, MY
+a11.asurahosting.com:7360/algeria.mp3  # Gn Radio - Algeria, DZ
+a11.asurahosting.com:7360/angola.mp3  # Gn Radio - Angola, AO
+audio-joyradioafricacom.bisericilive.com/joyradioafricacom.mp3  # Joy Radio Africa, MG
+c44.radioboss.fm:8178/stream  # Imsostablee Radio, IL
+cmr-hosting.com/8312/stream  # RadioPuls, LU
+latamradioonline.duckdns.org/listen/latam_radio_online/radio.mp3  # LATAM Radio Online, CU
+listen.wruu.org/stream  # WRUU 107.5 FM, GE
+playerservices.streamtheworld.com/api/livestream-redirect/AFNP_DGU_SC  # AFN Daegu, KR
+playerservices.streamtheworld.com/api/livestream-redirect/AFNP_KSN_SC  # AFN Kunsan, KR
+playerservices.streamtheworld.com/api/livestream-redirect/AFNP_OSN_SC  # AFN Humphreys, KR
+playerservices.streamtheworld.com/api/livestream-redirect/AFNP_TKOAAC_SC  # AFN The Eagle, JP
+playerservices.streamtheworld.com/api/livestream-redirect/AFNP_TKO_SC  # AFN 360 Tokyo, JP
+radio.mp3islam.com/listen/abdulbasit/radio.mp3  # Quran Radio راديو القرآن - Abdulbasit Ab, KW
+servidor36-2.brlogic.com:7064/live  # theradio.fm, ZA
+sonicpanel.oficialserver.com/8254/stream  # Radio leblon, JP
+sp0.redeaudio.com/8232/stream  # Radio Lusa, LU
+sslradio.servsonic.com/8008/stream  # Radio Cor Dos Teus Olhos, LU
+stream.rcvfm.fr:8000/rcv32k.aac  # RCVFM, JP
+stream.zeno.fm/30drqrdsyc9uv  # 24/7 Deep Sleep Music Relaxing, PY
+stream.zeno.fm/46umbszyuxhvv  # TOP 100 Reggaeton Exitos del Momento Rad, PY
+stream.zeno.fm/692dbdr067zuv  # Tactacめ, JP
+stream.zeno.fm/7evvcp3u0p8uv  # Adult contemporary music relaxing, PY
+stream.zeno.fm/845opvifkhytv  # Kakarela FM, ZA
+stream.zeno.fm/8wup8yd9dm0uv  # 100% Reggaeton Radio, PY
+stream.zeno.fm/a9ydz10hsxltv  # 105.5 THE HIITZ, IS
+stream.zeno.fm/bvjcaiyiaabvv  # Freefm.lk - Kuwait Sinhala Radio, KW
+stream.zeno.fm/c30rk1318s5tv  # Radio Punjab, GE
+stream.zeno.fm/hutw7c7q9c0uv  # Synthwave Club, KZ
+stream.zeno.fm/n13kwucpwxhvv  # CHEMGANG RADIO, DZ
+stream.zeno.fm/n7o0ckhslbdvv  # Reggaeton Exitos de Antes Radio, PY
+stream.zeno.fm/pyc8kax6f2zuv  # Al Husnaa Quran Radio, ZA
+stream.zeno.fm/rebfuhvwcuhvv  # Musica de Bad Bunny Radio, PY
+stream.zeno.fm/s2pd86gx71zuv  # Africa Guide, ML
+stream.zeno.fm/us9zu5w8zxhvv  # Scream Radio, PH
+stream.zeno.fm/ydlthtqj9fkvv  # KSPX Sparkx Radio Network, GE
+stream.zenolive.com/ens1rg7dk1duv  # ICPRM RADIO Japan, JP
+stream1.svrdedicado.org/8334/stream  # Holguín en vivo, CU
+stream2.svrdedicado.org/8182/stream  # dimension brasilien netzwerk live, LU
+stream3.svrdedicado.org/8064/stream  # j pop tunner, JP
+streamer.radio.co/s4b3dafa6d/listen  # Future Groove FM, JP
+streaming01.radiosenlinea.com.ar/9048/stream  # 24horasmusica, PY
+tamilpanpalai.radioca.st/afr  # Tamil Panpalai Africa, CD
+uk5.internet-radio.com/proxy/mmr?mp=/stream  # Moon Mission, JP
+video1.getstreamhosting.com:8340/stream  # SMOOTH FM, SR
+vm65162.streamerr.co/listen/mirchi/radio.mp3  # Mirchi FM, ZA
+wuga-ice.streamguys1.com/live-mp3  # WUGA, GE

@@ -4,7 +4,7 @@ import shutil, sys
 from pathlib import Path
 SRC, W = Path(__file__).resolve().parent.parent, Path(sys.argv[1])
 D = W / 'hearabouts'
-LIVE = ('data/places.json', 'build/spare.json', 'build/misses.json')
+LIVE = ('data/stations.json', 'build/misses.json')
 for f in LIVE:
     if '--stations' in sys.argv:
         shutil.copy(SRC / f, D / f) if (SRC / f).exists() else (D / f).unlink(missing_ok=True)
