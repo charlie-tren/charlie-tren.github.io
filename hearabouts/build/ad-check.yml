@@ -1,0 +1,25 @@
+name: Hearabouts ad check
+on:
+  push:
+    branches: [hearabouts-ad-check]
+permissions:
+  contents: read
+jobs:
+  listen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: { part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - run: pip install requests numpy imageio-ffmpeg faster-whisper
+      - run: |
+          for go in 1 2 3; do
+            python -X utf8 adcheck.py new.json ${{ matrix.part }} 20
+            mv ads-${{ matrix.part }}.json ads-${{ matrix.part }}-$go.json
+          done
+      - uses: actions/upload-artifact@v6
+        with: { name: "fill-${{ matrix.part }}", path: "ads-*.json", retention-days: 3 }

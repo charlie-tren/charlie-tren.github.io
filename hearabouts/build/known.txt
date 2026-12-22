@@ -1,0 +1,99 @@
+# Stations in the local language by their name, site or a listen, where listen.py has no ear for it (Amharic, Wolof, Malagasy, Bambara, Faroese, Sinhala...) or kept catching songs.
+10gb1.acangroup.org:8000/rsi  # RTS 92.5 RSI, SN
+a2.asurahosting.com:6650/radio.mp3  # Ağdam radio, AZ
+a7.asurahosting.com:6850/radio.mp3  # Mzansi FM, ZA
+a8.asurahosting.com:7030/radio.mp3  # Ishara, SR
+a9.asurahosting.com/listen/fiderana/radio.mp3  # Fiderana Web Radio, MG
+african1paris.ice.infomaniak.ch/african1paris-64.mp3  # Radio Ngoma, CD
+altair.streamerr.co:8036/live.  # Radio Plus Sri Lanka, LK
+audio-edge-ey5nr.ams.s.radiomast.io/d7e8093b-6a7e-4442-a096-37f259cb7092  # radio Rapar, SR
+audiostr.atv.az/106.3fm  # 106.3 fm.az, AZ
+betelgeuse.dribbcast.com/proxy/diaremefm?mp=%2Fstream  # Radio Ndiaréme FM, SN
+betelgeuse.dribbcast.com/proxy/mamediarra?mp=%2Fstream  # Porokhane FM, SN
+betelgeuse.dribbcast.com/proxy/toubacakanam/stream  # Radio Touba Ca Kanam International, SN
+ca.azura.linkodev.ch/listen/glitchy_radio/glitchyradio  # Glitchy Radio, PH
+cast.surilite.net/lite/stream  # Suri-Lite Online Radio, SR
+cdn.cybercdn.live/Kol_Rega/Live_Audio/icecast.audio  # Kol Rega קול רגע 91.5/96, IL
+cdn.cybercdn.live/Radios_100FM/Audio/icecast.audio  # Radios 100FM   רדיוס, IL
+edge.iono.fm/xice/362_medium.aac?ref=https%3A%2F%2Fwww.pretoriafm.co.za%2F  # Pretoria FM, ZA
+edge.mixlr.com/channel/bzorq  # რადიო აჭარა (Radio Adjara), GE
+eu.stream4cast.com/proxy/lavradio/stream  # Lav Radio, AM
+eu1.stream4cast.com/proxy/arradioi/stream  # Yerevan FM 101.9, AM
+eu2.fastcast4u.com/proxy/mic0?mp=%2F1  # DRS, ME
+fpsnew1.listen2myradio.com:2199/listen.php?ip=82.145.63.6&port=8622&type=s1  # Radio Feon'ny Filazantsara, MG
+halo.streamerr.co/listen/cirilica/radio.mp3  # Radio Ćirilica, ME
+high.lindin.fo/  # Lindin: Kristiligt Kringvarp, FO
+hopefy.fanantenanahoanao.org/listen/hopefy_radio_mg/radio.mp3  # Hopefy Radio MG, MG
+icecast.livetv.az/mediafm  # Media FM Classic, AZ
+icecast.visir.is/orbLettBylgjan.aac  # Létt Bylgjan 96.7 FM, IS
+listen.radioking.com/radio/318317/stream/365846  # Pop Radio 21, KH
+listen.radioking.com/radio/3657/stream/11144  # Radio Fahazavana, MG
+listen.radioking.com/radio/508756/stream/566446  # V-RT, TG
+listen.radioking.com/radio/51919/stream/88927  # ORTB Radio Parakou, BJ
+listen.radioking.com/radio/552224/stream/611507  # てんしのはしご発信局, JP
+listen.radioking.com/radio/66160/stream/137599  # Free Radio Luxembourg, LU
+listen.radioking.com/radio/715058/stream/780707  # Leer Gi FM - Diourbel, SN
+live.radioworld.fm/stream/mgonda  # Mgonda fm, TZ
+liveradio.stream.fo/listen/nordlysid/web  # Norðlýsið, FO
+lurta.sjey.fo/high_aac  # Sjey: Kristiligt Radio, FO
+my.surilive.com/listen/sr/stream  # FM.sr Sranan Radio - 100% Suriname, SR
+n08-eu1.rcs.revma.com/rfwscbz9tepwv  # L'essentiel, LU
+n12.rcs.revma.com/whn9hqwstk3vv  # Sweet FM 88 (Siem Reap), KH
+nl.digitalrm.pt:8098/stream  # Crioula FM, CV
+proxy.streamer.mediabox.ge/ice/8000/sivrce  # რადიო სივრცე (Radio Sivrce), GE
+radio-station.hadawatha.lk/listen/dreamzlanka-fm/radio.mp3  # DreamzLanka FM, LK
+radio-station.hadawatha.lk/listen/hadawatha-fm/radio.mp3  # Hadawatha FM, LK
+radio-station.widhura.lk/listen/prince-fm/radio.mp3  # Prince FM, LK
+radio.dukahosting.com/8008/stream  # Radio Tivat, ME
+radio.elmag.me/el.mp3  # El Radio Podgorica, ME
+radio.fdvi.org/live  # Innovation FM, CD
+radio.m-1.fm/m1plius/mp3  # Radijo stotis M-1 Plius, LT
+radiostream.palitra.ge/stream.mp3  # რადიო პალიტრა (Radio Palitra), GE
+s14.myradiostream.com/10064/;.mp3  # Family FM 99.5 (Witthyu Krousar), KH
+s40.myradiostream.com/22546/listen.mp3  # Xezer 103 Fm, AZ
+s5.radio.co/s1735f3c1d/listen  # Surja Vibes, SR
+s8.myradiostream.com/15554/listen.mp3  # Armenian Gospel Radio, AM
+sc1.xdevel.com/ribeirabrava  # Ribeira Brava FM - Ilha de Sao Nicolau, CV
+shonanbeachfm.out.airtime.pro/shonanbeachfm_a  # Shonan Beach FM, JP
+sp0.redeaudio.com:10988/9798/stream  # Radio Morabeza, CV
+stream-155.zeno.fm/txxpndf1wwzuv?zt=eyJhbGciOiJIUzI1NiJ9.eyJzdHJlYW0iOiJ0eHhwbmRmMXd3enV2IiwiaG9zdCI6InN0cmVhbS0xNTUuemVuby5mbSIsInJ0dGwiOjUsImp0aSI6Ilp6VmgwOG5XUUFtWXQySm5OYk5XbXciLCJpYXQiOjE3MzAyMjY1NTksImV4cCI6MTczMDIyNjYxOX0.AnMCHL-Etgnu9fOBcU_h1hawhJJv_PcXGHBS2BOlzV0  # Ahadu Radio, ET
+stream-156.zeno.fm/be5bqmk1k18uv?zt=eyJhbGciOiJIUzI1NiJ9.eyJzdHJlYW0iOiJiZTVicW1rMWsxOHV2IiwiaG9zdCI6InN0cmVhbS0xNTYuemVuby5mbSIsInJ0dGwiOjUsImp0aSI6IjB1c0x1ZURGVEhTR0EwSDE1N2VBVmciLCJpYXQiOjE3MzU0NTM5MjQsImV4cCI6MTczNTQ1Mzk4NH0.vjlgqsHzQRt-_2T0LIHscJkAVHXd8hYV8Z6NDvvEWYk  # Radio Bhumi, BD
+stream-175.zeno.fm/loombkxpekavv?zt=eyJhbGciOiJIUzI1NiJ9.eyJzdHJlYW0iOiJsb29tYmt4cGVrYXZ2IiwiaG9zdCI6InN0cmVhbS0xNzUuemVuby5mbSIsInJ0dGwiOjUsImp0aSI6ImlBZGFIMXN6U2wtTm9NcXpsS21nTVEiLCJpYXQiOjE3ODAyMjUwMTEsImV4cCI6MTc4MDIyNTA3MX0.uRzV1zuJQ28KAdi6l9JGZ8hhp5gIbltCUWgFAgDF3Pw  # Radio Comercial, CV
+stream-285.surfernetwork.com/8wv4d8g4344tv  # Radio Today, BD
+stream.cvhosting.uk/listen/radio_atlantico/radio.mp3  # Radio Atlantico, CV
+stream.cvhosting.uk/listen/radio_santo_antao/radio.mp3?refresh=1781085695418  # Radio de Santo Antao - RSA, CV
+stream.live.vc.bbcmedia.co.uk/bbc_pashto_radio  # BBC Pashto, AF
+stream.radiojar.com/sr4vzamzfnruv  # რადიო პოზიტივი (Radio Positive), GE
+stream.rbv.lu/index.html  # Radio Belle Vallée, LU
+stream.tamilocean.com/isailive/  # Isai FM Tamil, LK
+stream.zeno.fm/0t2nbk252k8uv  # Radio Mali Infos, ML
+stream.zeno.fm/5mz3qqftsnhvv  # YeneVibe Radio, ET
+stream.zeno.fm/62v1f6u70mzuv  # Web Radio Yafouke, ML
+stream.zeno.fm/72y045deqeruv  # Ethio FM 107.8, ET
+stream.zeno.fm/7ns6amt68qruv  # Radio Kawandé, SN
+stream.zeno.fm/cynrezdwtzzuv  # Radio Xiisa, SN
+stream.zeno.fm/d0w1y213ry8uv  # Beledougou FM 2, ML
+stream.zeno.fm/dm1hymk3qzzuv  # Radio Carrefour, SN
+stream.zeno.fm/f38bxpt3v2quv  # Radio Kledu, ML
+stream.zeno.fm/ffg8htkh1k0uv  # Taem Radio ጣዕም ሬድዮ, ET
+stream.zeno.fm/jbjlkm14fevvv  # Arman Music ارمان موزیک, AF
+stream.zeno.fm/jiylwkly3ufvv  # Gee FM, LK
+stream.zeno.fm/nkzsqg16t8quv  # Rewmi Fm, SN
+stream.zeno.fm/nxfshdayjrdvv  # Rajshahi FM, BD
+stream.zeno.fm/p1zt1ahsks8uv  # Rna Antananarivo, MG
+stream.zeno.fm/p2k4mazed2zuv  # Radio Dakar Internationale, SN
+stream.zeno.fm/t9opranhul1uv  # KUYA HENRY PANCHO ILIGAN, PH
+stream.zeno.fm/txnbx03zgm0uv  # La Voix De La Victoire, TG
+stream.zeno.fm/w4v1hckvewwtv  # MEDINABAYEKAFFRINE, SN
+stream.zeno.fm/z97k8ry9sxquv  # Zik FM, SN
+stream.zeno.fm/zhhawbqoikatv  # Ishizwe FM, TZ
+stream.zenolive.com/f08d6y9yra0uv.aac  # Star On Air, TG
+stream.zenolive.com/q631qfx62neuv  # Lamp FM, SN
+stream2.rc.lt/rc128.mp3  # Radiocentras, LT
+stream2.rcast.net/70945  # SOUND UP STATION NFRS, JP
+streamer.radio.co/s6832865c1/listen  # Cymru FM, GB
+tiakobe.ice.infomaniak.ch/tiakobe-64.aac  # Tiako be... La radio, MG
+tv.cdn.xsg.ge/radioimedi/stream01/shoutcast  # რადიო იმედი (Radio Imedi), GE
+usa5.fastcast4u.com/proxy/lyartech?mp=%2F1  # Radio Al Fayda, SN
+worldstreaminglive.com/proxy/radioshalom/stream  # Radio Shalom Suriname, SR
+www.ethioldies.com/listen/ethioldies/radio.mp3  # EthiOldies, ET
