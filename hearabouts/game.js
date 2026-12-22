@@ -402,13 +402,15 @@ function streak() {
   if (!days.has(dayKey(d))) d.setDate(d.getDate() - 1);
   while (days.has(dayKey(d))) { n++; d.setDate(d.getDate() - 1); } return n;
 }
+const CONT = { EU: "Europe", AS: "Asia", AF: "Africa", NA: "North America", SA: "South America", OC: "Oceania" };
 function showHistory() {
   const H = store.get("history", []).map((h, i) => ({ ...h, i })).filter(h => h.kind === "daily"); under(); hush(); clearMap(); view("history"); setTimeout(() => { if (document.body.dataset.view === "history") { whole(); setTimeout(() => document.body.dataset.view === "history" && spin(true), 1500); } }, 0);
   if (!H.length) { $("history").innerHTML = '<h2>No daily games yet</h2><div class="btns" style="margin-top:16px"><button class="go" id="hgo" type="button">Play</button></div>'; $("hgo").onclick = home; return; }
   const T = H.map(h => h.total), tile = (v, l) => `<div><b>${v}</b>${l}</div>`;
-  const n = lit();
+  lit(); const F = found(), per = Object.entries(CONT).map(([k, name]) => { const L = groups.filter(([, p]) => p[0].cont === k).map(([cc]) => cc); return [name, L.filter(cc => F.has(cc)).length, L.length]; }).filter(c => c[2]).sort((a, b) => b[2] - a[2]);
   $("history").innerHTML = `<h2>Your Scores</h2><div class="tiles">${tile(H.length, "Played")}${tile(n0(T.reduce((a, b) => a + b) / T.length), "Average")}${tile(n0(Math.max(...T)), "Best")}${tile(streak(), "Streak")}</div>
-    <p class="found"><b>${n}</b> of ${groups.length} countries found</p>
+    <p class="found"><b>${per.reduce((s, c) => s + c[1], 0)}</b> of ${groups.length} countries found</p>
+    <ul class="conts">${per.map(([name, n, of]) => `<li>${name}<i style="--w:${n / of * 100}%"></i><span><b>${n}</b> of ${of}</span></li>`).join("")}</ul>
     ${T.length > 2 ? `<div class="spark" aria-hidden="true">${T.slice(-30).map(t => `<i style="height:${t / (ROUNDS * FULL) * 100}%"></i>`).join("")}</div>` : ""}
     <div>${H.map(h => `<button class="row" type="button" data-h="${h.i}"><div><b>${dayName(h.day)}</b></div><div class="mini">${h.rounds.map(r => `<i style="height:${r.pts / FULL * 100}%"></i>`).join("")}</div><strong>${n0(h.total)}</strong></button>`).reverse().slice(0, 60).join("")}</div>`;
 }
@@ -417,7 +419,7 @@ $("history").addEventListener("click", e => { const b = e.target.closest("[data-
 /* every country you have pinned, lit on the globe */
 const found = () => new Set(store.get("history", []).flatMap(h => h.rounds).filter(r => r.ok ?? countryAt(r.me)?.cc === r.cc).map(r => r.cc));
 const shapes = f => fc(countries.features.filter(x => f(x.properties.cc)).map(({ type, properties, geometry }) => ({ type, properties, geometry })));
-function lit() { const F = found(); map.getSource("truth").setData(shapes(cc => F.has(cc))); return F.size; }
+function lit() { const F = found(); map.getSource("truth").setData(shapes(cc => F.has(cc))); }
 
 let idle;
 function home() {

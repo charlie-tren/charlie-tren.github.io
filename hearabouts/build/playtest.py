@@ -117,6 +117,9 @@ with sync_playwright() as pw:
         p.wait_for_timeout(900)
         p.screenshot(path=OUT / f'{size}-5-history.png')
         check(f'{size} countries counted', f"{len({r['cc'] for r in H[0]['rounds'] if r['ok']})} of" in p.inner_text('.found'), p.inner_text('.found'))
+        rows, right = p.locator('.conts li').all_inner_texts(), {r['cc'] for r in H[0]['rounds'] if r['ok']}
+        tally = [list(map(int, re.findall(r'\d+', r))) for r in rows]
+        check(f'{size} continents add up', len(rows) >= 5 and [sum(c) for c in zip(*tally)] == list(map(int, re.findall(r'\d+', p.inner_text('.found')))) and sum(c[0] for c in tally) == len(right), rows)
         worst = max(blue(f) for f in OUT.glob(f'{size}-*.png') if 'start' not in f.name)  # the ball on the start screen is blue on purpose
         check(f'{size} no blue tiles', worst < .005, worst)
         check(f'{size} history fits', not overflow(p), overflow(p))
