@@ -135,8 +135,9 @@
   th:first-child, td:first-child { padding-left: 0; }
   th:first-child, td:first-child { text-align: left; }
   td.m { color: var(--fc-text); font-weight: 600; }
-  .mrow .qsrc { font-size: var(--t-s); margin: .8rem 0 0; }
   .qr { max-width: 560px; } .qr td:first-child { white-space: normal; }
+  .mk { margin-top: 1.6rem; } .mk td:last-child { color: var(--soft); }
+  .mk a { text-decoration-color: color-mix(in srgb, var(--soft) 45%, transparent); text-decoration-thickness: 1px; text-underline-offset: .28em; } .mk a:hover { text-decoration-color: currentColor; }
 
   .models { border-bottom: 1px solid var(--rule); }
   .mrow { display: grid; grid-template-columns: 220px 1fr; gap: 1.6rem; padding: 1.5rem 0; border-top: 1px solid var(--rule); }
@@ -277,7 +278,12 @@
       <table class="qr"><thead><tr><th>Route</th><th>Chance</th><th>Fall</th></tr></thead><tbody id="fQ">
         <tr><td>Quantum computer</td><td>9%</td><td>60%</td></tr>
         <tr><td>New non-quantum attack</td><td>13%</td><td>75%</td></tr>
-        <tr><td>Either</td><td>21%</td><td>69%</td></tr></tbody></table><p class="qsrc">Polymarket: <a href="https://polymarket.com/event/secp256k1-broken-by" target="_blank" rel="noopener">secp256k1 Broken</a>, <a href="https://polymarket.com/event/quantum-breaks-bitcoin-by" target="_blank" rel="noopener">Quantum Breaks Bitcoin</a>, <a href="https://polymarket.com/event/bitcoin-quantum-resistant-upgrade-implemented-in-2026" target="_blank" rel="noopener">Bitcoin Quantum-Resistant Upgrade</a><br>Metaculus: <a href="https://www.metaculus.com/questions/30596/" target="_blank" rel="noopener">RSA-2048 Factored by a Quantum Computer</a></p></div></div>
+        <tr><td>Either</td><td>21%</td><td>69%</td></tr></tbody></table>
+      <table class="qr mk"><thead><tr><th>Prediction Market</th><th>Site</th></tr></thead><tbody>
+        <tr><td><a href="https://polymarket.com/event/secp256k1-broken-by" target="_blank" rel="noopener">Bitcoin's Signature Curve Broken</a></td><td>Polymarket</td></tr>
+        <tr><td><a href="https://polymarket.com/event/quantum-breaks-bitcoin-by" target="_blank" rel="noopener">Quantum Computer Breaks Bitcoin</a></td><td>Polymarket</td></tr>
+        <tr><td><a href="https://polymarket.com/event/bitcoin-quantum-resistant-upgrade-implemented-in-2026" target="_blank" rel="noopener">Quantum-Resistant Bitcoin Upgrade</a></td><td>Polymarket</td></tr>
+        <tr><td><a href="https://www.metaculus.com/questions/30596/" target="_blank" rel="noopener">Quantum Computer Factors RSA-2048</a></td><td>Metaculus</td></tr></tbody></table></div></div>
     <div class="mrow"><h3>Symbols</h3><dl class="symbols"><dt>P</dt><dd>Price</dd><dt>T</dt><dd>Power-law trend</dd><dt>M</dt><dd>200-day average price</dd><dt>A</dt><dd>Four-year average price</dd><dt>h</dt><dd>Months ahead</dd><dt>g</dt><dd>Projected growth of A over h</dd><dt>a, b, c</dt><dd>Fitted each month on data known then</dd></dl></div>
   </div>
 </div>
